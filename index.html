@@ -34,13 +34,13 @@
       <h2 id="presets-title">Common gas mixtures</h2>
       <div class="preset-groups">
         <div class="preset-group air-group">
-          <h3>Air</h3>
+          <h3>Air <button type="button" class="info-button" data-info="Air" aria-label="Information about Air" aria-controls="information" aria-expanded="false">i</button></h3>
           <div class="preset-buttons">
             <button type="button" class="preset" data-oxygen="21" data-helium="0" aria-pressed="true">Air</button>
           </div>
         </div>
         <div class="preset-group nitrox-group">
-          <h3>Nitrox</h3>
+          <h3>Nitrox <button type="button" class="info-button" data-info="Nitrox" aria-label="Information about Nitrox" aria-controls="information" aria-expanded="false">i</button></h3>
           <div class="preset-buttons">
             <button type="button" class="preset" data-oxygen="32" data-helium="0" aria-pressed="false">EAN32</button>
             <button type="button" class="preset" data-oxygen="36" data-helium="0" aria-pressed="false">EAN36</button>
@@ -49,7 +49,7 @@
           </div>
         </div>
         <div class="preset-group trimix-group" data-technical hidden>
-          <h3>Trimix</h3>
+          <h3>Trimix <button type="button" class="info-button" data-info="Trimix" aria-label="Information about Trimix" aria-controls="information" aria-expanded="false">i</button></h3>
           <div class="preset-buttons">
             <button type="button" class="preset" data-oxygen="21" data-helium="35" aria-pressed="false">21/35</button>
             <button type="button" class="preset" data-oxygen="18" data-helium="45" aria-pressed="false">18/45</button>
@@ -58,7 +58,7 @@
           </div>
         </div>
         <div class="preset-group heliox-group" data-technical hidden>
-          <h3>Heliox</h3>
+          <h3>Heliox <button type="button" class="info-button" data-info="Heliox" aria-label="Information about Heliox" aria-controls="information" aria-expanded="false">i</button></h3>
           <div class="preset-buttons">
             <button type="button" class="preset" data-oxygen="21" data-helium="79" aria-pressed="false">21/79</button>
             <button type="button" class="preset" data-oxygen="18" data-helium="82" aria-pressed="false">18/82</button>
@@ -67,19 +67,57 @@
       </div>
     </section>
     <div class="workspace">
-      <aside class="settings" aria-labelledby="settings-title">
-        <h2 id="settings-title">Settings</h2>
-        <fieldset class="water-options">
-          <legend>Water type <button type="button" class="info-button" data-info="Water type" aria-label="Information about Water type" aria-controls="information" aria-expanded="false">i</button></legend>
-          <label><input type="radio" name="water" value="salt" checked> Salt water</label>
-          <label><input type="radio" name="water" value="fresh"> Fresh water</label>
-        </fieldset>
-        <div class="altitude-setting">
-          <div class="label-row"><label for="altitude" id="altitude-label">Altitude (m)</label><button type="button" class="info-button" data-info="Altitude" aria-label="Information about Altitude" aria-controls="information" aria-expanded="false">i</button></div>
-          <input id="altitude" type="number" min="-500" max="11000" step="any" value="0" aria-describedby="surface-pressure">
-          <small id="surface-pressure" aria-live="polite">Surface pressure: 1.00 ATA</small>
-        </div>
-      </aside>
+      <div class="settings-column">
+        <aside class="settings" aria-labelledby="settings-title">
+          <h2 id="settings-title">Settings</h2>
+          <fieldset class="water-options">
+            <legend>Water type <button type="button" class="info-button" data-info="Water type" aria-label="Information about Water type" aria-controls="information" aria-expanded="false">i</button></legend>
+            <div class="water-option">
+              <label><input type="radio" name="water" value="en13319" checked> EN13319</label>
+              <button type="button" class="info-button" data-info="EN13319" aria-label="Information about EN13319" aria-controls="information" aria-expanded="false">i</button>
+            </div>
+            <label><input type="radio" name="water" value="salt"> Salt water</label>
+            <label><input type="radio" name="water" value="fresh"> Fresh water</label>
+          </fieldset>
+          <div class="altitude-setting">
+            <div class="label-row"><label for="altitude">Altitude</label><button type="button" class="info-button" data-info="Altitude" aria-label="Information about Altitude" aria-controls="information" aria-expanded="false">i</button></div>
+            <div class="number-field">
+              <input id="altitude" type="number" min="-500" max="11000" step="any" value="0" aria-describedby="altitude-unit surface-pressure" data-increment="100">
+              <span id="altitude-unit">m</span>
+              <div class="number-stepper">
+                <button type="button" data-step="up" aria-label="Increase altitude"></button>
+                <button type="button" data-step="down" aria-label="Decrease altitude"></button>
+              </div>
+            </div>
+            <small id="surface-pressure" aria-live="polite">Surface: 1.00 bar</small>
+          </div>
+          <div class="technical-settings" data-technical hidden>
+            <div class="technical-setting">
+              <div class="label-row"><label for="max-gas-density">Max gas density</label><button type="button" class="info-button" data-info="Max gas density" aria-label="Information about Max gas density" aria-controls="information" aria-expanded="false">i</button></div>
+              <div class="number-field">
+                <input id="max-gas-density" type="number" min="0" step="any" value="5.5" aria-describedby="density-unit" data-increment="0.1">
+                <span id="density-unit">g/L</span>
+                <div class="number-stepper">
+                  <button type="button" data-step="up" aria-label="Increase max gas density"></button>
+                  <button type="button" data-step="down" aria-label="Decrease max gas density"></button>
+                </div>
+              </div>
+            </div>
+            <div class="technical-setting">
+              <div class="label-row"><label for="max-end">Max END</label><button type="button" class="info-button" data-info="Max END" aria-label="Information about Max END" aria-controls="information" aria-expanded="false">i</button></div>
+              <div class="number-field">
+                <input id="max-end" type="number" min="0" step="any" value="30" aria-describedby="end-unit" data-increment="1">
+                <span id="end-unit">m</span>
+                <div class="number-stepper">
+                  <button type="button" data-step="up" aria-label="Increase max END"></button>
+                  <button type="button" data-step="down" aria-label="Decrease max END"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+        <button type="button" class="parameters-button" id="open-parameters" data-technical hidden aria-haspopup="dialog" aria-controls="parameters-dialog">Parameters</button>
+      </div>
       <section class="calculator" aria-label="Gas mixture calculator">
         <div class="visual">
           <div class="tank" role="img" aria-label="Tank containing 21% oxygen, 79% nitrogen and 0% helium">
@@ -114,7 +152,7 @@
                 <input id="oxygen" type="number" min="0" max="100" step="1" value="21">
                 <span class="percent-suffix" aria-hidden="true">%</span>
                 <span class="fraction-suffix" aria-hidden="true" hidden>ppO₂</span>
-                <div class="gas-stepper">
+                <div class="number-stepper">
                   <button type="button" data-step="up" aria-label="Increase oxygen"></button>
                   <button type="button" data-step="down" aria-label="Decrease oxygen"></button>
                 </div>
@@ -126,7 +164,7 @@
                 <input id="nitrogen" type="number" min="0" max="100" step="1" value="79">
                 <span class="percent-suffix" aria-hidden="true">%</span>
                 <span class="fraction-suffix" aria-hidden="true" hidden>ppN₂</span>
-                <div class="gas-stepper">
+                <div class="number-stepper">
                   <button type="button" data-step="up" aria-label="Increase nitrogen"></button>
                   <button type="button" data-step="down" aria-label="Decrease nitrogen"></button>
                 </div>
@@ -138,7 +176,7 @@
                 <input id="helium" type="number" min="0" max="100" step="1" value="0" disabled>
                 <span class="percent-suffix" aria-hidden="true">%</span>
                 <span class="fraction-suffix" aria-hidden="true" hidden>pp<sub>He</sub></span>
-                <div class="gas-stepper">
+                <div class="number-stepper">
                   <button type="button" data-step="up" aria-label="Increase helium" disabled></button>
                   <button type="button" data-step="down" aria-label="Decrease helium" disabled></button>
                 </div>
@@ -148,27 +186,71 @@
           <p id="message" class="message" aria-live="polite">Changing oxygen adjusts nitrogen. Changing nitrogen adjusts oxygen.</p>
           <div class="results" aria-live="polite">
             <div class="result">
-              <h3>Min. operating depth (O₂) <button type="button" class="info-button" data-info="Minimum operating depth" aria-label="Information about Minimum operating depth" aria-controls="information" aria-expanded="false">i</button></h3>
+              <h3>Min operating depth (O₂) <button type="button" class="info-button" data-info="Minimum operating depth" aria-label="Information about Minimum operating depth" aria-controls="information" aria-expanded="false">i</button></h3>
               <output id="minimum">0.0<span> m</span></output>
-              <small>ppO₂ ≥ 0.16 ATA</small>
+              <small id="minimum-ppo2-label">ppO₂ ≥ 0.18 bar</small>
             </div>
             <div class="result">
-              <h3>Max. operating depth (MOD) (O₂) <button type="button" class="info-button" data-info="Maximum operating depth (MOD)" aria-label="Information about Maximum operating depth (MOD)" aria-controls="information" aria-expanded="false">i</button></h3>
+              <h3>Max operating depth (MOD) (O₂) <button type="button" class="info-button" data-info="Maximum operating depth (MOD)" aria-label="Information about Maximum operating depth (MOD)" aria-controls="information" aria-expanded="false">i</button></h3>
               <div class="maximum-values">
                 <div class="working-depth">
-                  <output id="maximum">56.9<span> m</span></output>
-                  <small>ppO₂ ≤ 1.4 ATA</small>
+                  <output id="maximum">56.6<span> m</span></output>
+                  <small id="maximum-ppo2-label">ppO₂ ≤ 1.4 bar</small>
                 </div>
                 <div class="deco-depth" id="deco-depth" hidden>
                   <output id="deco-maximum" aria-label="Decompression maximum operating depth">—</output>
-                  <small>ppO₂ &lt; 1.6 ATA</small>
+                  <small id="deco-ppo2-label">ppO₂ ≤ 1.6 bar</small>
                 </div>
               </div>
+            </div>
+            <div class="result" data-technical hidden>
+              <h3>Max allowed depth (narcosis) <button type="button" class="info-button" data-info="Narcosis" aria-label="Information about Narcosis" aria-controls="information" aria-expanded="false">i</button></h3>
+              <output id="narcosis-maximum">—</output>
+              <small id="end-at-mod">— m END at MOD</small>
+            </div>
+            <div class="result" data-technical hidden>
+              <h3>Max allowed depth (gas density) <button type="button" class="info-button" data-info="Gas density" aria-label="Information about Gas density" aria-controls="information" aria-expanded="false">i</button></h3>
+              <output id="density-maximum">—</output>
+              <small id="density-at-mod">— g/L at MOD</small>
+            </div>
+            <div class="result safe-envelope" data-technical hidden>
+              <h3 id="safe-envelope-title"><span id="envelope-gas-code" class="gas-code air-group">EAN21</span> overall envelope</h3>
+              <output id="safe-envelope">—</output>
             </div>
           </div>
         </div>
       </section>
     </div>
+    <dialog id="parameters-dialog" aria-labelledby="parameters-title">
+      <div class="information-heading">
+        <h2 id="parameters-title">Parameters</h2>
+        <button type="button" class="close-button" id="close-parameters" aria-label="Close parameters">×</button>
+      </div>
+      <form id="parameters-form">
+        <fieldset class="parameter-group">
+          <legend>Reference gas densities</legend>
+          <p>Defaults at 0°C and 1 bar (BS 8547).</p>
+          <label for="parameter-oxygen-density">Oxygen (O₂)</label><div class="number-field"><input id="parameter-oxygen-density" name="oxygenDensity" type="number" min="0.0001" step="any" value="1.4102" required><span>g/L</span></div>
+          <label for="parameter-nitrogen-density">Nitrogen (N₂)</label><div class="number-field"><input id="parameter-nitrogen-density" name="nitrogenDensity" type="number" min="0.0001" step="any" value="1.2346" required><span>g/L</span></div>
+          <label for="parameter-helium-density">Helium (He)</label><div class="number-field"><input id="parameter-helium-density" name="heliumDensity" type="number" min="0.0001" step="any" value="0.1764" required><span>g/L</span></div>
+        </fieldset>
+        <fieldset class="parameter-group">
+          <legend>Oxygen limits</legend>
+          <label for="parameter-min-ppo2">Min ppO₂</label><div class="number-field"><input id="parameter-min-ppo2" name="minPpo2" type="number" min="0.0001" step="any" value="0.18" required><span>bar</span></div>
+          <label for="parameter-max-ppo2">Max ppO₂ (working)</label><div class="number-field"><input id="parameter-max-ppo2" name="maxPpo2" type="number" min="0.0001" step="any" value="1.4" required><span>bar</span></div>
+          <label for="parameter-deco-ppo2">Max ppO₂ (deco)</label><div class="number-field"><input id="parameter-deco-ppo2" name="decoPpo2" type="number" min="0.0001" step="any" value="1.6" required><span>bar</span></div>
+          <label for="parameter-deco-threshold">Show deco MOD above</label><div class="number-field"><input id="parameter-deco-threshold" name="decoThreshold" type="number" min="0" max="100" step="any" value="40" required><span>% O₂</span></div>
+        </fieldset>
+        <fieldset class="parameter-group">
+          <legend>Narcosis model</legend>
+          <label class="parameter-checkbox"><input type="checkbox" name="oxygenNarcotic"> Include oxygen in END (equal weighting)</label>
+        </fieldset>
+        <div class="parameter-actions">
+          <button type="reset" class="parameter-reset">Reset defaults</button>
+          <button type="submit" class="parameter-apply">Apply</button>
+        </div>
+      </form>
+    </dialog>
     <section id="information" role="region" aria-labelledby="information-title" hidden>
       <div class="information-heading">
         <h2 id="information-title"></h2>

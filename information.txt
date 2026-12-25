@@ -1,13 +1,35 @@
+## Air
+
+Information about air will be added here.
+
+## Nitrox
+
+Information about nitrox will be added here.
+
+## Trimix
+
+Information about trimix will be added here.
+
+## Heliox
+
+Information about heliox will be added here.
+
 ## Water type
 
 Salt water is denser than fresh water. Pressure increases more rapidly with depth in salt water.
 
-The calculator uses the following approximate depth increments (K) for an increase in pressure of one atmosphere:
+The calculator uses the following approximate depth increments (K) for an increase in pressure of one bar:
+
+EN13319 (default):
+$$K = 10\,\mathrm{m/bar}$$
+This pressure-to-depth convention corresponds to the intermediate water density of 1020 kg/m³ used by Shearwater.
 
 Salt water:
-$$K = 33\,\mathrm{ft/ATA} = 10.0584\,\mathrm{m/ATA}$$
+$$K = \frac{10.0584}{1.01325}\,\mathrm{m/bar} \approx 9.9269\,\mathrm{m/bar}$$
 Fresh water:
-$$K = 34\,\mathrm{ft/ATA} = 10.3632\,\mathrm{m/ATA}$$
+$$K = \frac{10.3632}{1.01325}\,\mathrm{m/bar} \approx 10.2277\,\mathrm{m/bar}$$
+
+The salt and fresh water increments are converted from the conventional 33 and 34 ft per standard atmosphere, respectively. One standard atmosphere equals 1.01325 bar.
 
 Conversion: $1\,\mathrm{ft} = 0.3048\,\mathrm{m}$
 
@@ -15,28 +37,38 @@ Ambient absolute pressure at depth d:
 
 $$P = P_s + \frac{d}{K}$$
 
-$P_s$ = absolute atmospheric pressure at the water surface (ATA)
-$P$ = absolute pressure at depth (ATA)
+$P_s$ = absolute atmospheric pressure at the water surface (bar)
+$P$ = absolute pressure at depth (bar)
 $d$ = depth below the water surface (m or ft)
-$K$ = depth per atmosphere in the same units as d
+$K$ = depth per bar in the same units as d
 
-At sea level, $P_s = 1\,\mathrm{ATA}$. Actual water density varies with salinity and temperature.
+The calculator approximates sea-level pressure as $P_s = 1\,\mathrm{bar}$ (standard atmospheric pressure is 1.01325 bar). Actual water density varies with salinity and temperature.
 
 [Divers Alert Network, breathing gases](https://dan.org/alert-diver/article/breathing-gases/)
+
+[Shearwater Perdix — Water type and depth readings](https://shearwater.com/pages/perdix-support)
+
+## EN13319
+
+EN13319 is a European standard covering diving depth gauges and combined depth and time measuring devices. Shearwater's EN13319 setting uses a reference water density of 1020 kg/m³, between fresh and salt water.
+
+An increase in pressure of 1 bar corresponds to 10 m of depth. This is the default water type in Scubagas.
+
+[Shearwater Perdix — Water type and depth readings](https://shearwater.com/pages/perdix-support)
 
 ## Altitude
 
 Altitude is the elevation of the water surface relative to sea level. Atmospheric pressure decreases as altitude increases.
 
-The calculator estimates surface pressure using the standard tropospheric atmosphere:
+At zero altitude, the calculator uses a simplified surface pressure of 1 bar. For nonzero altitudes, it uses the standard tropospheric atmosphere model converted to bar and capped at 1 bar:
 
-$$P_s = \left(1 - \frac{0.0065h}{288.15}\right)^{5.25588}\,\mathrm{ATA}$$
+$$P_s = \min\left(1, 1.01325\left(1 - \frac{0.0065h}{288.15}\right)^{5.25588}\right)\,\mathrm{bar}$$
 
 $h$ = altitude in meters
 $288.15\,\mathrm{K}$ = standard sea-level temperature
 $0.0065\,\mathrm{K/m}$ = standard temperature lapse rate
 
-At $h = 0\,\mathrm{m}$, $P_s = 1\,\mathrm{ATA}$. At $h = 2000\,\mathrm{m}$, $P_s \approx 0.785\,\mathrm{ATA}$.
+At $h = 0\,\mathrm{m}$, $P_s = 1\,\mathrm{bar}$. At $h = 2000\,\mathrm{m}$, $P_s \approx 0.795\,\mathrm{bar}$. The cap also applies at negative altitudes and avoids a discontinuity near sea level.
 
 The input range is −500 to 11,000 m (approximately −1,640.42 to 36,089.24 ft). Altitude is converted to meters for the atmospheric equation when imperial units are selected:
 
@@ -53,15 +85,15 @@ Oxygen (O₂) supports metabolism. Its partial pressure determines the oxygen-ba
 $$F = \frac{\text{percentage}}{100}$$
 $$\text{percentage} = 100F$$
 
-In Fraction mode, the ppO₂, ppN₂ and ppHe suffixes refer to the partial pressures at a reference pressure of 1 ATA. The editable values are dimensionless fractions. At other ambient pressures, the actual partial pressure is calculated using Dalton's law.
+In Fraction mode, the ppO₂, ppN₂ and ppHe suffixes refer to the partial pressures at a reference pressure of 1 bar. The editable values are dimensionless fractions. At other ambient pressures, the actual partial pressure is calculated using Dalton's law.
 
 Dalton's law of partial pressures:
 
 $$P_{\mathrm{O_2}} = F_{\mathrm{O_2}}P$$
 
 $F_{\mathrm{O_2}}$ = oxygen fraction
-$P$ = ambient absolute pressure (ATA)
-$P_{\mathrm{O_2}}$ = oxygen partial pressure (ATA)
+$P$ = ambient absolute pressure (bar)
+$P_{\mathrm{O_2}}$ = oxygen partial pressure (bar)
 
 The sum of the three gas fractions must equal one:
 
@@ -87,7 +119,7 @@ When nitrogen is edited, the calculator adjusts oxygen while keeping helium fixe
 
 $$F_{\mathrm{O_2}} = 1 - F_{\mathrm{N_2}} - F_{\mathrm{He}}$$
 
-The depth limits displayed here use oxygen partial pressure. They do not calculate nitrogen narcosis or decompression limits.
+The calculator displays oxygen, nitrogen narcosis and gas density depth limits. Decompression planning is pending.
 
 [DAN — Breathing gases](https://dan.org/alert-diver/article/breathing-gases/)
 
@@ -103,7 +135,7 @@ When helium is edited, nitrogen is adjusted while oxygen remains fixed:
 
 $$F_{\mathrm{N_2}} = 1 - F_{\mathrm{O_2}} - F_{\mathrm{He}}$$
 
-Because this calculator uses oxygen partial pressure to determine depth limits, changing helium alone does not change those depths when oxygen stays constant. Trimix and heliox presets use oxygen/helium percentages, with nitrogen making up the remainder in trimix.
+Changing helium alone leaves the oxygen-based depth limits unchanged when oxygen stays constant, but it affects the gas-density depth limit. Trimix and heliox presets use oxygen/helium percentages, with nitrogen making up the remainder in trimix.
 
 [GUE — Standard trimix mixtures](https://www.gue.com/files/Student-Cert-Comments.pdf)
 
@@ -113,7 +145,7 @@ Because this calculator uses oxygen partial pressure to determine depth limits, 
 
 The minimum operating depth (MinOD) is the shallowest depth at which the estimated oxygen partial pressure reaches the selected lower threshold.
 
-This calculator uses $P_{\mathrm{O_2,min}} = 0.16\,\mathrm{ATA}$ as an educational threshold.
+The default educational threshold is $P_{\mathrm{O_2,min}} = 0.18\,\mathrm{bar}$. Technical mode allows this threshold to be changed in Parameters.
 
 Starting with Dalton's law and the pressure-depth relation:
 
@@ -122,11 +154,11 @@ $$P = P_s + \frac{d}{K}$$
 
 Solving for depth at the minimum oxygen partial pressure:
 
-$$d_{\min} = \max\left(0, K\left(\frac{0.16}{F_{\mathrm{O_2}}} - P_s\right)\right)$$
+$$d_{\min} = \max\left(0, K\left(\frac{P_{\mathrm{O_2,min}}}{F_{\mathrm{O_2}}} - P_s\right)\right)$$
 
 $F_{\mathrm{O_2}}$ = oxygen fraction
-$P_s$ = atmospheric pressure at the water surface (ATA)
-$K$ = depth per atmosphere (m/ATA or ft/ATA)
+$P_s$ = atmospheric pressure at the water surface (bar)
+$K$ = depth per bar (m/bar or ft/bar)
 
 The result is rounded upward to the nearest 0.1 m or ft using the ceiling function:
 
@@ -142,7 +174,7 @@ This is an educational oxygen calculation. Hypoxic mixtures require specialized 
 
 The maximum operating depth (MOD) is the deepest depth at which the estimated oxygen partial pressure does not exceed the selected upper threshold.
 
-This calculator uses $P_{\mathrm{O_2,max}} = 1.4\,\mathrm{ATA}$, a commonly used working-phase oxygen partial pressure limit. Technical mode additionally shows a decompression MOD for mixtures with more than 40% oxygen, using a strict upper limit of $1.6\,\mathrm{ATA}$ for resting decompression. This is a practical display convention for typical dedicated decompression mixtures; specialized mixtures can be used in other contexts.
+The default is $P_{\mathrm{O_2,max}} = 1.4\,\mathrm{bar}$, a commonly used working-phase oxygen partial pressure limit. Technical mode additionally shows a decompression MOD for mixtures with more than 40% oxygen by default, using an inclusive upper limit of $1.6\,\mathrm{bar}$ for resting decompression. Both oxygen limits and the display threshold can be changed in Parameters. This is a practical display convention for typical dedicated decompression mixtures; specialized mixtures can be used in other contexts.
 
 Starting with:
 
@@ -151,34 +183,88 @@ $$P = P_s + \frac{d}{K}$$
 
 Solving for depth:
 
-$$d_{\max} = \max\left(0, K\left(\frac{1.4}{F_{\mathrm{O_2}}} - P_s\right)\right)$$
+$$d_{\max} = K\left(\frac{P_{\mathrm{O_2,max}}}{F_{\mathrm{O_2}}} - P_s\right)$$
 
 $F_{\mathrm{O_2}}$ = oxygen fraction
-$P_s$ = atmospheric pressure at the water surface (ATA)
-$K$ = depth per atmosphere (m/ATA or ft/ATA)
+$P_s$ = atmospheric pressure at the water surface (bar)
+$K$ = depth per bar (m/bar or ft/bar)
 
 The result is rounded downward to the nearest 0.1 m or ft using the floor function:
 
 $$d_{\max,\mathrm{display}} = \frac{\lfloor 10d_{\max}\rfloor}{10}$$
 
-The decompression depth uses the same equation with the 1.6 ATA threshold:
+The decompression depth uses the same equation with the selected decompression threshold:
 
-$$d_{\mathrm{deco}} = \max\left(0,K\left(\frac{1.6}{F_{\mathrm{O_2}}}-P_s\right)\right)$$
+$$d_{\mathrm{deco}} = K\left(\frac{P_{\mathrm{O_2,deco}}}{F_{\mathrm{O_2}}}-P_s\right)$$
 
-To keep the displayed decompression depth strictly below the threshold, the result is rounded down to the next lower tenth, including when the calculated limit falls exactly on a tenth:
+The decompression depth is rounded down to the nearest 0.1 m or ft, preserving exact tenths:
 
-$$d_{\mathrm{deco,display}} = \frac{\max(0,\lceil 10d_{\mathrm{deco}}\rceil-1)}{10}$$
+$$d_{\mathrm{deco,display}} = \frac{\lfloor 10d_{\mathrm{deco}}\rfloor}{10}$$
 
-If the oxygen fraction is zero, no oxygen-based operating depth exists.
+If the oxygen fraction is zero or an upper threshold is already exceeded at the surface, no depth satisfies the corresponding oxygen limit.
 
-Example: 32% oxygen at sea level in salt water:
+Example: 32% oxygen at sea level using EN13319:
 
-$$d_{\max} = 10.0584\left(\frac{1.4}{0.32} - 1\right)$$
-$$= 33.9471\,\mathrm{m}$$
-Displayed MOD: $33.9\,\mathrm{m}$
+$$d_{\max} = 10\left(\frac{1.4}{0.32} - 1\right)$$
+$$= 33.75\,\mathrm{m}$$
+Displayed MOD: $33.7\,\mathrm{m}$
 
 Educational use only. Actual diving limits also depend on oxygen exposure time, nitrogen narcosis, gas density, decompression requirements, training and other factors.
 
 [DAN, Breathing Gases](https://dan.org/alert-diver/article/breathing-gases/)
 
 [DAN — Decompression, Stage, and Bailout Cylinders](https://dan.org/alert-diver/article/decompression-stage-and-bailout-cylinders%EF%BF%BC/)
+
+## Max gas density
+
+Select the gas density limit in grams per litre (g/L). The gas-density MOD is the estimated depth where the selected mixture reaches this limit. The default setting is 5.5 g/L.
+
+## Max END
+
+END means equivalent narcotic depth. This setting specifies an equivalent depth on air at sea level using EN13319, with a default of 30 m. Nitrogen alone is counted by default. Parameters also allows oxygen and nitrogen to be counted equally.
+
+## Narcosis
+
+The narcosis MOD estimates the deepest depth at which the mixture has the same narcotic gas partial pressure as air at the selected maximum END. By default the model counts nitrogen alone. With oxygen enabled in Parameters, oxygen and nitrogen are equally weighted, and helium is excluded in both models.
+
+$$P_{\mathrm{narc,max}} = F_{\mathrm{narc,air}}\left(1+\frac{\mathrm{END}_{\mathrm{m}}}{10}\right)\,\mathrm{bar}$$
+
+$F_{\mathrm{narc,air}} = 0.79$ for nitrogen alone, or $1.0$ when oxygen is included.
+
+The selected water model and surface pressure convert that partial pressure limit into an operating depth:
+
+$$d_{\max}=K\left(\frac{P_{\mathrm{narc,max}}}{F_{\mathrm{narc}}}-P_s\right)$$
+
+Mixtures without any gas counted as narcotic have no narcosis-based depth limit under the selected model. Individual responses and oxygen's potential narcotic effects vary.
+
+The footer shows the END at the displayed working oxygen MOD using the selected narcosis model, with equivalent depths below the surface displayed as zero. The status symbol compares the unrounded END against the selected maximum END.
+
+[BSAC — Gas density table and nitrogen-only END convention](https://www.bsac.com/document/bsac-gas-density-table-open-circuit-max-14-bar/oc-gas-density-chart-1.4-bar-po2-v05.pdf)
+
+[GUE — Standards including oxygen and nitrogen in END](https://www.gue.com/files/Standards_and_Procedures/GUE-Standards-v10.4.pdf#page=13)
+
+## Gas density
+
+Gas density is mass per unit volume. Denser breathing gas increases the work of breathing and can contribute to carbon dioxide retention. The calculator defaults to dry gas reference values at 0°C and 1 bar from BS 8547, as used in the BSAC gas density tables. In technical mode the reference densities can be changed in Parameters.
+
+Oxygen: 1.4102 g/L
+Nitrogen: 1.2346 g/L
+Helium: 0.1764 g/L
+
+The reference mixture density is the weighted sum of the component densities:
+
+$$\rho_1 = \rho_{\mathrm{O_2}}F_{\mathrm{O_2}} + \rho_{\mathrm{N_2}}F_{\mathrm{N_2}} + \rho_{\mathrm{He}}F_{\mathrm{He}}$$
+
+At ambient pressure P in bar, the constant-temperature estimate is:
+
+$$\rho = \rho_1\frac{P}{1\,\mathrm{bar}}$$
+
+Given the selected density limit, the maximum depth is:
+
+$$d_{\max} = K\left(\frac{\rho_{\max}}{\rho_1}\cdot 1\,\mathrm{bar} - P_s\right)$$
+
+The result rounds down to the nearest 0.1 m or ft. If the limit is below the estimated surface density, no depth satisfies it. The footer shows the estimated density at the displayed working oxygen MOD using the selected working ppO₂ limit. The estimate assumes constant temperature and proportional density scaling with pressure. Actual breathing gas density and work of breathing depend on additional factors.
+
+[BSAC — Open circuit gas density table](https://www.bsac.com/document/bsac-gas-density-table-open-circuit-max-14-bar/oc-gas-density-chart-1.4-bar-po2-v05.pdf)
+
+[DAN — Performance under pressure](https://dan.org/alert-diver/article/performance-under-pressure/)

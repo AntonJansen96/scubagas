@@ -14,11 +14,15 @@ Open http://127.0.0.1:8000.
 
 The site uses plain HTML, CSS and JavaScript. The same files can be deployed to any static web host and served under a custom domain.
 
-Depths are oxygen-based estimates using 0.16–1.4 ATA oxygen partial pressure and 33 ft per ATA in salt water or 34 ft per ATA in fresh water, converted to metres for metric display. Surface pressure is adjusted for altitude using the standard tropospheric atmosphere model (-500 to 11,000 m or equivalent in feet). Altitude input follows the selected unit system; the model uses metres internally. Minimum depths round up and maximum depths round down to the nearest 0.1 m or ft. Oxygen, nitrogen and helium fractions always total 100% for valid mixtures. The calculator is intended for education only.
+Depths are oxygen-based estimates using 0.18–1.4 bar oxygen partial pressure and one of three pressure-to-depth conventions: EN13319 (default, 10 m per bar), salt water (approximately 9.9269 m per bar), or fresh water (approximately 10.2277 m per bar). Surface pressure is set to 1 bar at zero altitude. At nonzero altitudes, it uses the standard tropospheric atmosphere model converted to bar and capped at 1 bar (-500 to 11,000 m or equivalent in feet). Altitude input follows the selected unit system; the model uses metres internally. Minimum depths round up and maximum depths round down to the nearest 0.1 m or ft. Oxygen, nitrogen and helium fractions always total 100% for valid mixtures. The calculator is intended for education only.
 
 ## Dive modes
 
-Recreational mode offers air and common nitrox presets and disables helium input. Technical mode also offers EAN50, EAN100, trimix and heliox presets, enables helium input, and displays an additional oxygen-based decompression MOD strictly below 1.6 ATA for mixtures containing more than 40% oxygen. Switching back to recreational mode replaces helium with nitrogen while preserving the oxygen fraction.
+Recreational mode offers air and common nitrox presets and disables helium input. Technical mode also offers EAN50, EAN100, trimix and heliox presets, enables helium input, and displays an additional oxygen-based decompression MOD at or below 1.6 bar for mixtures containing more than 40% oxygen. Switching back to recreational mode replaces helium with nitrogen while preserving the oxygen fraction.
+
+Technical mode also exposes gas density and equivalent narcotic depth (END) limits. The defaults are 5.5 g/L and 30 m. END follows the selected depth units and references air at sea level using EN13319. The narcosis operating depth uses the selected water model and surface pressure to match the narcotic gas partial pressure limit. The gas-density operating depth uses the BS 8547 reference densities at 0°C and 1 bar, scaled by absolute pressure and rounded down to the nearest 0.1 m or ft. Its footer reports density at the working oxygen MOD.
+
+The technical Parameters dialog allows users to change the reference component densities, minimum, working and decompression oxygen partial pressure thresholds, the oxygen fraction above which the decompression MOD is displayed, and whether oxygen is counted equally with nitrogen in END. Nitrogen alone is the default. Apply updates the technical calculations for the current page session; Reset defaults restores the original values in the dialog before applying. Recreational mode uses the standard defaults.
 
 ## Information text
 
