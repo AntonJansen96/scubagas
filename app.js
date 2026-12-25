@@ -13,6 +13,8 @@ const surfacePressureOutput = document.querySelector('#surface-pressure');
 let scale = 100;
 let imperial = false;
 let freshWater = false;
+let technical = false;
+const presets = document.querySelectorAll('.preset');
 
 const format = (value) => Number(value.toFixed(8)).toString();
 
@@ -51,6 +53,13 @@ function render() {
     && Math.abs(values.reduce((sum, value) => sum + value, 0) - scale) < 1e-7;
   tank.style.visibility = valid ? '' : 'hidden';
 
+  presets.forEach((preset) => {
+    const matches = valid
+      && Math.abs(values[0] / scale * 100 - Number(preset.dataset.oxygen)) < 1e-7
+      && Math.abs(values[2] / scale * 100 - Number(preset.dataset.helium)) < 1e-7;
+    preset.setAttribute('aria-pressed', String(matches));
+  });
+
   const pressure = surfacePressure();
   surfacePressureOutput.classList.toggle('error', pressure === null);
   surfacePressureOutput.textContent = pressure === null
@@ -78,7 +87,8 @@ function render() {
   tank.setAttribute('aria-label', 'Tank containing ' + labels.join(', '));
 
   message.textContent = values[0] > 0
-    ? 'Changing oxygen or helium adjusts nitrogen. Changing nitrogen adjusts oxygen.'
+    ? (technical ? 'Changing oxygen or helium adjusts nitrogen. Changing nitrogen adjusts oxygen.'
+      : 'Changing oxygen adjusts nitrogen. Changing nitrogen adjusts oxygen.')
     : 'No breathing depth exists without oxygen.';
 }
 
@@ -126,54 +136,163 @@ document.querySelectorAll('input[name="water"]').forEach((input) => {
   });
 });
 
-render();
+presets.forEach((preset) => {
+  preset.addEventListener('click', () => {
+    const oxygen = Number(preset.dataset.oxygen);
+    const helium = Number(preset.dataset.helium);
+    if (!technical && helium > 0) return;
+    inputs.oxygen.value = format(oxygen / 100 * scale);
+    inputs.helium.value = format(helium / 100 * scale);
+    inputs.nitrogen.value = format((100 - oxygen - helium) / 100 * scale);
+    render();
+  });
+});
 
-const informationDialog = document.querySelector('#information');
-const informationTitle = document.querySelector('#information-title');
-const informationContent = document.querySelector('#information-content');
-let informationRequest = 0;
-
-document.querySelectorAll('.info-button').forEach((button) => {
-  button.addEventListener('click', async () => {
-    const topic = button.dataset.info;
-    const request = ++informationRequest;
-    informationTitle.textContent = topic;
-    informationContent.textContent = 'Loading information…';
-    informationDialog.showModal();
-
-    try {
-      const response = await fetch('information.txt', { cache: 'no-store' });
-      if (!response.ok) throw new Error('Information unavailable');
-      const text = await response.text();
-      const section = text.split(/^## /m).find((part) => part.split(/\r?\n/, 1)[0] === topic);
-      if (!section) throw new Error('Topic unavailable');
-      if (request !== informationRequest || !informationDialog.open) return;
-
-      const body = section.slice(topic.length).trim();
-      informationContent.replaceChildren();
-      body.split(/\r?\n\s*\r?\n/).forEach((block) => {
-        const paragraph = document.createElement('p');
-        if (/^https?:\/\/[^\s]+$/.test(block)) {
-          const link = document.createElement('a');
-          link.href = block;
-          link.textContent = block;
-          paragraph.append(link);
-        } else {
-          paragraph.textContent = block;
-        }
-        informationContent.append(paragraph);
-      });
-      renderMathInElement(informationContent, {
-        delimiters: [
-          { left: '$$', right: '$$', display: true },
-          { left: '$', right: '$', display: false },
-        ],
-        throwOnError: false,
-      });
-    } catch (error) {
-      if (request === informationRequest && informationDialog.open) {
-        informationContent.textContent = 'Information could not be loaded. Check information.txt and try again.';
-      }
+document.querySelectorAll('input[name="dive-mode"]').forEach((input) => {
+  input.addEventListener('change', () => {
+    technical = input.value === 'technical';
+    inputs.helium.disabled = !technical;
+    document.querySelectorAll('[data-technical]').forEach((group) => {
+      group.hidden = !technical;
+    });
+    if (!technical) {
+      inputs.helium.value = '0';
+      update({ target: inputs.oxygen });
+    } else {
+      render();
     }
   });
 });
+
+render();
+
+const informationPanel = document.querySelector('#information');
+const informationTitle = document.querySelector('#information-title');
+const informationContent = document.querySelector('#information-content');
+const closeInformationButton = document.querySelector('.close-button');
+let activeInfoButton = null;
+let informationRequest = 0;
+let hideTimer;
+
+function positionInformation() {
+  if (!activeInfoButton) return;
+  const anchor = activeInfoButton.getBoundingClientRect();
+  if (anchor.bottom < 0 || anchor.top > window.innerHeight) {
+    closeInformation();
+    return;
+  }
+  const gap = 6;
+  const margin = 12;
+  const below = window.innerHeight - anchor.bottom - gap - margin;
+  const above = anchor.top - gap - margin;
+  const opensBelow = below >= 260 || below >= above;
+  informationPanel.style.maxHeight = Math.max(100, opensBelow ? below : above) + 'px';
+  const width = informationPanel.offsetWidth;
+  informationPanel.style.left = Math.max(margin, Math.min(anchor.left, window.innerWidth - width - margin)) + 'px';
+  informationPanel.style.top = (opensBelow ? anchor.bottom + gap : Math.max(margin, anchor.top - gap - informationPanel.offsetHeight)) + 'px';
+}
+
+function closeInformation(restoreFocus = false) {
+  clearTimeout(hideTimer);
+  if (!activeInfoButton) return;
+  if (restoreFocus) activeInfoButton.focus();
+  activeInfoButton.setAttribute('aria-expanded', 'false');
+  activeInfoButton = null;
+  informationPanel.hidden = true;
+  informationRequest++;
+}
+
+function scheduleCloseInformation() {
+  clearTimeout(hideTimer);
+  hideTimer = setTimeout(() => {
+    if (!activeInfoButton) return;
+    if (activeInfoButton.matches(':hover, :focus-visible') || informationPanel.matches(':hover')
+        || informationPanel.contains(document.activeElement)) return;
+    closeInformation();
+  }, 250);
+}
+
+async function openInformation(button) {
+  clearTimeout(hideTimer);
+  if (activeInfoButton === button) return;
+  if (activeInfoButton) activeInfoButton.setAttribute('aria-expanded', 'false');
+  activeInfoButton = button;
+  button.setAttribute('aria-expanded', 'true');
+  const topic = button.dataset.info;
+  const request = ++informationRequest;
+  informationTitle.textContent = topic;
+  informationContent.textContent = 'Loading information…';
+  informationPanel.hidden = false;
+  positionInformation();
+
+  try {
+    const response = await fetch('information.txt', { cache: 'no-store' });
+    if (!response.ok) throw new Error('Information unavailable');
+    const text = await response.text();
+    const section = text.split(/^## /m).find((part) => part.split(/\r?\n/, 1)[0] === topic);
+    if (!section) throw new Error('Topic unavailable');
+    if (request !== informationRequest) return;
+
+    const body = section.slice(topic.length).trim();
+    informationContent.replaceChildren();
+    body.split(/\r?\n\s*\r?\n/).forEach((block) => {
+      const paragraph = document.createElement('p');
+      const reference = block.match(/^\[([^\]]+)\]\((https?:\/\/[^\s]+)\)$/);
+      if (reference) {
+        const link = document.createElement('a');
+        link.href = reference[2];
+        link.textContent = reference[1];
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        paragraph.append(link);
+      } else {
+        paragraph.textContent = block;
+      }
+      informationContent.append(paragraph);
+    });
+    renderMathInElement(informationContent, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$', right: '$', display: false },
+      ],
+      throwOnError: false,
+    });
+    positionInformation();
+  } catch (error) {
+    if (request === informationRequest) {
+      informationContent.textContent = 'Information could not be loaded. Check information.txt and try again.';
+      positionInformation();
+    }
+  }
+}
+
+document.querySelectorAll('.info-button').forEach((button) => {
+  button.addEventListener('pointerenter', (event) => {
+    if (event.pointerType !== 'touch') openInformation(button);
+  });
+  button.addEventListener('pointerleave', scheduleCloseInformation);
+  button.addEventListener('focus', () => {
+    if (button.matches(':focus-visible')) openInformation(button);
+  });
+  button.addEventListener('blur', scheduleCloseInformation);
+  button.addEventListener('click', (event) => {
+    openInformation(button);
+    if (event.detail === 0) closeInformationButton.focus();
+  });
+});
+
+informationPanel.addEventListener('pointerenter', () => clearTimeout(hideTimer));
+informationPanel.addEventListener('pointerleave', scheduleCloseInformation);
+informationPanel.addEventListener('focusin', () => clearTimeout(hideTimer));
+informationPanel.addEventListener('focusout', scheduleCloseInformation);
+closeInformationButton.addEventListener('click', () => closeInformation(true));
+document.addEventListener('pointerdown', (event) => {
+  if (activeInfoButton && !informationPanel.contains(event.target) && !event.target.closest('.info-button')) {
+    closeInformation();
+  }
+});
+document.addEventListener('keydown', (event) => {
+  if (activeInfoButton && event.key === 'Escape') closeInformation(informationPanel.contains(document.activeElement));
+});
+window.addEventListener('resize', positionInformation);
+window.addEventListener('scroll', positionInformation);

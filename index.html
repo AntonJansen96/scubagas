@@ -17,6 +17,11 @@
       <p>Scubagas is an educational tool for scuba diving gas mixtures.</p>
     </header>
     <div class="toolbar">
+      <fieldset class="units">
+        <legend>Dive mode</legend>
+        <label><input type="radio" name="dive-mode" value="recreational" checked><span>Recreational</span></label>
+        <label><input type="radio" name="dive-mode" value="technical"><span>Technical</span></label>
+      </fieldset>
       <div class="unit-selector">
         <fieldset class="units">
           <legend>Depth units</legend>
@@ -25,16 +30,42 @@
         </fieldset>
       </div>
     </div>
+    <section class="presets" aria-labelledby="presets-title">
+      <h2 id="presets-title">Common gas mixtures</h2>
+      <div class="preset-groups">
+        <div class="preset-group air-group">
+          <h3>Air</h3>
+          <button type="button" class="preset" data-oxygen="21" data-helium="0" aria-pressed="true">Air <small>21% O₂</small></button>
+        </div>
+        <div class="preset-group nitrox-group">
+          <h3>Nitrox</h3>
+          <button type="button" class="preset" data-oxygen="32" data-helium="0" aria-pressed="false">EAN32</button>
+          <button type="button" class="preset" data-oxygen="36" data-helium="0" aria-pressed="false">EAN36</button>
+        </div>
+        <div class="preset-group trimix-group" data-technical hidden>
+          <h3>Trimix</h3>
+          <button type="button" class="preset" data-oxygen="21" data-helium="35" aria-pressed="false">21/35</button>
+          <button type="button" class="preset" data-oxygen="18" data-helium="45" aria-pressed="false">18/45</button>
+          <button type="button" class="preset" data-oxygen="15" data-helium="55" aria-pressed="false">15/55</button>
+          <button type="button" class="preset" data-oxygen="12" data-helium="65" aria-pressed="false">12/65</button>
+        </div>
+        <div class="preset-group heliox-group" data-technical hidden>
+          <h3>Heliox</h3>
+          <button type="button" class="preset" data-oxygen="21" data-helium="79" aria-pressed="false">21/79</button>
+          <button type="button" class="preset" data-oxygen="18" data-helium="82" aria-pressed="false">18/82</button>
+        </div>
+      </div>
+    </section>
     <div class="workspace">
       <aside class="settings" aria-labelledby="settings-title">
         <h2 id="settings-title">Settings</h2>
         <fieldset class="water-options">
-          <legend>Water type <button type="button" class="info-button" data-info="Water type" aria-label="Information about Water type" aria-haspopup="dialog">i</button></legend>
+          <legend>Water type <button type="button" class="info-button" data-info="Water type" aria-label="Information about Water type" aria-controls="information" aria-expanded="false">i</button></legend>
           <label><input type="radio" name="water" value="salt" checked> Salt water</label>
           <label><input type="radio" name="water" value="fresh"> Fresh water</label>
         </fieldset>
         <div class="altitude-setting">
-          <div class="label-row"><label for="altitude">Altitude (m)</label><button type="button" class="info-button" data-info="Altitude (m)" aria-label="Information about Altitude (m)" aria-haspopup="dialog">i</button></div>
+          <div class="label-row"><label for="altitude">Altitude (m)</label><button type="button" class="info-button" data-info="Altitude (m)" aria-label="Information about Altitude (m)" aria-controls="information" aria-expanded="false">i</button></div>
           <input id="altitude" type="number" min="-500" max="11000" step="any" value="0" aria-describedby="surface-pressure">
           <small id="surface-pressure" aria-live="polite">Surface pressure: 1 ATA</small>
         </div>
@@ -67,30 +98,30 @@
           </div>
           <div class="inputs">
             <div>
-              <div class="label-row"><label for="oxygen">Oxygen (O₂)</label><button type="button" class="info-button" data-info="Oxygen" aria-label="Information about Oxygen" aria-haspopup="dialog">i</button></div>
+              <div class="label-row"><label for="oxygen">Oxygen (O₂)</label><button type="button" class="info-button" data-info="Oxygen" aria-label="Information about Oxygen" aria-controls="information" aria-expanded="false">i</button></div>
               <input id="oxygen" type="number" min="0" max="100" step="any" value="21">
             </div>
             <div>
-              <div class="label-row"><label for="nitrogen">Nitrogen (N₂)</label><button type="button" class="info-button" data-info="Nitrogen" aria-label="Information about Nitrogen" aria-haspopup="dialog">i</button></div>
+              <div class="label-row"><label for="nitrogen">Nitrogen (N₂)</label><button type="button" class="info-button" data-info="Nitrogen" aria-label="Information about Nitrogen" aria-controls="information" aria-expanded="false">i</button></div>
               <input id="nitrogen" type="number" min="0" max="100" step="any" value="79">
             </div>
-            <div>
-              <div class="label-row"><label for="helium">Helium (He)</label><button type="button" class="info-button" data-info="Helium" aria-label="Information about Helium" aria-haspopup="dialog">i</button></div>
-              <input id="helium" type="number" min="0" max="100" step="any" value="0">
+            <div id="helium-field">
+              <div class="label-row"><label for="helium">Helium (He)</label><button type="button" class="info-button" data-info="Helium" aria-label="Information about Helium" aria-controls="information" aria-expanded="false">i</button></div>
+              <input id="helium" type="number" min="0" max="100" step="any" value="0" disabled>
             </div>
           </div>
-          <p id="message" class="message" aria-live="polite">Changing oxygen or helium adjusts nitrogen. Changing nitrogen adjusts oxygen.</p>
+          <p id="message" class="message" aria-live="polite">Changing oxygen adjusts nitrogen. Changing nitrogen adjusts oxygen.</p>
           <div class="depth-heading">
             <h2>Operating depths</h2>
           </div>
           <div class="results" aria-live="polite">
             <div class="result">
-              <h3>Minimum operating depth <button type="button" class="info-button" data-info="Minimum operating depth" aria-label="Information about Minimum operating depth" aria-haspopup="dialog">i</button></h3>
+              <h3>Minimum operating depth <button type="button" class="info-button" data-info="Minimum operating depth" aria-label="Information about Minimum operating depth" aria-controls="information" aria-expanded="false">i</button></h3>
               <output id="minimum">0<span> m</span></output>
               <small>PO₂ ≥ 0.16 ATA</small>
             </div>
             <div class="result">
-              <h3>Maximum operating depth (MOD) <button type="button" class="info-button" data-info="Maximum operating depth (MOD)" aria-label="Information about Maximum operating depth (MOD)" aria-haspopup="dialog">i</button></h3>
+              <h3>Maximum operating depth (MOD) <button type="button" class="info-button" data-info="Maximum operating depth (MOD)" aria-label="Information about Maximum operating depth (MOD)" aria-controls="information" aria-expanded="false">i</button></h3>
               <output id="maximum">56.9<span> m</span></output>
               <small>PO₂ ≤ 1.4 ATA</small>
             </div>
@@ -98,15 +129,13 @@
         </div>
       </section>
     </div>
-    <dialog id="information" aria-labelledby="information-title">
+    <section id="information" role="region" aria-labelledby="information-title" hidden>
       <div class="information-heading">
         <h2 id="information-title"></h2>
-        <form method="dialog">
-          <button type="submit" class="close-button" aria-label="Close information" autofocus>×</button>
-        </form>
+        <button type="button" class="close-button" aria-label="Close information">×</button>
       </div>
       <div id="information-content" aria-live="polite"></div>
-    </dialog>
+    </section>
   </main>
 </body>
 </html>

@@ -12,10 +12,25 @@
 body { margin: 0; }
 main { max-width: 1100px; padding: 64px 24px; margin: auto; }
 header { margin-bottom: 24px; }
-.toolbar { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; margin-bottom: 12px; }
 .toolbar .units { background: #dce9ec; }
 h1 { margin: 0; font-size: clamp(40px, 6vw, 56px); letter-spacing: -0.07em; line-height: 1.1; }
 .workspace { display: grid; grid-template-columns: 196px minmax(0, 1fr); align-items: start; gap: 20px; }
+.presets { padding: 20px 24px; margin-bottom: 20px; background: #fff; border: 1px solid #d5e4e6; border-radius: 20px; box-shadow: 0 12px 40px #17323c0a; }
+.presets h2 { margin-bottom: 14px; }
+.preset-groups { display: flex; flex-wrap: wrap; gap: 16px 24px; }
+.preset-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.preset-group[hidden] { display: none; }
+.preset-group h3 { width: 100%; color: var(--preset-ink); margin: 0 0 2px; }
+.air-group { --preset-ink: #315b70; --preset-bg: #e6f0f5; }
+.nitrox-group { --preset-ink: #226144; --preset-bg: #e2f4e9; }
+.trimix-group { --preset-ink: #79500e; --preset-bg: #fff0d6; }
+.heliox-group { --preset-ink: #674596; --preset-bg: #f0e9fa; }
+.preset { display: flex; align-items: center; gap: 6px; border: 1px solid transparent; border-radius: 8px; padding: 7px 10px; font: 650 14px system-ui, sans-serif; color: var(--preset-ink); background: var(--preset-bg); cursor: pointer; }
+.preset small { font-size: 11px; font-weight: 500; }
+.preset:hover, .preset[aria-pressed="true"] { border-color: var(--preset-ink); }
+.preset[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--preset-ink); }
+.preset:focus-visible { outline: 2px solid #277b9c; outline-offset: 3px; }
 .settings { padding: 24px; background: #fff; border: 1px solid #d5e4e6; border-radius: 20px; box-shadow: 0 12px 40px #17323c0a; }
 .water-options { display: grid; gap: 12px; margin: 20px 0 0; padding: 0; border: 0; }
 .water-options legend { margin-bottom: 12px; font-size: 14px; font-weight: 650; }
@@ -77,8 +92,7 @@ h2 { font-size: 22px; margin: 0; letter-spacing: -0.03em; }
 .info-button { display: inline-grid; place-items: center; vertical-align: middle; width: 18px; height: 18px; padding: 0; border: 1px solid #6c8b96; border-radius: 50%; color: #355b69; background: transparent; font: 700 12px/1 system-ui, sans-serif; cursor: pointer; flex: none; }
 .info-button:hover { background: #dce9ec; }
 .info-button:focus-visible, .close-button:focus-visible { outline: 2px solid #277b9c; outline-offset: 3px; }
-#information { width: min(620px, calc(100% - 32px)); max-height: calc(100% - 32px); padding: 26px; border: 1px solid #d5e4e6; border-radius: 16px; color: inherit; background: #fff; overflow-y: auto; }
-#information::backdrop { background: #17323c77; }
+#information { position: fixed; z-index: 20; box-shadow: 0 12px 36px #17323c26; width: min(620px, calc(100% - 32px)); max-height: calc(100% - 32px); padding: 26px; border: 1px solid #d5e4e6; border-radius: 16px; color: inherit; background: #fff; overflow-y: auto; }
 .information-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
 .close-button { display: grid; place-items: center; width: 32px; height: 32px; background: #edf4f5; color: #17323c; border: 0; border-radius: 8px; font-size: 24px; cursor: pointer; }
 #information-content { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.65; }
@@ -87,6 +101,9 @@ h2 { font-size: 22px; margin: 0; letter-spacing: -0.03em; }
 #information-content .katex-display { overflow-x: auto; overflow-y: hidden; padding: 6px 0; margin: 0.6em 0; }
 #information-content .katex-display > .katex { text-align: left; }
 .inputs input { width: 100%; margin-top: 8px; padding: 11px; font: inherit; font-size: 22px; color: inherit; border: 1px solid #c6d9dc; border-radius: 9px; background: #fff; }
+#helium-field:has(input:disabled) label { color: #78878c; }
+.inputs input:disabled { background: #edf1f2; color: #78878c; border-color: #d7dfe1; }
+.workspace:has(#helium:disabled) .legend .helium { background: #a7b3b7; }
 .inputs input:focus-visible { outline: 2px solid #277b9c; outline-offset: 2px; }
 .message { font-size: 13px; color: #4a6670; margin: 10px 0 24px; }
 .message.error { color: #a12c2c; }
@@ -108,5 +125,7 @@ a { color: #17668a; }
   .calculator { grid-template-columns: 1fr; }
   .visual { padding: 24px; }
   .controls { padding: 22px 18px; }
+  .presets { padding: 20px 18px; }
+  #information { padding: 18px; }
   .inputs input { padding: 8px; font-size: 18px; }
 }

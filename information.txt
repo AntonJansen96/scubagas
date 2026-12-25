@@ -22,9 +22,7 @@ $K$ = depth per atmosphere in the same units as d
 
 At sea level, $P_s = 1\,\mathrm{ATA}$. Actual water density varies with salinity and temperature.
 
-Source: Divers Alert Network (DAN)
-
-https://dan.org/alert-diver/article/breathing-gases/
+[Divers Alert Network, breathing gases](https://dan.org/alert-diver/article/breathing-gases/)
 
 ## Altitude (m)
 
@@ -42,9 +40,7 @@ At $h = 0\,\mathrm{m}$, $P_s = 1\,\mathrm{ATA}$. At $h = 2000\,\mathrm{m}$, $P_s
 
 The input range is −500 to 11,000 m. Altitude remains in meters when imperial depth units are selected. Real surface pressure depends on weather and local conditions. Altitude also affects decompression requirements.
 
-Source: NASA, U.S. Standard Atmosphere
-
-https://ntrs.nasa.gov/api/citations/19760006575/downloads/19760006575.pdf
+[NASA, U.S. Standard Atmosphere](https://ntrs.nasa.gov/api/citations/19760006575/downloads/19760006575.pdf)
 
 ## Oxygen
 
@@ -71,6 +67,8 @@ $$F_{\mathrm{N_2}} = 1 - F_{\mathrm{O_2}} - F_{\mathrm{He}}$$
 
 The tank visualization represents each gas as a fraction of the tank height.
 
+[DAN — Nitrox and common enriched-air mixes](https://dan.org/alert-diver/article/nitrox/)
+
 ## Nitrogen
 
 Nitrogen (N₂) is an inert component of many breathing mixtures. Its partial pressure increases with ambient pressure. Elevated nitrogen partial pressure can contribute to nitrogen narcosis, and dissolved nitrogen contributes to decompression requirements.
@@ -85,6 +83,8 @@ $$F_{\mathrm{O_2}} = 1 - F_{\mathrm{N_2}} - F_{\mathrm{He}}$$
 
 The depth limits displayed here use oxygen partial pressure. They do not calculate nitrogen narcosis or decompression limits.
 
+[DAN — Breathing gases](https://dan.org/alert-diver/article/breathing-gases/)
+
 ## Helium
 
 Helium (He) is an inert gas used in trimix and heliox. Replacing nitrogen with helium can reduce nitrogen narcosis and gas density. Helium also affects decompression requirements.
@@ -97,7 +97,11 @@ When helium is edited, nitrogen is adjusted while oxygen remains fixed:
 
 $$F_{\mathrm{N_2}} = 1 - F_{\mathrm{O_2}} - F_{\mathrm{He}}$$
 
-Because this calculator uses oxygen partial pressure to determine depth limits, changing helium alone does not change those depths when oxygen stays constant.
+Because this calculator uses oxygen partial pressure to determine depth limits, changing helium alone does not change those depths when oxygen stays constant. Trimix and heliox presets use oxygen/helium percentages, with nitrogen making up the remainder in trimix.
+
+[GUE — Standard trimix mixtures](https://www.gue.com/files/Student-Cert-Comments.pdf)
+
+[Fromair — Heliox blend examples](https://fromair.net/en/plongee)
 
 ## Minimum operating depth
 
@@ -122,9 +126,7 @@ The result is rounded upward to the nearest 0.1 m or ft. If the oxygen fraction 
 
 This is an educational oxygen calculation. Hypoxic mixtures require specialized training and gas planning.
 
-Source: DAN, Breathing Gases
-
-https://dan.org/alert-diver/article/breathing-gases/
+[DAN, Breathing Gases](https://dan.org/alert-diver/article/breathing-gases/)
 
 ## Maximum operating depth (MOD)
 
@@ -155,6 +157,4 @@ Displayed MOD: $33.9\,\mathrm{m}$
 
 Educational use only. Actual diving limits also depend on oxygen exposure time, nitrogen narcosis, gas density, decompression requirements, training and other factors.
 
-Source: DAN, Breathing Gases
-
-https://dan.org/alert-diver/article/breathing-gases/
+[DAN, Breathing Gases](https://dan.org/alert-diver/article/breathing-gases/)

@@ -16,8 +16,12 @@ The site uses plain HTML, CSS and JavaScript. The same files can be deployed to 
 
 Depths are oxygen-based estimates using 0.16–1.4 ATA oxygen partial pressure and 33 ft per ATA in salt water or 34 ft per ATA in fresh water, converted to metres for metric display. Surface pressure is adjusted for altitude in metres (-500 to 11,000 m) using the standard tropospheric atmosphere model. Minimum depths round up and maximum depths round down to the nearest 0.1 m or ft. Oxygen, nitrogen and helium fractions always total 100% for valid mixtures. The calculator is intended for education only.
 
+## Dive modes
+
+Recreational mode offers air and common nitrox presets and disables helium input. Technical mode adds trimix and heliox presets and enables helium input. Switching back to recreational mode replaces helium with nitrogen while preserving the oxygen fraction.
+
 ## Information text
 
-Edit `information.txt` to change the content displayed by the information icons. Each topic begins with a `## Topic name` heading. Keep those headings unchanged. Blank lines separate paragraphs, and URLs on their own line become clickable links. Save the file and reopen an information icon to see the revised text.
+Edit `information.txt` to change the content displayed by the information icons. Each topic begins with a `## Topic name` heading. Keep those headings unchanged. Blank lines separate paragraphs, and Write named source links on their own line as `[Source title](https://example.com)`. Save the file and hover over an information icon again to see the revised text.
 
 Write inline mathematics between single dollar signs, for example `$P_s = 1$`. Place display equations between double dollar signs, for example `$$P = P_s + \frac{d}{K}$$`. KaTeX renders the LaTeX notation locally.
