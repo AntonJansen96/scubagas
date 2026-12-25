@@ -132,9 +132,9 @@ output span { font-size: 17px; font-weight: 500; letter-spacing: 0; }
 .maximum-values::-webkit-scrollbar { display: none; }
 .maximum-values > div { flex: 1 0 auto; min-width: 0; }
 .maximum-values output, .maximum-values small { white-space: nowrap; }
-.deco-depth { color: #79500e; }
+.deco-depth { color: #216346; }
 .maximum-values .deco-label { margin-left: 3px; }
-.deco-depth small { color: #79500e; }
+.deco-depth small { color: #216346; }
 a { color: #17668a; }
 
 @media (max-width: 880px) {
