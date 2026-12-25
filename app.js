@@ -7,7 +7,6 @@ const message = document.querySelector('#message');
 const minimum = document.querySelector('#minimum');
 const maximum = document.querySelector('#maximum');
 const tank = document.querySelector('.tank');
-const waterAssumption = document.querySelector('#water-assumption');
 const altitudeInput = document.querySelector('#altitude');
 const surfacePressureOutput = document.querySelector('#surface-pressure');
 
@@ -47,10 +46,6 @@ function showDepth(output, depth) {
 }
 
 function render() {
-  const unit = imperial ? 'ft' : 'm';
-  const water = freshWater ? 'fresh water' : 'salt water';
-  waterAssumption.textContent = format(depthPerAtmosphere()) + ' ' + unit + ' per ATA in ' + water;
-
   const values = Object.values(inputs).map((input) => input.valueAsNumber);
   const valid = values.every((value) => Number.isFinite(value) && value >= 0 && value <= scale)
     && Math.abs(values.reduce((sum, value) => sum + value, 0) - scale) < 1e-7;
@@ -132,3 +127,46 @@ document.querySelectorAll('input[name="water"]').forEach((input) => {
 });
 
 render();
+
+const informationDialog = document.querySelector('#information');
+const informationTitle = document.querySelector('#information-title');
+const informationContent = document.querySelector('#information-content');
+let informationRequest = 0;
+
+document.querySelectorAll('.info-button').forEach((button) => {
+  button.addEventListener('click', async () => {
+    const topic = button.dataset.info;
+    const request = ++informationRequest;
+    informationTitle.textContent = topic;
+    informationContent.textContent = 'Loading information…';
+    informationDialog.showModal();
+
+    try {
+      const response = await fetch('information.txt', { cache: 'no-store' });
+      if (!response.ok) throw new Error('Information unavailable');
+      const text = await response.text();
+      const section = text.split(/^## /m).find((part) => part.split(/\r?\n/, 1)[0] === topic);
+      if (!section) throw new Error('Topic unavailable');
+      if (request !== informationRequest || !informationDialog.open) return;
+
+      const body = section.slice(topic.length).trim();
+      informationContent.replaceChildren();
+      body.split(/\r?\n\s*\r?\n/).forEach((block) => {
+        const paragraph = document.createElement('p');
+        if (/^https?:\/\/[^\s]+$/.test(block)) {
+          const link = document.createElement('a');
+          link.href = block;
+          link.textContent = block;
+          paragraph.append(link);
+        } else {
+          paragraph.textContent = block;
+        }
+        informationContent.append(paragraph);
+      });
+    } catch (error) {
+      if (request === informationRequest && informationDialog.open) {
+        informationContent.textContent = 'Information could not be loaded. Check information.txt and try again.';
+      }
+    }
+  });
+});
