@@ -8,7 +8,6 @@ const minimum = document.querySelector('#minimum');
 const maximum = document.querySelector('#maximum');
 const decoMaximum = document.querySelector('#deco-maximum');
 const decoDepth = document.querySelector('#deco-depth');
-const workingLabel = document.querySelector('#working-label');
 const tank = document.querySelector('.tank');
 const altitudeInput = document.querySelector('#altitude');
 const altitudeLabel = document.querySelector('#altitude-label');
@@ -55,11 +54,20 @@ function operatingDepths(fraction, pressure) {
   };
 }
 
-function showDepth(output, depth) {
+function showDepth(output, depth, deco = false) {
   output.textContent = depth === null ? '—' : depth.toFixed(1);
   if (depth !== null) {
     const unit = document.createElement('span');
-    unit.textContent = imperial ? ' ft' : ' m';
+    if (deco) {
+      unit.className = 'deco-annotation';
+      const upper = document.createElement('sup');
+      upper.textContent = 'deco';
+      const lower = document.createElement('sub');
+      lower.textContent = imperial ? 'ft' : 'm';
+      unit.append(upper, lower);
+    } else {
+      unit.textContent = imperial ? ' ft' : ' m';
+    }
     output.append(unit);
   }
 }
@@ -87,7 +95,7 @@ function render() {
   const depths = valid ? operatingDepths(values[0] / scale, pressure) : null;
   showDepth(minimum, depths?.minimum ?? null);
   showDepth(maximum, depths?.maximum ?? null);
-  showDepth(decoMaximum, depths?.decoMaximum ?? null);
+  showDepth(decoMaximum, depths?.decoMaximum ?? null, true);
   message.classList.toggle('error', !valid || values[0] === 0);
 
   if (!valid) {
@@ -174,7 +182,7 @@ presets.forEach((preset) => {
   preset.addEventListener('click', () => {
     const oxygen = Number(preset.dataset.oxygen);
     const helium = Number(preset.dataset.helium);
-    if (!technical && helium > 0) return;
+    if (!technical && preset.closest('[data-technical]')) return;
     inputs.oxygen.value = format(oxygen / 100 * scale);
     inputs.helium.value = format(helium / 100 * scale);
     inputs.nitrogen.value = format((100 - oxygen - helium) / 100 * scale);
@@ -186,7 +194,6 @@ document.querySelectorAll('input[name="dive-mode"]').forEach((input) => {
   input.addEventListener('change', () => {
     technical = input.value === 'technical';
     decoDepth.hidden = !technical;
-    workingLabel.hidden = !technical;
     inputs.helium.disabled = !technical;
     document.querySelectorAll('[data-technical]').forEach((group) => {
       group.hidden = !technical;

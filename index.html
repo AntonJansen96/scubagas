@@ -35,25 +35,35 @@
       <div class="preset-groups">
         <div class="preset-group air-group">
           <h3>Air</h3>
-          <button type="button" class="preset" data-oxygen="21" data-helium="0" aria-pressed="true">Air</button>
+          <div class="preset-buttons">
+            <button type="button" class="preset" data-oxygen="21" data-helium="0" aria-pressed="true">Air</button>
+          </div>
         </div>
         <div class="preset-group nitrox-group">
           <h3>Nitrox</h3>
-          <button type="button" class="preset" data-oxygen="32" data-helium="0" aria-pressed="false">EAN32</button>
-          <button type="button" class="preset" data-oxygen="36" data-helium="0" aria-pressed="false">EAN36</button>
-          <button type="button" class="preset" data-oxygen="40" data-helium="0" aria-pressed="false">EAN40</button>
+          <div class="preset-buttons">
+            <button type="button" class="preset" data-oxygen="32" data-helium="0" aria-pressed="false">EAN32</button>
+            <button type="button" class="preset" data-oxygen="36" data-helium="0" aria-pressed="false">EAN36</button>
+            <button type="button" class="preset" data-oxygen="40" data-helium="0" data-technical hidden aria-pressed="false">EAN40</button>
+            <button type="button" class="preset" data-oxygen="50" data-helium="0" data-technical hidden aria-pressed="false">EAN50</button>
+            <button type="button" class="preset" data-oxygen="100" data-helium="0" data-technical hidden aria-pressed="false">EAN100</button>
+          </div>
         </div>
         <div class="preset-group trimix-group" data-technical hidden>
           <h3>Trimix</h3>
-          <button type="button" class="preset" data-oxygen="21" data-helium="35" aria-pressed="false">21/35</button>
-          <button type="button" class="preset" data-oxygen="18" data-helium="45" aria-pressed="false">18/45</button>
-          <button type="button" class="preset" data-oxygen="15" data-helium="55" aria-pressed="false">15/55</button>
-          <button type="button" class="preset" data-oxygen="12" data-helium="65" aria-pressed="false">12/65</button>
+          <div class="preset-buttons">
+            <button type="button" class="preset" data-oxygen="21" data-helium="35" aria-pressed="false">21/35</button>
+            <button type="button" class="preset" data-oxygen="18" data-helium="45" aria-pressed="false">18/45</button>
+            <button type="button" class="preset" data-oxygen="15" data-helium="55" aria-pressed="false">15/55</button>
+            <button type="button" class="preset" data-oxygen="12" data-helium="65" aria-pressed="false">12/65</button>
+          </div>
         </div>
         <div class="preset-group heliox-group" data-technical hidden>
           <h3>Heliox</h3>
-          <button type="button" class="preset" data-oxygen="21" data-helium="79" aria-pressed="false">21/79</button>
-          <button type="button" class="preset" data-oxygen="18" data-helium="82" aria-pressed="false">18/82</button>
+          <div class="preset-buttons">
+            <button type="button" class="preset" data-oxygen="21" data-helium="79" aria-pressed="false">21/79</button>
+            <button type="button" class="preset" data-oxygen="18" data-helium="82" aria-pressed="false">18/82</button>
+          </div>
         </div>
       </div>
     </section>
@@ -134,13 +144,11 @@
               <h3>Max. operating depth (MOD) (O₂) <button type="button" class="info-button" data-info="Maximum operating depth (MOD)" aria-label="Information about Maximum operating depth (MOD)" aria-controls="information" aria-expanded="false">i</button></h3>
               <div class="maximum-values">
                 <div class="working-depth">
-                  <div class="depth-type" id="working-label" hidden>Working</div>
                   <output id="maximum">56.9<span> m</span></output>
                   <small>PO₂ ≤ 1.4 ATA</small>
                 </div>
                 <div class="deco-depth" id="deco-depth" hidden>
-                  <div class="depth-type">Deco</div>
-                  <output id="deco-maximum">—</output>
+                  <output id="deco-maximum" aria-label="Decompression maximum operating depth">—</output>
                   <small>PO₂ &lt; 1.6 ATA</small>
                 </div>
               </div>
