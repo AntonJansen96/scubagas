@@ -73,7 +73,7 @@ header p { color: #4a6670; margin: 0; font-size: 16px; line-height: 1.35; text-a
 .legend span { display: flex; align-items: center; gap: 6px; }
 .swatch { width: 12px; height: 12px; border-radius: 3px; }
 
-.controls { padding: 30px; container-type: inline-size; }
+.controls { padding: 30px; container-type: inline-size; container-name: gas-controls; }
 .control-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
 h2 { font-size: 22px; margin: 0; letter-spacing: -0.03em; }
 .units { border: 0; padding: 3px; margin: 0; display: flex; border-radius: 9px; background: #edf4f5; }
@@ -114,7 +114,13 @@ h2 { font-size: 22px; margin: 0; letter-spacing: -0.03em; }
 .result { padding: 16px; background: #edf4f5; border-radius: 11px; container-type: inline-size; }
 .result h3 { display: flex; align-items: center; gap: 4px; font-size: clamp(12px, 5.55cqi, 15px); line-height: 1.35; white-space: nowrap; }
 @container (max-width: 500px) { .results { grid-template-columns: 1fr; } }
-@container (min-width: 501px) { .results:has(.deco-depth:not([hidden])) { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); } }
+@container gas-controls (min-width: 501px) {
+  .results:has(.deco-depth:not([hidden])) {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    font-size: clamp(12px, calc(2.775cqi - 2.109px), 15px);
+  }
+  .results:has(.deco-depth:not([hidden])) .result h3 { font-size: inherit; }
+}
 h3 { font-size: 13px; margin: 0 0 12px; font-weight: 650; }
 output { display: block; font-size: clamp(28px, 4vw, 38px); font-weight: 750; letter-spacing: -0.06em; line-height: 1; }
 output span { font-size: 17px; font-weight: 500; letter-spacing: 0; }
@@ -126,7 +132,6 @@ output span { font-size: 17px; font-weight: 500; letter-spacing: 0; }
 .maximum-values .deco-annotation { display: inline-grid; grid-template-rows: 1fr 1fr; vertical-align: middle; margin-left: 3px; font-size: 11px; line-height: 1; text-align: left; }
 .deco-annotation sup, .deco-annotation sub { font-size: inherit; line-height: inherit; }
 .deco-depth small { color: #79500e; }
-.maximum-values:has(.deco-depth:not([hidden])) small { font-size: 11px; }
 a { color: #17668a; }
 
 @media (max-width: 880px) {
