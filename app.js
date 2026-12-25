@@ -110,8 +110,9 @@ function render() {
     const label = document.querySelector('#tank-' + gas);
     document.querySelector('.gas.' + gas).style.flexBasis = percent + '%';
     label.textContent = format(percent) + '%';
-    label.hidden = percent < 9;
-    if (percent > 0 && percent < 9) {
+    const useCallout = percent > 0 && (gas === 'oxygen' ? percent <= 11 : percent < 9);
+    label.hidden = percent === 0 || useCallout;
+    if (useCallout) {
       callouts.push({ gas, percent, position: Math.max(4, Math.min(94, layerStart + percent / 2)) });
     }
     layerStart += percent;
