@@ -410,7 +410,7 @@ render();
 const informationPanel = document.querySelector('#information');
 const informationTitle = document.querySelector('#information-title');
 const informationContent = document.querySelector('#information-content');
-const closeInformationButton = document.querySelector('.close-button');
+const closeInformationButton = informationPanel.querySelector('.close-button');
 let activeInfoButton = null;
 let informationRequest = 0;
 let hideTimer;
@@ -558,3 +558,12 @@ document.addEventListener('keydown', (event) => {
 });
 window.addEventListener('resize', positionInformation);
 window.addEventListener('scroll', positionInformation);
+
+document.querySelectorAll('[data-footer-dialog]').forEach((button) => {
+  const dialog = document.getElementById(button.dataset.footerDialog);
+  button.addEventListener('click', () => {
+    closeInformation();
+    dialog.showModal();
+  });
+  dialog.querySelector('.close-button').addEventListener('click', () => dialog.close());
+});

@@ -221,6 +221,55 @@
         </div>
       </section>
     </div>
+    <footer class="site-footer">
+      <span>© 2026 scubagas</span>
+      <span class="footer-separator" aria-hidden="true">◦</span>
+      <span class="education-notice">For educational purposes only. Actual dive planning requires additional considerations.</span>
+      <span class="footer-separator" aria-hidden="true">◦</span>
+      <nav aria-label="Site information">
+        <button type="button" data-footer-dialog="about-dialog" aria-haspopup="dialog" aria-controls="about-dialog">About</button>
+        <span class="footer-separator" aria-hidden="true">◦</span>
+        <button type="button" data-footer-dialog="disclaimer-dialog" aria-haspopup="dialog" aria-controls="disclaimer-dialog">Disclaimer</button>
+        <span class="footer-separator" aria-hidden="true">◦</span>
+        <button type="button" data-footer-dialog="privacy-dialog" aria-haspopup="dialog" aria-controls="privacy-dialog">Privacy</button>
+        <span class="footer-separator" aria-hidden="true">◦</span>
+        <button type="button" data-footer-dialog="contact-dialog" aria-haspopup="dialog" aria-controls="contact-dialog">Contact</button>
+      </nav>
+    </footer>
+    <dialog class="site-dialog" id="about-dialog" aria-labelledby="about-title">
+      <div class="information-heading">
+        <h2 id="about-title">About</h2>
+        <button type="button" class="close-button" aria-label="Close About">×</button>
+      </div>
+      <p>Scubagas is an educational tool for exploring recreational and technical scuba diving gas mixtures, their properties and estimated operating limits.</p>
+      <p>Created by <a href="https://www.linkedin.com/in/antonjansen96" target="_blank" rel="noopener noreferrer">Anton Jansen</a>. Version 1.0.</p>
+      <p><a href="https://github.com/AntonJansen96/scubagas" target="_blank" rel="noopener noreferrer">Source code on GitHub</a></p>
+    </dialog>
+    <dialog class="site-dialog" id="disclaimer-dialog" aria-labelledby="disclaimer-title">
+      <div class="information-heading">
+        <h2 id="disclaimer-title">Disclaimer</h2>
+        <button type="button" class="close-button" aria-label="Close Disclaimer">×</button>
+      </div>
+      <p>Scubagas, created by <a href="https://www.linkedin.com/in/antonjansen96" target="_blank" rel="noopener noreferrer">Anton Jansen</a>, is provided for educational purposes only. Its calculations are estimates based on simplified models and user-selected parameters. Results may contain errors and do not establish that a dive is safe.</p>
+      <p>Do not use this tool to plan or execute actual dives. Obtain appropriate training, independently verify gas mixtures and operating limits, and use suitable dive planning procedures and equipment.</p>
+    </dialog>
+    <dialog class="site-dialog" id="privacy-dialog" aria-labelledby="privacy-title">
+      <div class="information-heading">
+        <h2 id="privacy-title">Privacy</h2>
+        <button type="button" class="close-button" aria-label="Close Privacy">×</button>
+      </div>
+      <p>All calculations take place in your browser. Scubagas does not use cookies, analytics or tracking scripts, and does not transmit or persist your calculator inputs.</p>
+      <p>The website's hosting provider may record technical request information, such as IP addresses and browser details, to deliver and maintain the site.</p>
+      <p>External links, including GitHub, are subject to the privacy policies of their respective websites.</p>
+    </dialog>
+    <dialog class="site-dialog" id="contact-dialog" aria-labelledby="contact-title">
+      <div class="information-heading">
+        <h2 id="contact-title">Contact</h2>
+        <button type="button" class="close-button" aria-label="Close Contact">×</button>
+      </div>
+      <p>Questions, feedback or suspected calculation errors? Please open an issue on GitHub. Issues may be publicly visible.</p>
+      <p><a href="https://github.com/AntonJansen96/scubagas/issues" target="_blank" rel="noopener noreferrer">GitHub issues</a></p>
+    </dialog>
     <dialog id="parameters-dialog" aria-labelledby="parameters-title">
       <div class="information-heading">
         <h2 id="parameters-title">Parameters</h2>
