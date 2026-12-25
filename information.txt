@@ -24,7 +24,7 @@ At sea level, $P_s = 1\,\mathrm{ATA}$. Actual water density varies with salinity
 
 [Divers Alert Network, breathing gases](https://dan.org/alert-diver/article/breathing-gases/)
 
-## Altitude (m)
+## Altitude
 
 Altitude is the elevation of the water surface relative to sea level. Atmospheric pressure decreases as altitude increases.
 
@@ -38,7 +38,11 @@ $0.0065\,\mathrm{K/m}$ = standard temperature lapse rate
 
 At $h = 0\,\mathrm{m}$, $P_s = 1\,\mathrm{ATA}$. At $h = 2000\,\mathrm{m}$, $P_s \approx 0.785\,\mathrm{ATA}$.
 
-The input range is −500 to 11,000 m. Altitude remains in meters when imperial depth units are selected. Real surface pressure depends on weather and local conditions. Altitude also affects decompression requirements.
+The input range is −500 to 11,000 m (approximately −1,640.42 to 36,089.24 ft). Altitude is converted to meters for the atmospheric equation when imperial units are selected:
+
+$$h_{\mathrm{m}} = 0.3048h_{\mathrm{ft}}$$
+
+The surface pressure display is rounded to two decimals. The operating-depth calculations use the unrounded pressure. Real surface pressure depends on weather and local conditions. Altitude also affects decompression requirements.
 
 [NASA, U.S. Standard Atmosphere](https://ntrs.nasa.gov/api/citations/19760006575/downloads/19760006575.pdf)
 

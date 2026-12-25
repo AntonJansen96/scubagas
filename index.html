@@ -14,7 +14,7 @@
   <main>
     <header>
       <h1>scubagas</h1>
-      <p>Scubagas is an educational tool for scuba diving gas mixtures.</p>
+      <p>Scubagas is an educational tool for scuba diving gas mixtures</p>
       <div class="toolbar">
         <fieldset class="units">
           <legend>Dive mode</legend>
@@ -66,9 +66,9 @@
           <label><input type="radio" name="water" value="fresh"> Fresh water</label>
         </fieldset>
         <div class="altitude-setting">
-          <div class="label-row"><label for="altitude">Altitude (m)</label><button type="button" class="info-button" data-info="Altitude (m)" aria-label="Information about Altitude (m)" aria-controls="information" aria-expanded="false">i</button></div>
+          <div class="label-row"><label for="altitude" id="altitude-label">Altitude (m)</label><button type="button" class="info-button" data-info="Altitude" aria-label="Information about Altitude" aria-controls="information" aria-expanded="false">i</button></div>
           <input id="altitude" type="number" min="-500" max="11000" step="any" value="0" aria-describedby="surface-pressure">
-          <small id="surface-pressure" aria-live="polite">Surface pressure: 1 ATA</small>
+          <small id="surface-pressure" aria-live="polite">Surface pressure: 1.00 ATA</small>
         </div>
       </aside>
       <section class="calculator" aria-label="Gas mixture calculator">
@@ -112,17 +112,14 @@
             </div>
           </div>
           <p id="message" class="message" aria-live="polite">Changing oxygen adjusts nitrogen. Changing nitrogen adjusts oxygen.</p>
-          <div class="depth-heading">
-            <h2>Operating depths</h2>
-          </div>
           <div class="results" aria-live="polite">
             <div class="result">
-              <h3>Minimum operating depth <button type="button" class="info-button" data-info="Minimum operating depth" aria-label="Information about Minimum operating depth" aria-controls="information" aria-expanded="false">i</button></h3>
+              <h3>Min. operating depth O₂ <button type="button" class="info-button" data-info="Minimum operating depth" aria-label="Information about Minimum operating depth" aria-controls="information" aria-expanded="false">i</button></h3>
               <output id="minimum">0.0<span> m</span></output>
               <small>PO₂ ≥ 0.16 ATA</small>
             </div>
             <div class="result">
-              <h3>Maximum operating depth (MOD) <button type="button" class="info-button" data-info="Maximum operating depth (MOD)" aria-label="Information about Maximum operating depth (MOD)" aria-controls="information" aria-expanded="false">i</button></h3>
+              <h3>Max. operating depth (MOD) O₂ <button type="button" class="info-button" data-info="Maximum operating depth (MOD)" aria-label="Information about Maximum operating depth (MOD)" aria-controls="information" aria-expanded="false">i</button></h3>
               <output id="maximum">56.9<span> m</span></output>
               <small>PO₂ ≤ 1.4 ATA</small>
             </div>

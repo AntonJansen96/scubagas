@@ -8,10 +8,13 @@ const minimum = document.querySelector('#minimum');
 const maximum = document.querySelector('#maximum');
 const tank = document.querySelector('.tank');
 const altitudeInput = document.querySelector('#altitude');
+const altitudeLabel = document.querySelector('#altitude-label');
 const surfacePressureOutput = document.querySelector('#surface-pressure');
 
 let scale = 100;
 let imperial = false;
+let altitudeMeters = altitudeInput.valueAsNumber;
+const metersPerFoot = 0.3048;
 let freshWater = false;
 let technical = false;
 const presets = document.querySelectorAll('.preset');
@@ -20,13 +23,12 @@ const format = (value) => Number(value.toFixed(8)).toString();
 
 function depthPerAtmosphere() {
   const feet = freshWater ? 34 : 33;
-  return imperial ? feet : feet * 0.3048;
+  return imperial ? feet : feet * metersPerFoot;
 }
 
 function surfacePressure() {
-  const altitude = altitudeInput.valueAsNumber;
-  if (!Number.isFinite(altitude) || !altitudeInput.validity.valid) return null;
-  return Math.pow(1 - 0.0065 * altitude / 288.15, 5.25588);
+  if (!Number.isFinite(altitudeMeters) || !altitudeInput.validity.valid) return null;
+  return Math.pow(1 - 0.0065 * altitudeMeters / 288.15, 5.25588);
 }
 
 function operatingDepths(fraction, pressure) {
@@ -66,9 +68,11 @@ function render() {
 
   const pressure = surfacePressure();
   surfacePressureOutput.classList.toggle('error', pressure === null);
+  const altitudeUnit = imperial ? 'ft' : 'm';
+  const displayLimit = (value) => Number(value).toLocaleString('en-US', { maximumFractionDigits: 2 });
   surfacePressureOutput.textContent = pressure === null
-    ? 'Enter an altitude from −500 to 11,000 m.'
-    : 'Surface pressure: ' + Number(pressure.toFixed(3)) + ' ATA';
+    ? 'Enter an altitude from ' + displayLimit(altitudeInput.min) + ' to ' + displayLimit(altitudeInput.max) + ' ' + altitudeUnit + '.'
+    : 'Surface pressure: ' + pressure.toFixed(2) + ' ATA';
   const depths = valid ? operatingDepths(values[0] / scale, pressure) : null;
   showDepth(minimum, depths?.minimum ?? null);
   showDepth(maximum, depths?.maximum ?? null);
@@ -110,7 +114,10 @@ function update(event) {
 }
 
 Object.values(inputs).forEach((input) => input.addEventListener('input', update));
-altitudeInput.addEventListener('input', render);
+altitudeInput.addEventListener('input', () => {
+  altitudeMeters = altitudeInput.valueAsNumber * (imperial ? metersPerFoot : 1);
+  render();
+});
 
 document.querySelectorAll('input[name="input-units"]').forEach((input) => {
   input.addEventListener('change', () => {
@@ -129,6 +136,12 @@ document.querySelectorAll('input[name="input-units"]').forEach((input) => {
 document.querySelectorAll('input[name="depth-units"]').forEach((input) => {
   input.addEventListener('change', () => {
     imperial = input.value === 'imperial';
+    const altitudeFactor = imperial ? metersPerFoot : 1;
+    const unit = imperial ? 'ft' : 'm';
+    altitudeLabel.textContent = 'Altitude (' + unit + ')';
+    altitudeInput.min = format(-500 / altitudeFactor);
+    altitudeInput.max = format(11000 / altitudeFactor);
+    altitudeInput.value = Number.isFinite(altitudeMeters) ? format(altitudeMeters / altitudeFactor) : '';
     render();
   });
 });
