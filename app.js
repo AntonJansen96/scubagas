@@ -31,15 +31,19 @@ function surfacePressure() {
 
 function operatingDepths(fraction, pressure) {
   if (fraction <= 0 || pressure === null) return null;
-  const factor = depthPerAtmosphere() * 10;
+  const percent = fraction * 100;
+  const depthFactor = depthPerAtmosphere() / percent;
+  const surfaceOxygen = pressure * percent;
+  const minimumDepth = (16 - surfaceOxygen) * depthFactor;
+  const maximumDepth = (140 - surfaceOxygen) * depthFactor;
   return {
-    minimum: Math.max(0, Math.ceil((0.16 / fraction - pressure) * factor - 1e-9) / 10),
-    maximum: Math.max(0, Math.floor((1.4 / fraction - pressure) * factor + 1e-9) / 10),
+    minimum: Math.ceil(Math.max(0, minimumDepth) * 10) / 10,
+    maximum: Math.floor(Math.max(0, maximumDepth) * 10) / 10,
   };
 }
 
 function showDepth(output, depth) {
-  output.textContent = depth === null ? '—' : format(depth);
+  output.textContent = depth === null ? '—' : depth.toFixed(1);
   if (depth !== null) {
     const unit = document.createElement('span');
     unit.textContent = imperial ? ' ft' : ' m';

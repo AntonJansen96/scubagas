@@ -122,7 +122,11 @@ $F_{\mathrm{O_2}}$ = oxygen fraction
 $P_s$ = atmospheric pressure at the water surface (ATA)
 $K$ = depth per atmosphere (m/ATA or ft/ATA)
 
-The result is rounded upward to the nearest 0.1 m or ft. If the oxygen fraction is zero, no oxygen-based operating depth exists.
+The result is rounded upward to the nearest 0.1 m or ft using the ceiling function:
+
+$$d_{\min,\mathrm{display}} = \frac{\lceil 10d_{\min}\rceil}{10}$$
+
+If the oxygen fraction is zero, no oxygen-based operating depth exists.
 
 This is an educational oxygen calculation. Hypoxic mixtures require specialized training and gas planning.
 
@@ -147,7 +151,11 @@ $F_{\mathrm{O_2}}$ = oxygen fraction
 $P_s$ = atmospheric pressure at the water surface (ATA)
 $K$ = depth per atmosphere (m/ATA or ft/ATA)
 
-The result is rounded downward to the nearest 0.1 m or ft. If the oxygen fraction is zero, no oxygen-based operating depth exists.
+The result is rounded downward to the nearest 0.1 m or ft using the floor function:
+
+$$d_{\max,\mathrm{display}} = \frac{\lfloor 10d_{\max}\rfloor}{10}$$
+
+If the oxygen fraction is zero, no oxygen-based operating depth exists.
 
 Example: 32% oxygen at sea level in salt water:
 
