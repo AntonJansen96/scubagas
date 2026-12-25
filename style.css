@@ -134,7 +134,7 @@ output span { font-size: 17px; font-weight: 500; letter-spacing: 0; }
 .maximum-values > div { flex: 1 0 auto; min-width: 0; }
 .maximum-values output, .maximum-values small { white-space: nowrap; }
 .deco-depth { color: #216346; }
-.maximum-values .deco-label { margin-left: 3px; }
+.maximum-values .deco-label { margin-left: 3px; padding: 2px 4px; border-radius: 4px; background: #216346; color: #fff; }
 .deco-depth small { color: #216346; }
 a { color: #17668a; }
 
