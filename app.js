@@ -8,7 +8,6 @@ const minimum = document.querySelector('#minimum');
 const maximum = document.querySelector('#maximum');
 const tank = document.querySelector('.tank');
 const waterAssumption = document.querySelector('#water-assumption');
-const settings = document.querySelector('#settings');
 
 let scale = 100;
 let imperial = false;
@@ -111,7 +110,6 @@ document.querySelectorAll('input[name="depth-units"]').forEach((input) => {
   });
 });
 
-document.querySelector('#open-settings').addEventListener('click', () => settings.showModal());
 document.querySelectorAll('input[name="water"]').forEach((input) => {
   input.addEventListener('change', () => {
     freshWater = input.value === 'fresh';
