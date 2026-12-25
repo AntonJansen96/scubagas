@@ -15,32 +15,33 @@
     <header>
       <h1>scubagas</h1>
       <p>Scubagas is an educational tool for scuba diving gas mixtures.</p>
-    </header>
-    <div class="toolbar">
-      <fieldset class="units">
-        <legend>Dive mode</legend>
-        <label><input type="radio" name="dive-mode" value="recreational" checked><span>Recreational</span></label>
-        <label><input type="radio" name="dive-mode" value="technical"><span>Technical</span></label>
-      </fieldset>
-      <div class="unit-selector">
+      <div class="toolbar">
         <fieldset class="units">
-          <legend>Depth units</legend>
-          <label><input type="radio" name="depth-units" value="metric" checked><span>Metric</span></label>
-          <label><input type="radio" name="depth-units" value="imperial"><span>Imperial</span></label>
+          <legend>Dive mode</legend>
+          <label><input type="radio" name="dive-mode" value="recreational" checked><span>Recreational</span></label>
+          <label><input type="radio" name="dive-mode" value="technical"><span>Technical</span></label>
         </fieldset>
+        <div class="unit-selector">
+          <fieldset class="units">
+            <legend>Depth units</legend>
+            <label><input type="radio" name="depth-units" value="metric" checked><span>Metric</span></label>
+            <label><input type="radio" name="depth-units" value="imperial"><span>Imperial</span></label>
+          </fieldset>
+        </div>
       </div>
-    </div>
+    </header>
     <section class="presets" aria-labelledby="presets-title">
       <h2 id="presets-title">Common gas mixtures</h2>
       <div class="preset-groups">
         <div class="preset-group air-group">
           <h3>Air</h3>
-          <button type="button" class="preset" data-oxygen="21" data-helium="0" aria-pressed="true">Air <small>21% O₂</small></button>
+          <button type="button" class="preset" data-oxygen="21" data-helium="0" aria-pressed="true">Air</button>
         </div>
         <div class="preset-group nitrox-group">
           <h3>Nitrox</h3>
           <button type="button" class="preset" data-oxygen="32" data-helium="0" aria-pressed="false">EAN32</button>
           <button type="button" class="preset" data-oxygen="36" data-helium="0" aria-pressed="false">EAN36</button>
+          <button type="button" class="preset" data-oxygen="40" data-helium="0" aria-pressed="false">EAN40</button>
         </div>
         <div class="preset-group trimix-group" data-technical hidden>
           <h3>Trimix</h3>

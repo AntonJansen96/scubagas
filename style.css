@@ -10,11 +10,11 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; }
-main { max-width: 1100px; padding: 64px 24px; margin: auto; }
-header { margin-bottom: 24px; }
-.toolbar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; margin-bottom: 12px; }
+main { max-width: 1100px; padding: 36px 24px; margin: auto; }
+header { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 24px; row-gap: 6px; align-items: center; margin-bottom: 14px; }
+.toolbar { grid-column: 2; grid-row: 2; display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; }
 .toolbar .units { background: #dce9ec; }
-h1 { margin: 0; font-size: clamp(40px, 6vw, 56px); letter-spacing: -0.07em; line-height: 1.1; }
+h1 { grid-column: 1; grid-row: 2; margin: 0; font-size: clamp(40px, 6vw, 56px); letter-spacing: -0.07em; line-height: 1.1; }
 .workspace { display: grid; grid-template-columns: 196px minmax(0, 1fr); align-items: start; gap: 20px; }
 .presets { padding: 20px 24px; margin-bottom: 20px; background: #fff; border: 1px solid #d5e4e6; border-radius: 20px; box-shadow: 0 12px 40px #17323c0a; }
 .presets h2 { margin-bottom: 14px; }
@@ -27,7 +27,6 @@ h1 { margin: 0; font-size: clamp(40px, 6vw, 56px); letter-spacing: -0.07em; line
 .trimix-group { --preset-ink: #79500e; --preset-bg: #fff0d6; }
 .heliox-group { --preset-ink: #674596; --preset-bg: #f0e9fa; }
 .preset { display: flex; align-items: center; gap: 6px; border: 1px solid transparent; border-radius: 8px; padding: 7px 10px; font: 650 14px system-ui, sans-serif; color: var(--preset-ink); background: var(--preset-bg); cursor: pointer; }
-.preset small { font-size: 11px; font-weight: 500; }
 .preset:hover, .preset[aria-pressed="true"] { border-color: var(--preset-ink); }
 .preset[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--preset-ink); }
 .preset:focus-visible { outline: 2px solid #277b9c; outline-offset: 3px; }
@@ -42,7 +41,7 @@ h1 { margin: 0; font-size: clamp(40px, 6vw, 56px); letter-spacing: -0.07em; line
 .altitude-setting input:focus-visible { outline: 2px solid #277b9c; outline-offset: 2px; }
 .altitude-setting small { display: block; margin-top: 8px; color: #4a6670; font-size: 12px; }
 .altitude-setting small.error { color: #a12c2c; }
-header p { color: #4a6670; margin: 12px 0 0; line-height: 1.5; }
+header p { grid-column: 2; grid-row: 1; color: #4a6670; margin: 0; line-height: 1.5; text-align: right; }
 
 .calculator {
   display: grid;
@@ -121,7 +120,11 @@ a { color: #17668a; }
 }
 
 @media (max-width: 620px) {
-  main { padding: 32px 16px; }
+  main { padding: 24px 16px; }
+  header { grid-template-columns: 1fr; gap: 10px; }
+  header h1, header p, .toolbar { grid-column: auto; grid-row: auto; }
+  header p { text-align: left; }
+  .toolbar { justify-content: flex-start; }
   .calculator { grid-template-columns: 1fr; }
   .visual { padding: 24px; }
   .controls { padding: 22px 18px; }
