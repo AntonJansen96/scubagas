@@ -1,0 +1,17 @@
+# scubagas
+
+An educational tool for exploring scuba diving gas mixtures.
+
+## Run locally
+
+From this repository:
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Open http://127.0.0.1:8000.
+
+The site uses plain HTML, CSS and JavaScript. The same files can be deployed to any static web host and served under a custom domain.
+
+Depths are oxygen-based estimates using 0.16–1.4 ATA oxygen partial pressure and 10 m seawater per ATA. Minimum depths round up and maximum depths round down to the nearest 0.1 m. The calculator is intended for education only.

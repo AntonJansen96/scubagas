@@ -1,0 +1,74 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, -apple-system, sans-serif;
+  color: #17323c;
+  background: #edf4f5;
+  --oxygen: #69d6a5;
+  --nitrogen: #277b9c;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 880px; padding: 64px 24px; margin: auto; }
+header { margin-bottom: 36px; }
+h1 { margin: 0; font-size: clamp(40px, 6vw, 56px); letter-spacing: -0.07em; line-height: 1.1; }
+h1 span { color: #277b9c; }
+header p { color: #4a6670; margin: 12px 0 0; line-height: 1.5; }
+
+.calculator {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  border: 1px solid #d5e4e6;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 12px 40px #17323c0a;
+}
+
+.visual { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px 20px; background: #deedf0; gap: 24px; }
+.tank { width: 120px; display: flex; flex-direction: column; align-items: center; }
+.valve { width: 28px; height: 28px; background: #425c65; border-radius: 4px 4px 0 0; position: relative; }
+.valve::before { content: ""; position: absolute; width: 48px; height: 11px; top: 3px; left: 10px; background: #263f49; border-radius: 4px; }
+.valve::after { content: ""; position: absolute; width: 11px; height: 20px; right: -31px; top: -1px; border-radius: 3px; background: #425c65; }
+.cylinder { width: 120px; height: 260px; border: 4px solid #38515b; border-radius: 48px 48px 26px 26px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+.cylinder::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #0002, transparent 20%, #fff2 45%, transparent 65%, #0002); pointer-events: none; }
+.gas { display: grid; place-items: center; overflow: hidden; min-height: 0; font-size: 15px; font-weight: 750; transition: flex-basis 180ms ease; }
+.nitrogen { background: var(--nitrogen); color: white; }
+.oxygen { background: var(--oxygen); color: #123d32; }
+.gas.nitrogen { flex-basis: 79%; }
+.gas.oxygen { flex-basis: 21%; }
+.boot { width: 120px; height: 18px; margin-top: -13px; border-radius: 0 0 16px 16px; background: #38515b; z-index: 1; }
+.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; font-size: 13px; }
+.legend span { display: flex; align-items: center; gap: 6px; }
+.swatch { width: 12px; height: 12px; border-radius: 3px; }
+
+.controls { padding: 30px; }
+.control-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+h2 { font-size: 22px; margin: 0; letter-spacing: -0.03em; }
+.units { border: 0; padding: 3px; margin: 0; display: flex; border-radius: 9px; background: #edf4f5; }
+.units legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.units label { cursor: pointer; }
+.units input { position: absolute; opacity: 0; }
+.units span { display: block; padding: 6px 10px; border-radius: 6px; font-size: 13px; font-weight: 600; }
+.units input:checked + span { background: #fff; box-shadow: 0 1px 4px #17323c18; }
+.units input:focus-visible + span { outline: 2px solid #277b9c; }
+.inputs, .results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.inputs label { font-size: 14px; font-weight: 650; }
+.inputs input { width: 100%; margin-top: 8px; padding: 11px; font: inherit; font-size: 22px; color: inherit; border: 1px solid #c6d9dc; border-radius: 9px; background: #fff; }
+.inputs input:focus-visible { outline: 2px solid #277b9c; outline-offset: 2px; }
+.message { font-size: 13px; color: #4a6670; margin: 10px 0 24px; }
+.message.error { color: #a12c2c; }
+.result { padding: 16px; background: #edf4f5; border-radius: 11px; }
+h3 { font-size: 13px; margin: 0 0 12px; font-weight: 650; }
+output { display: block; font-size: clamp(28px, 4vw, 38px); font-weight: 750; letter-spacing: -0.06em; line-height: 1; }
+output span { font-size: 17px; font-weight: 500; letter-spacing: 0; }
+.result small { display: block; margin-top: 10px; font-size: 12px; color: #4a6670; }
+.assumptions { font-size: 12px; color: #4a6670; margin: 22px 0 0; line-height: 1.6; }
+a { color: #17668a; }
+
+@media (max-width: 620px) {
+  main { padding: 32px 16px; }
+  .calculator { grid-template-columns: 1fr; }
+  .visual { padding: 24px; }
+  .controls { padding: 22px 18px; }
+}

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>scubagas</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>scubagas<span>.</span></h1>
+      <p>scubagas is an educational tool for scuba diving gas mixtures</p>
+    </header>
+    <section class="calculator" aria-label="Gas mixture calculator">
+      <div class="visual">
+        <div class="tank" role="img" aria-label="Tank containing 21% oxygen and 79% nitrogen">
+          <div class="valve"></div>
+          <div class="cylinder">
+            <div class="gas nitrogen"><span id="tank-nitrogen">79%</span></div>
+            <div class="gas oxygen"><span id="tank-oxygen">21%</span></div>
+          </div>
+          <div class="boot"></div>
+        </div>
+        <div class="legend">
+          <span><i class="swatch oxygen"></i> Oxygen</span>
+          <span><i class="swatch nitrogen"></i> Nitrogen</span>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="control-heading">
+          <h2>Gas mixture</h2>
+          <fieldset class="units">
+            <legend>Input units</legend>
+            <label><input type="radio" name="units" value="percent" checked><span>%</span></label>
+            <label><input type="radio" name="units" value="fraction"><span>Fraction</span></label>
+          </fieldset>
+        </div>
+        <div class="inputs">
+          <label for="oxygen">Oxygen (O₂)<input id="oxygen" type="number" min="0" max="100" step="any" value="21"></label>
+          <label for="nitrogen">Nitrogen (N₂)<input id="nitrogen" type="number" min="0" max="100" step="any" value="79"></label>
+        </div>
+        <p id="message" class="message" aria-live="polite">Changing either gas adjusts the other.</p>
+        <div class="results" aria-live="polite">
+          <div class="result">
+            <h3>Minimum operating depth</h3>
+            <output id="minimum">0<span> m</span></output>
+            <small>PO₂ ≥ 0.16 ATA</small>
+          </div>
+          <div class="result">
+            <h3>Maximum operating depth</h3>
+            <output id="maximum">56.6<span> m</span></output>
+            <small>PO₂ ≤ 1.4 ATA</small>
+          </div>
+        </div>
+        <p class="assumptions">Oxygen-based estimates using 1 ATA at the surface and 10 m per ATA in seawater. Educational use only. Actual dive limits also depend on nitrogen narcosis, gas density, exposure time and other factors. <a href="https://dan.org/alert-diver/article/breathing-gases/">Learn more at DAN.</a></p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
