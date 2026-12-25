@@ -100,28 +100,50 @@
           <div class="inputs">
             <div>
               <div class="label-row"><label for="oxygen">Oxygen (O₂)</label><button type="button" class="info-button" data-info="Oxygen" aria-label="Information about Oxygen" aria-controls="information" aria-expanded="false">i</button></div>
-              <input id="oxygen" type="number" min="0" max="100" step="any" value="21">
+              <div class="number-field">
+                <input id="oxygen" type="number" min="0" max="100" step="any" value="21">
+                <span class="percent-suffix" aria-hidden="true">%</span>
+                <span class="fraction-suffix" aria-hidden="true" hidden>ppO₂</span>
+              </div>
             </div>
             <div>
               <div class="label-row"><label for="nitrogen">Nitrogen (N₂)</label><button type="button" class="info-button" data-info="Nitrogen" aria-label="Information about Nitrogen" aria-controls="information" aria-expanded="false">i</button></div>
-              <input id="nitrogen" type="number" min="0" max="100" step="any" value="79">
+              <div class="number-field">
+                <input id="nitrogen" type="number" min="0" max="100" step="any" value="79">
+                <span class="percent-suffix" aria-hidden="true">%</span>
+                <span class="fraction-suffix" aria-hidden="true" hidden>ppN₂</span>
+              </div>
             </div>
             <div id="helium-field">
               <div class="label-row"><label for="helium">Helium (He)</label><button type="button" class="info-button" data-info="Helium" aria-label="Information about Helium" aria-controls="information" aria-expanded="false">i</button></div>
-              <input id="helium" type="number" min="0" max="100" step="any" value="0" disabled>
+              <div class="number-field">
+                <input id="helium" type="number" min="0" max="100" step="any" value="0" disabled>
+                <span class="percent-suffix" aria-hidden="true">%</span>
+                <span class="fraction-suffix" aria-hidden="true" hidden>pp<sub>He</sub></span>
+              </div>
             </div>
           </div>
           <p id="message" class="message" aria-live="polite">Changing oxygen adjusts nitrogen. Changing nitrogen adjusts oxygen.</p>
           <div class="results" aria-live="polite">
             <div class="result">
-              <h3>Min. operating depth O₂ <button type="button" class="info-button" data-info="Minimum operating depth" aria-label="Information about Minimum operating depth" aria-controls="information" aria-expanded="false">i</button></h3>
+              <h3>Min. operating depth (O₂) <button type="button" class="info-button" data-info="Minimum operating depth" aria-label="Information about Minimum operating depth" aria-controls="information" aria-expanded="false">i</button></h3>
               <output id="minimum">0.0<span> m</span></output>
               <small>PO₂ ≥ 0.16 ATA</small>
             </div>
             <div class="result">
-              <h3>Max. operating depth (MOD) O₂ <button type="button" class="info-button" data-info="Maximum operating depth (MOD)" aria-label="Information about Maximum operating depth (MOD)" aria-controls="information" aria-expanded="false">i</button></h3>
-              <output id="maximum">56.9<span> m</span></output>
-              <small>PO₂ ≤ 1.4 ATA</small>
+              <h3>Max. operating depth (MOD) (O₂) <button type="button" class="info-button" data-info="Maximum operating depth (MOD)" aria-label="Information about Maximum operating depth (MOD)" aria-controls="information" aria-expanded="false">i</button></h3>
+              <div class="maximum-values">
+                <div class="working-depth">
+                  <div class="depth-type" id="working-label" hidden>Working</div>
+                  <output id="maximum">56.9<span> m</span></output>
+                  <small>PO₂ ≤ 1.4 ATA</small>
+                </div>
+                <div class="deco-depth" id="deco-depth" hidden>
+                  <div class="depth-type">Deco</div>
+                  <output id="deco-maximum">—</output>
+                  <small>PO₂ &lt; 1.6 ATA</small>
+                </div>
+              </div>
             </div>
           </div>
         </div>

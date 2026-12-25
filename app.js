@@ -6,6 +6,9 @@ const inputs = {
 const message = document.querySelector('#message');
 const minimum = document.querySelector('#minimum');
 const maximum = document.querySelector('#maximum');
+const decoMaximum = document.querySelector('#deco-maximum');
+const decoDepth = document.querySelector('#deco-depth');
+const workingLabel = document.querySelector('#working-label');
 const tank = document.querySelector('.tank');
 const altitudeInput = document.querySelector('#altitude');
 const altitudeLabel = document.querySelector('#altitude-label');
@@ -34,13 +37,21 @@ function surfacePressure() {
 function operatingDepths(fraction, pressure) {
   if (fraction <= 0 || pressure === null) return null;
   const percent = fraction * 100;
-  const depthFactor = depthPerAtmosphere() / percent;
+  const depthIncrement = depthPerAtmosphere();
+  const depthFactor = depthIncrement / percent;
   const surfaceOxygen = pressure * percent;
   const minimumDepth = (16 - surfaceOxygen) * depthFactor;
   const maximumDepth = (140 - surfaceOxygen) * depthFactor;
+  const decoLimit = (160 - surfaceOxygen) * depthFactor;
+  let decoTenths = Math.max(0, Math.ceil(decoLimit * 10) - 1);
+  // Recheck the displayed depth when floating-point arithmetic lands on the strict limit.
+  if (fraction * (pressure + decoTenths / 10 / depthIncrement) >= 1.6) {
+    decoTenths = Math.max(0, decoTenths - 1);
+  }
   return {
     minimum: Math.ceil(Math.max(0, minimumDepth) * 10) / 10,
     maximum: Math.floor(Math.max(0, maximumDepth) * 10) / 10,
+    decoMaximum: decoTenths / 10,
   };
 }
 
@@ -76,6 +87,7 @@ function render() {
   const depths = valid ? operatingDepths(values[0] / scale, pressure) : null;
   showDepth(minimum, depths?.minimum ?? null);
   showDepth(maximum, depths?.maximum ?? null);
+  showDepth(decoMaximum, depths?.decoMaximum ?? null);
   message.classList.toggle('error', !valid || values[0] === 0);
 
   if (!valid) {
@@ -98,6 +110,9 @@ function render() {
     ? (technical ? 'Changing oxygen or helium adjusts nitrogen. Changing nitrogen adjusts oxygen.'
       : 'Changing oxygen adjusts nitrogen. Changing nitrogen adjusts oxygen.')
     : 'No breathing depth exists without oxygen.';
+  if (scale === 1 && values[0] > 0) {
+    message.textContent += ' Fractions equal partial pressures at 1 ATA.';
+  }
 }
 
 function update(event) {
@@ -129,6 +144,8 @@ document.querySelectorAll('input[name="input-units"]').forEach((input) => {
       }
     });
     scale = newScale;
+    document.querySelectorAll('.percent-suffix').forEach((suffix) => { suffix.hidden = scale !== 100; });
+    document.querySelectorAll('.fraction-suffix').forEach((suffix) => { suffix.hidden = scale !== 1; });
     render();
   });
 });
@@ -168,6 +185,8 @@ presets.forEach((preset) => {
 document.querySelectorAll('input[name="dive-mode"]').forEach((input) => {
   input.addEventListener('change', () => {
     technical = input.value === 'technical';
+    decoDepth.hidden = !technical;
+    workingLabel.hidden = !technical;
     inputs.helium.disabled = !technical;
     document.querySelectorAll('[data-technical]').forEach((group) => {
       group.hidden = !technical;

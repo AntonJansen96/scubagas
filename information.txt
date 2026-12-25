@@ -53,6 +53,8 @@ Oxygen (O₂) supports metabolism. Its partial pressure determines the oxygen-ba
 $$F = \frac{\text{percentage}}{100}$$
 $$\text{percentage} = 100F$$
 
+In Fraction mode, the ppO₂, ppN₂ and ppHe suffixes refer to the partial pressures at a reference pressure of 1 ATA. The editable values are dimensionless fractions. At other ambient pressures, the actual partial pressure is calculated using Dalton's law.
+
 Dalton's law of partial pressures:
 
 $$P_{\mathrm{O_2}} = F_{\mathrm{O_2}}P$$
@@ -140,7 +142,7 @@ This is an educational oxygen calculation. Hypoxic mixtures require specialized 
 
 The maximum operating depth (MOD) is the deepest depth at which the estimated oxygen partial pressure does not exceed the selected upper threshold.
 
-This calculator uses $P_{\mathrm{O_2,max}} = 1.4\,\mathrm{ATA}$, a commonly used working-phase oxygen partial pressure limit.
+This calculator uses $P_{\mathrm{O_2,max}} = 1.4\,\mathrm{ATA}$, a commonly used working-phase oxygen partial pressure limit. Technical mode additionally shows a decompression MOD using a strict upper limit of $1.6\,\mathrm{ATA}$ for resting decompression.
 
 Starting with:
 
@@ -158,6 +160,14 @@ $K$ = depth per atmosphere (m/ATA or ft/ATA)
 The result is rounded downward to the nearest 0.1 m or ft using the floor function:
 
 $$d_{\max,\mathrm{display}} = \frac{\lfloor 10d_{\max}\rfloor}{10}$$
+
+The decompression depth uses the same equation with the 1.6 ATA threshold:
+
+$$d_{\mathrm{deco}} = \max\left(0,K\left(\frac{1.6}{F_{\mathrm{O_2}}}-P_s\right)\right)$$
+
+To keep the displayed decompression depth strictly below the threshold, the result is rounded down to the next lower tenth, including when the calculated limit falls exactly on a tenth:
+
+$$d_{\mathrm{deco,display}} = \frac{\max(0,\lceil 10d_{\mathrm{deco}}\rceil-1)}{10}$$
 
 If the oxygen fraction is zero, no oxygen-based operating depth exists.
 
