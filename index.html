@@ -90,6 +90,7 @@
               <div class="gas oxygen"><span id="tank-oxygen">21%</span></div>
             </div>
             <div class="boot"></div>
+            <div class="tank-callouts" aria-hidden="true"></div>
           </div>
           <div class="legend">
             <span><i class="swatch oxygen"></i> Oxygen</span>
@@ -110,25 +111,37 @@
             <div>
               <div class="label-row"><label for="oxygen">Oxygen (O₂)</label><button type="button" class="info-button" data-info="Oxygen" aria-label="Information about Oxygen" aria-controls="information" aria-expanded="false">i</button></div>
               <div class="number-field">
-                <input id="oxygen" type="number" min="0" max="100" step="any" value="21">
+                <input id="oxygen" type="number" min="0" max="100" step="1" value="21">
                 <span class="percent-suffix" aria-hidden="true">%</span>
                 <span class="fraction-suffix" aria-hidden="true" hidden>ppO₂</span>
+                <div class="gas-stepper">
+                  <button type="button" data-step="up" aria-label="Increase oxygen"></button>
+                  <button type="button" data-step="down" aria-label="Decrease oxygen"></button>
+                </div>
               </div>
             </div>
             <div>
               <div class="label-row"><label for="nitrogen">Nitrogen (N₂)</label><button type="button" class="info-button" data-info="Nitrogen" aria-label="Information about Nitrogen" aria-controls="information" aria-expanded="false">i</button></div>
               <div class="number-field">
-                <input id="nitrogen" type="number" min="0" max="100" step="any" value="79">
+                <input id="nitrogen" type="number" min="0" max="100" step="1" value="79">
                 <span class="percent-suffix" aria-hidden="true">%</span>
                 <span class="fraction-suffix" aria-hidden="true" hidden>ppN₂</span>
+                <div class="gas-stepper">
+                  <button type="button" data-step="up" aria-label="Increase nitrogen"></button>
+                  <button type="button" data-step="down" aria-label="Decrease nitrogen"></button>
+                </div>
               </div>
             </div>
             <div id="helium-field">
               <div class="label-row"><label for="helium">Helium (He)</label><button type="button" class="info-button" data-info="Helium" aria-label="Information about Helium" aria-controls="information" aria-expanded="false">i</button></div>
               <div class="number-field">
-                <input id="helium" type="number" min="0" max="100" step="any" value="0" disabled>
+                <input id="helium" type="number" min="0" max="100" step="1" value="0" disabled>
                 <span class="percent-suffix" aria-hidden="true">%</span>
                 <span class="fraction-suffix" aria-hidden="true" hidden>pp<sub>He</sub></span>
+                <div class="gas-stepper">
+                  <button type="button" data-step="up" aria-label="Increase helium" disabled></button>
+                  <button type="button" data-step="down" aria-label="Decrease helium" disabled></button>
+                </div>
               </div>
             </div>
           </div>
@@ -137,18 +150,18 @@
             <div class="result">
               <h3>Min. operating depth (O₂) <button type="button" class="info-button" data-info="Minimum operating depth" aria-label="Information about Minimum operating depth" aria-controls="information" aria-expanded="false">i</button></h3>
               <output id="minimum">0.0<span> m</span></output>
-              <small>PO₂ ≥ 0.16 ATA</small>
+              <small>ppO₂ ≥ 0.16 ATA</small>
             </div>
             <div class="result">
               <h3>Max. operating depth (MOD) (O₂) <button type="button" class="info-button" data-info="Maximum operating depth (MOD)" aria-label="Information about Maximum operating depth (MOD)" aria-controls="information" aria-expanded="false">i</button></h3>
               <div class="maximum-values">
                 <div class="working-depth">
                   <output id="maximum">56.9<span> m</span></output>
-                  <small>PO₂ ≤ 1.4 ATA</small>
+                  <small>ppO₂ ≤ 1.4 ATA</small>
                 </div>
                 <div class="deco-depth" id="deco-depth" hidden>
                   <output id="deco-maximum" aria-label="Decompression maximum operating depth">—</output>
-                  <small>PO₂ &lt; 1.6 ATA</small>
+                  <small>ppO₂ &lt; 1.6 ATA</small>
                 </div>
               </div>
             </div>

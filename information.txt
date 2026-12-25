@@ -142,7 +142,7 @@ This is an educational oxygen calculation. Hypoxic mixtures require specialized 
 
 The maximum operating depth (MOD) is the deepest depth at which the estimated oxygen partial pressure does not exceed the selected upper threshold.
 
-This calculator uses $P_{\mathrm{O_2,max}} = 1.4\,\mathrm{ATA}$, a commonly used working-phase oxygen partial pressure limit. Technical mode additionally shows a decompression MOD using a strict upper limit of $1.6\,\mathrm{ATA}$ for resting decompression.
+This calculator uses $P_{\mathrm{O_2,max}} = 1.4\,\mathrm{ATA}$, a commonly used working-phase oxygen partial pressure limit. Technical mode additionally shows a decompression MOD for mixtures with more than 40% oxygen, using a strict upper limit of $1.6\,\mathrm{ATA}$ for resting decompression. This is a practical display convention for typical dedicated decompression mixtures; specialized mixtures can be used in other contexts.
 
 Starting with:
 
@@ -180,3 +180,5 @@ Displayed MOD: $33.9\,\mathrm{m}$
 Educational use only. Actual diving limits also depend on oxygen exposure time, nitrogen narcosis, gas density, decompression requirements, training and other factors.
 
 [DAN, Breathing Gases](https://dan.org/alert-diver/article/breathing-gases/)
+
+[DAN — Decompression, Stage, and Bailout Cylinders](https://dan.org/alert-diver/article/decompression-stage-and-bailout-cylinders%EF%BF%BC/)

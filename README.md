@@ -18,7 +18,7 @@ Depths are oxygen-based estimates using 0.16–1.4 ATA oxygen partial pressure a
 
 ## Dive modes
 
-Recreational mode offers air and common nitrox presets and disables helium input. Technical mode also offers EAN50, EAN100, trimix and heliox presets, enables helium input, and displays an additional oxygen-based decompression MOD strictly below 1.6 ATA. Switching back to recreational mode replaces helium with nitrogen while preserving the oxygen fraction.
+Recreational mode offers air and common nitrox presets and disables helium input. Technical mode also offers EAN50, EAN100, trimix and heliox presets, enables helium input, and displays an additional oxygen-based decompression MOD strictly below 1.6 ATA for mixtures containing more than 40% oxygen. Switching back to recreational mode replaces helium with nitrogen while preserving the oxygen fraction.
 
 ## Information text
 
