@@ -163,6 +163,13 @@ document.querySelectorAll('.info-button').forEach((button) => {
         }
         informationContent.append(paragraph);
       });
+      renderMathInElement(informationContent, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false },
+        ],
+        throwOnError: false,
+      });
     } catch (error) {
       if (request === informationRequest && informationDialog.open) {
         informationContent.textContent = 'Information could not be loaded. Check information.txt and try again.';

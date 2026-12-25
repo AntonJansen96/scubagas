@@ -4,21 +4,23 @@ Salt water is denser than fresh water. Pressure increases more rapidly with dept
 
 The calculator uses the following approximate depth increments (K) for an increase in pressure of one atmosphere:
 
-Salt water: K = 33 ft/ATA = 10.0584 m/ATA
-Fresh water: K = 34 ft/ATA = 10.3632 m/ATA
+Salt water:
+$$K = 33\,\mathrm{ft/ATA} = 10.0584\,\mathrm{m/ATA}$$
+Fresh water:
+$$K = 34\,\mathrm{ft/ATA} = 10.3632\,\mathrm{m/ATA}$$
 
-Conversion: 1 ft = 0.3048 m
+Conversion: $1\,\mathrm{ft} = 0.3048\,\mathrm{m}$
 
 Ambient absolute pressure at depth d:
 
-P = Pₛ + d / K
+$$P = P_s + \frac{d}{K}$$
 
-Pₛ = absolute atmospheric pressure at the water surface (ATA)
-P = absolute pressure at depth (ATA)
-d = depth below the water surface (m or ft)
-K = depth per atmosphere in the same units as d
+$P_s$ = absolute atmospheric pressure at the water surface (ATA)
+$P$ = absolute pressure at depth (ATA)
+$d$ = depth below the water surface (m or ft)
+$K$ = depth per atmosphere in the same units as d
 
-At sea level, Pₛ = 1 ATA. Actual water density varies with salinity and temperature.
+At sea level, $P_s = 1\,\mathrm{ATA}$. Actual water density varies with salinity and temperature.
 
 Source: Divers Alert Network (DAN)
 
@@ -30,13 +32,13 @@ Altitude is the elevation of the water surface relative to sea level. Atmospheri
 
 The calculator estimates surface pressure using the standard tropospheric atmosphere:
 
-Pₛ = (1 − 0.0065 × h / 288.15)^5.25588 ATA
+$$P_s = \left(1 - \frac{0.0065h}{288.15}\right)^{5.25588}\,\mathrm{ATA}$$
 
-h = altitude in meters
-288.15 K = standard sea-level temperature
-0.0065 K/m = standard temperature lapse rate
+$h$ = altitude in meters
+$288.15\,\mathrm{K}$ = standard sea-level temperature
+$0.0065\,\mathrm{K/m}$ = standard temperature lapse rate
 
-At h = 0 m, Pₛ = 1 ATA. At h = 2000 m, Pₛ ≈ 0.785 ATA.
+At $h = 0\,\mathrm{m}$, $P_s = 1\,\mathrm{ATA}$. At $h = 2000\,\mathrm{m}$, $P_s \approx 0.785\,\mathrm{ATA}$.
 
 The input range is −500 to 11,000 m. Altitude remains in meters when imperial depth units are selected. Real surface pressure depends on weather and local conditions. Altitude also affects decompression requirements.
 
@@ -48,24 +50,24 @@ https://ntrs.nasa.gov/api/citations/19760006575/downloads/19760006575.pdf
 
 Oxygen (O₂) supports metabolism. Its partial pressure determines the oxygen-based depth limits shown in the calculator.
 
-F = percentage / 100
-percentage = 100 × F
+$$F = \frac{\text{percentage}}{100}$$
+$$\text{percentage} = 100F$$
 
 Dalton's law of partial pressures:
 
-PO₂ = F_O₂ × P
+$$P_{\mathrm{O_2}} = F_{\mathrm{O_2}}P$$
 
-F_O₂ = oxygen fraction
-P = ambient absolute pressure (ATA)
-PO₂ = oxygen partial pressure (ATA)
+$F_{\mathrm{O_2}}$ = oxygen fraction
+$P$ = ambient absolute pressure (ATA)
+$P_{\mathrm{O_2}}$ = oxygen partial pressure (ATA)
 
 The sum of the three gas fractions must equal one:
 
-F_O₂ + F_N₂ + F_He = 1
+$$F_{\mathrm{O_2}} + F_{\mathrm{N_2}} + F_{\mathrm{He}} = 1$$
 
 The calculator adjusts nitrogen when oxygen changes:
 
-F_N₂ = 1 − F_O₂ − F_He
+$$F_{\mathrm{N_2}} = 1 - F_{\mathrm{O_2}} - F_{\mathrm{He}}$$
 
 The tank visualization represents each gas as a fraction of the tank height.
 
@@ -75,11 +77,11 @@ Nitrogen (N₂) is an inert component of many breathing mixtures. Its partial pr
 
 Dalton's law:
 
-PN₂ = F_N₂ × P
+$$P_{\mathrm{N_2}} = F_{\mathrm{N_2}}P$$
 
 When nitrogen is edited, the calculator adjusts oxygen while keeping helium fixed:
 
-F_O₂ = 1 − F_N₂ − F_He
+$$F_{\mathrm{O_2}} = 1 - F_{\mathrm{N_2}} - F_{\mathrm{He}}$$
 
 The depth limits displayed here use oxygen partial pressure. They do not calculate nitrogen narcosis or decompression limits.
 
@@ -89,11 +91,11 @@ Helium (He) is an inert gas used in trimix and heliox. Replacing nitrogen with h
 
 Dalton's law:
 
-PHe = F_He × P
+$$P_{\mathrm{He}} = F_{\mathrm{He}}P$$
 
 When helium is edited, nitrogen is adjusted while oxygen remains fixed:
 
-F_N₂ = 1 − F_O₂ − F_He
+$$F_{\mathrm{N_2}} = 1 - F_{\mathrm{O_2}} - F_{\mathrm{He}}$$
 
 Because this calculator uses oxygen partial pressure to determine depth limits, changing helium alone does not change those depths when oxygen stays constant.
 
@@ -101,20 +103,20 @@ Because this calculator uses oxygen partial pressure to determine depth limits, 
 
 The minimum operating depth (MinOD) is the shallowest depth at which the estimated oxygen partial pressure reaches the selected lower threshold.
 
-This calculator uses PO₂_min = 0.16 ATA as an educational threshold.
+This calculator uses $P_{\mathrm{O_2,min}} = 0.16\,\mathrm{ATA}$ as an educational threshold.
 
 Starting with Dalton's law and the pressure-depth relation:
 
-PO₂ = F_O₂ × P
-P = Pₛ + d / K
+$$P_{\mathrm{O_2}} = F_{\mathrm{O_2}}P$$
+$$P = P_s + \frac{d}{K}$$
 
 Solving for depth at the minimum oxygen partial pressure:
 
-d_min = max(0, K × (0.16 / F_O₂ − Pₛ))
+$$d_{\min} = \max\left(0, K\left(\frac{0.16}{F_{\mathrm{O_2}}} - P_s\right)\right)$$
 
-F_O₂ = oxygen fraction
-Pₛ = atmospheric pressure at the water surface (ATA)
-K = depth per atmosphere (m/ATA or ft/ATA)
+$F_{\mathrm{O_2}}$ = oxygen fraction
+$P_s$ = atmospheric pressure at the water surface (ATA)
+$K$ = depth per atmosphere (m/ATA or ft/ATA)
 
 The result is rounded upward to the nearest 0.1 m or ft. If the oxygen fraction is zero, no oxygen-based operating depth exists.
 
@@ -124,31 +126,32 @@ Source: DAN, Breathing Gases
 
 https://dan.org/alert-diver/article/breathing-gases/
 
-## Maximum operating depth
+## Maximum operating depth (MOD)
 
 The maximum operating depth (MOD) is the deepest depth at which the estimated oxygen partial pressure does not exceed the selected upper threshold.
 
-This calculator uses PO₂_max = 1.4 ATA, a commonly used working-phase oxygen partial pressure limit.
+This calculator uses $P_{\mathrm{O_2,max}} = 1.4\,\mathrm{ATA}$, a commonly used working-phase oxygen partial pressure limit.
 
 Starting with:
 
-PO₂ = F_O₂ × P
-P = Pₛ + d / K
+$$P_{\mathrm{O_2}} = F_{\mathrm{O_2}}P$$
+$$P = P_s + \frac{d}{K}$$
 
 Solving for depth:
 
-d_max = max(0, K × (1.4 / F_O₂ − Pₛ))
+$$d_{\max} = \max\left(0, K\left(\frac{1.4}{F_{\mathrm{O_2}}} - P_s\right)\right)$$
 
-F_O₂ = oxygen fraction
-Pₛ = atmospheric pressure at the water surface (ATA)
-K = depth per atmosphere (m/ATA or ft/ATA)
+$F_{\mathrm{O_2}}$ = oxygen fraction
+$P_s$ = atmospheric pressure at the water surface (ATA)
+$K$ = depth per atmosphere (m/ATA or ft/ATA)
 
 The result is rounded downward to the nearest 0.1 m or ft. If the oxygen fraction is zero, no oxygen-based operating depth exists.
 
 Example: 32% oxygen at sea level in salt water:
 
-d_max = 10.0584 × (1.4 / 0.32 − 1) = 33.9471 m
-Displayed MOD = 33.9 m
+$$d_{\max} = 10.0584\left(\frac{1.4}{0.32} - 1\right)$$
+$$= 33.9471\,\mathrm{m}$$
+Displayed MOD: $33.9\,\mathrm{m}$
 
 Educational use only. Actual diving limits also depend on oxygen exposure time, nitrogen narcosis, gas density, decompression requirements, training and other factors.
 

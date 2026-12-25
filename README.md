@@ -19,3 +19,5 @@ Depths are oxygen-based estimates using 0.16–1.4 ATA oxygen partial pressure a
 ## Information text
 
 Edit `information.txt` to change the content displayed by the information icons. Each topic begins with a `## Topic name` heading. Keep those headings unchanged. Blank lines separate paragraphs, and URLs on their own line become clickable links. Save the file and reopen an information icon to see the revised text.
+
+Write inline mathematics between single dollar signs, for example `$P_s = 1$`. Place display equations between double dollar signs, for example `$$P = P_s + \frac{d}{K}$$`. KaTeX renders the LaTeX notation locally.

@@ -83,6 +83,9 @@ h2 { font-size: 22px; margin: 0; letter-spacing: -0.03em; }
 .close-button { display: grid; place-items: center; width: 32px; height: 32px; background: #edf4f5; color: #17323c; border: 0; border-radius: 8px; font-size: 24px; cursor: pointer; }
 #information-content { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.65; }
 #information-content p:last-child { margin-bottom: 0; }
+#information-content .katex { font-size: 1.1em; white-space: normal; }
+#information-content .katex-display { overflow-x: auto; overflow-y: hidden; padding: 6px 0; margin: 0.6em 0; }
+#information-content .katex-display > .katex { text-align: left; }
 .inputs input { width: 100%; margin-top: 8px; padding: 11px; font: inherit; font-size: 22px; color: inherit; border: 1px solid #c6d9dc; border-radius: 9px; background: #fff; }
 .inputs input:focus-visible { outline: 2px solid #277b9c; outline-offset: 2px; }
 .message { font-size: 13px; color: #4a6670; margin: 10px 0 24px; }
