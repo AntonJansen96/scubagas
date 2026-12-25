@@ -14,4 +14,4 @@ Open http://127.0.0.1:8000.
 
 The site uses plain HTML, CSS and JavaScript. The same files can be deployed to any static web host and served under a custom domain.
 
-Depths are oxygen-based estimates using 0.16–1.4 ATA oxygen partial pressure and 10 m seawater per ATA. Minimum depths round up and maximum depths round down to the nearest 0.1 m. The calculator is intended for education only.
+Depths are oxygen-based estimates using 0.16–1.4 ATA oxygen partial pressure and 33 ft per ATA in salt water or 34 ft per ATA in fresh water, converted to metres for metric display. Minimum depths round up and maximum depths round down to the nearest 0.1 m or ft. Oxygen, nitrogen and helium fractions always total 100% for valid mixtures. The calculator is intended for education only.

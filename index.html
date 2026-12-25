@@ -10,15 +10,19 @@
 <body>
   <main>
     <header>
-      <h1>scubagas<span>.</span></h1>
-      <p>scubagas is an educational tool for scuba diving gas mixtures</p>
+      <div class="page-heading">
+        <h1>scubagas</h1>
+        <button id="open-settings" class="settings-button" type="button">Settings</button>
+      </div>
+      <p>Scubagas is an educational tool for scuba diving gas mixtures.</p>
     </header>
     <section class="calculator" aria-label="Gas mixture calculator">
       <div class="visual">
-        <div class="tank" role="img" aria-label="Tank containing 21% oxygen and 79% nitrogen">
+        <div class="tank" role="img" aria-label="Tank containing 21% oxygen, 79% nitrogen and 0% helium">
           <div class="valve"></div>
           <div class="cylinder">
             <div class="gas nitrogen"><span id="tank-nitrogen">79%</span></div>
+            <div class="gas helium"><span id="tank-helium">0%</span></div>
             <div class="gas oxygen"><span id="tank-oxygen">21%</span></div>
           </div>
           <div class="boot"></div>
@@ -26,6 +30,7 @@
         <div class="legend">
           <span><i class="swatch oxygen"></i> Oxygen</span>
           <span><i class="swatch nitrogen"></i> Nitrogen</span>
+          <span><i class="swatch helium"></i> Helium</span>
         </div>
       </div>
       <div class="controls">
@@ -33,15 +38,27 @@
           <h2>Gas mixture</h2>
           <fieldset class="units">
             <legend>Input units</legend>
-            <label><input type="radio" name="units" value="percent" checked><span>%</span></label>
-            <label><input type="radio" name="units" value="fraction"><span>Fraction</span></label>
+            <label><input type="radio" name="input-units" value="percent" checked><span>%</span></label>
+            <label><input type="radio" name="input-units" value="fraction"><span>Fraction</span></label>
           </fieldset>
         </div>
         <div class="inputs">
           <label for="oxygen">Oxygen (O₂)<input id="oxygen" type="number" min="0" max="100" step="any" value="21"></label>
           <label for="nitrogen">Nitrogen (N₂)<input id="nitrogen" type="number" min="0" max="100" step="any" value="79"></label>
+          <label for="helium">Helium (He)<input id="helium" type="number" min="0" max="100" step="any" value="0"></label>
         </div>
-        <p id="message" class="message" aria-live="polite">Changing either gas adjusts the other.</p>
+        <p id="message" class="message" aria-live="polite">Changing oxygen or helium adjusts nitrogen. Changing nitrogen adjusts oxygen.</p>
+        <div class="depth-heading">
+          <h2>Operating depths</h2>
+          <div class="unit-selector">
+            <span>Units</span>
+            <fieldset class="units">
+              <legend>Depth units</legend>
+              <label><input type="radio" name="depth-units" value="metric" checked><span>Metric</span></label>
+              <label><input type="radio" name="depth-units" value="imperial"><span>Imperial</span></label>
+            </fieldset>
+          </div>
+        </div>
         <div class="results" aria-live="polite">
           <div class="result">
             <h3>Minimum operating depth</h3>
@@ -50,13 +67,24 @@
           </div>
           <div class="result">
             <h3>Maximum operating depth</h3>
-            <output id="maximum">56.6<span> m</span></output>
+            <output id="maximum">56.9<span> m</span></output>
             <small>PO₂ ≤ 1.4 ATA</small>
           </div>
         </div>
-        <p class="assumptions">Oxygen-based estimates using 1 ATA at the surface and 10 m per ATA in seawater. Educational use only. Actual dive limits also depend on nitrogen narcosis, gas density, exposure time and other factors. <a href="https://dan.org/alert-diver/article/breathing-gases/">Learn more at DAN.</a></p>
+        <p class="assumptions">Oxygen-based estimates using 1 ATA at the surface and <span id="water-assumption">10.0584 m per ATA in salt water</span>. Educational use only. Actual dive limits also depend on nitrogen narcosis, gas density, exposure time and other factors. <a href="https://dan.org/alert-diver/article/breathing-gases/">Learn more at DAN.</a></p>
       </div>
     </section>
+    <dialog id="settings" aria-labelledby="settings-title">
+      <form method="dialog">
+        <h2 id="settings-title">Settings</h2>
+        <fieldset class="water-options">
+          <legend>Water type</legend>
+          <label><input type="radio" name="water" value="salt" checked> Salt water</label>
+          <label><input type="radio" name="water" value="fresh"> Fresh water</label>
+        </fieldset>
+        <button class="settings-button" value="done">Done</button>
+      </form>
+    </dialog>
   </main>
 </body>
 </html>

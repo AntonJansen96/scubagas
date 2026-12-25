@@ -1,24 +1,32 @@
-const oxygenInput = document.querySelector('#oxygen');
-const nitrogenInput = document.querySelector('#nitrogen');
+const inputs = {
+  oxygen: document.querySelector('#oxygen'),
+  nitrogen: document.querySelector('#nitrogen'),
+  helium: document.querySelector('#helium'),
+};
 const message = document.querySelector('#message');
 const minimum = document.querySelector('#minimum');
 const maximum = document.querySelector('#maximum');
 const tank = document.querySelector('.tank');
-const nitrogen = document.querySelector('.gas.nitrogen');
-const oxygen = document.querySelector('.gas.oxygen');
-const tankOxygen = document.querySelector('#tank-oxygen');
-const tankNitrogen = document.querySelector('#tank-nitrogen');
+const waterAssumption = document.querySelector('#water-assumption');
+const settings = document.querySelector('#settings');
 
 let scale = 100;
-let oxygenFraction = 0.21;
+let imperial = false;
+let freshWater = false;
 
 const format = (value) => Number(value.toFixed(8)).toString();
 
+function depthPerAtmosphere() {
+  const feet = freshWater ? 34 : 33;
+  return imperial ? feet : feet * 0.3048;
+}
+
 function operatingDepths(fraction) {
   if (fraction <= 0) return null;
+  const factor = depthPerAtmosphere() * 10;
   return {
-    minimum: Math.max(0, Math.ceil((0.16 / fraction - 1) * 100 - 1e-9) / 10),
-    maximum: Math.max(0, Math.floor((1.4 / fraction - 1) * 100 + 1e-9) / 10),
+    minimum: Math.max(0, Math.ceil((0.16 / fraction - 1) * factor - 1e-9) / 10),
+    maximum: Math.max(0, Math.floor((1.4 / fraction - 1) * factor + 1e-9) / 10),
   };
 }
 
@@ -26,59 +34,87 @@ function showDepth(output, depth) {
   output.textContent = depth === null ? '—' : format(depth);
   if (depth !== null) {
     const unit = document.createElement('span');
-    unit.textContent = ' m';
+    unit.textContent = imperial ? ' ft' : ' m';
     output.append(unit);
   }
 }
 
 function render() {
-  const oxygenPercent = oxygenFraction * 100;
-  const nitrogenPercent = (1 - oxygenFraction) * 100;
-  oxygen.style.flexBasis = oxygenPercent + '%';
-  nitrogen.style.flexBasis = nitrogenPercent + '%';
-  tankOxygen.textContent = format(oxygenPercent) + '%';
-  tankNitrogen.textContent = format(nitrogenPercent) + '%';
-  tankOxygen.hidden = oxygenPercent < 9;
-  tankNitrogen.hidden = nitrogenPercent < 9;
-  tank.setAttribute('aria-label', 'Tank containing ' + tankOxygen.textContent + ' oxygen and ' + tankNitrogen.textContent + ' nitrogen');
+  const unit = imperial ? 'ft' : 'm';
+  const water = freshWater ? 'fresh water' : 'salt water';
+  waterAssumption.textContent = format(depthPerAtmosphere()) + ' ' + unit + ' per ATA in ' + water;
 
-  const depths = operatingDepths(oxygenFraction);
+  const values = Object.values(inputs).map((input) => input.valueAsNumber);
+  const valid = values.every((value) => Number.isFinite(value) && value >= 0 && value <= scale)
+    && Math.abs(values.reduce((sum, value) => sum + value, 0) - scale) < 1e-7;
+  tank.style.visibility = valid ? '' : 'hidden';
+
+  const depths = valid ? operatingDepths(values[0] / scale) : null;
   showDepth(minimum, depths?.minimum ?? null);
   showDepth(maximum, depths?.maximum ?? null);
   message.classList.toggle('error', !depths);
-  message.textContent = depths ? 'Changing either gas adjusts the other.' : 'No breathing depth exists without oxygen.';
+
+  if (!valid) {
+    message.textContent = 'Gas amounts must be between 0 and ' + scale + ' and total ' + scale + '.';
+    return;
+  }
+
+  const labels = [];
+  Object.entries(inputs).forEach(([gas, input]) => {
+    const percent = input.valueAsNumber / scale * 100;
+    const label = document.querySelector('#tank-' + gas);
+    document.querySelector('.gas.' + gas).style.flexBasis = percent + '%';
+    label.textContent = format(percent) + '%';
+    label.hidden = percent < 9;
+    labels.push(label.textContent + ' ' + gas);
+  });
+  tank.setAttribute('aria-label', 'Tank containing ' + labels.join(', '));
+
+  message.textContent = depths
+    ? 'Changing oxygen or helium adjusts nitrogen. Changing nitrogen adjusts oxygen.'
+    : 'No breathing depth exists without oxygen.';
 }
 
 function update(event) {
   const input = event.target;
+  const complement = input === inputs.nitrogen ? inputs.oxygen : inputs.nitrogen;
+  const fixed = input === inputs.helium ? inputs.oxygen : inputs.helium;
   const value = input.valueAsNumber;
-  const complement = input === oxygenInput ? nitrogenInput : oxygenInput;
-  if (!Number.isFinite(value) || value < 0 || value > scale) {
-    complement.value = '';
-    message.classList.add('error');
-    message.textContent = 'Enter a value between 0 and ' + scale + '.';
-    showDepth(minimum, null);
-    showDepth(maximum, null);
-    tank.style.visibility = 'hidden';
-    return;
-  }
-  oxygenFraction = input === oxygenInput ? value / scale : (scale - value) / scale;
-  complement.value = format(scale - value);
-  tank.style.visibility = '';
+  const remaining = scale - value - fixed.valueAsNumber;
+  complement.value = Number.isFinite(remaining) && remaining >= -1e-10
+    && value >= 0 && value <= scale
+    ? format(Math.max(0, remaining))
+    : '';
   render();
 }
 
-oxygenInput.addEventListener('input', update);
-nitrogenInput.addEventListener('input', update);
+Object.values(inputs).forEach((input) => input.addEventListener('input', update));
 
-document.querySelectorAll('input[name="units"]').forEach((input) => {
+document.querySelectorAll('input[name="input-units"]').forEach((input) => {
   input.addEventListener('change', () => {
-    scale = input.value === 'percent' ? 100 : 1;
-    oxygenInput.max = scale;
-    nitrogenInput.max = scale;
-    oxygenInput.value = format(oxygenFraction * scale);
-    nitrogenInput.value = format((1 - oxygenFraction) * scale);
-    tank.style.visibility = '';
+    const newScale = input.value === 'percent' ? 100 : 1;
+    Object.values(inputs).forEach((gas) => {
+      gas.max = newScale;
+      if (Number.isFinite(gas.valueAsNumber)) {
+        gas.value = format(gas.valueAsNumber / scale * newScale);
+      }
+    });
+    scale = newScale;
+    render();
+  });
+});
+
+document.querySelectorAll('input[name="depth-units"]').forEach((input) => {
+  input.addEventListener('change', () => {
+    imperial = input.value === 'imperial';
+    render();
+  });
+});
+
+document.querySelector('#open-settings').addEventListener('click', () => settings.showModal());
+document.querySelectorAll('input[name="water"]').forEach((input) => {
+  input.addEventListener('change', () => {
+    freshWater = input.value === 'fresh';
     render();
   });
 });
