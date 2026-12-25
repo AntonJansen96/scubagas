@@ -8,6 +8,8 @@ const minimum = document.querySelector('#minimum');
 const maximum = document.querySelector('#maximum');
 const tank = document.querySelector('.tank');
 const waterAssumption = document.querySelector('#water-assumption');
+const altitudeInput = document.querySelector('#altitude');
+const surfacePressureOutput = document.querySelector('#surface-pressure');
 
 let scale = 100;
 let imperial = false;
@@ -20,12 +22,18 @@ function depthPerAtmosphere() {
   return imperial ? feet : feet * 0.3048;
 }
 
-function operatingDepths(fraction) {
-  if (fraction <= 0) return null;
+function surfacePressure() {
+  const altitude = altitudeInput.valueAsNumber;
+  if (!Number.isFinite(altitude) || !altitudeInput.validity.valid) return null;
+  return Math.pow(1 - 0.0065 * altitude / 288.15, 5.25588);
+}
+
+function operatingDepths(fraction, pressure) {
+  if (fraction <= 0 || pressure === null) return null;
   const factor = depthPerAtmosphere() * 10;
   return {
-    minimum: Math.max(0, Math.ceil((0.16 / fraction - 1) * factor - 1e-9) / 10),
-    maximum: Math.max(0, Math.floor((1.4 / fraction - 1) * factor + 1e-9) / 10),
+    minimum: Math.max(0, Math.ceil((0.16 / fraction - pressure) * factor - 1e-9) / 10),
+    maximum: Math.max(0, Math.floor((1.4 / fraction - pressure) * factor + 1e-9) / 10),
   };
 }
 
@@ -48,10 +56,15 @@ function render() {
     && Math.abs(values.reduce((sum, value) => sum + value, 0) - scale) < 1e-7;
   tank.style.visibility = valid ? '' : 'hidden';
 
-  const depths = valid ? operatingDepths(values[0] / scale) : null;
+  const pressure = surfacePressure();
+  surfacePressureOutput.classList.toggle('error', pressure === null);
+  surfacePressureOutput.textContent = pressure === null
+    ? 'Enter an altitude from −500 to 11,000 m.'
+    : 'Surface pressure: ' + Number(pressure.toFixed(3)) + ' ATA';
+  const depths = valid ? operatingDepths(values[0] / scale, pressure) : null;
   showDepth(minimum, depths?.minimum ?? null);
   showDepth(maximum, depths?.maximum ?? null);
-  message.classList.toggle('error', !depths);
+  message.classList.toggle('error', !valid || values[0] === 0);
 
   if (!valid) {
     message.textContent = 'Gas amounts must be between 0 and ' + scale + ' and total ' + scale + '.';
@@ -69,7 +82,7 @@ function render() {
   });
   tank.setAttribute('aria-label', 'Tank containing ' + labels.join(', '));
 
-  message.textContent = depths
+  message.textContent = values[0] > 0
     ? 'Changing oxygen or helium adjusts nitrogen. Changing nitrogen adjusts oxygen.'
     : 'No breathing depth exists without oxygen.';
 }
@@ -88,6 +101,7 @@ function update(event) {
 }
 
 Object.values(inputs).forEach((input) => input.addEventListener('input', update));
+altitudeInput.addEventListener('input', render);
 
 document.querySelectorAll('input[name="input-units"]').forEach((input) => {
   input.addEventListener('change', () => {

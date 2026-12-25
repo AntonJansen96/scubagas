@@ -11,7 +11,9 @@
 * { box-sizing: border-box; }
 body { margin: 0; }
 main { max-width: 1100px; padding: 64px 24px; margin: auto; }
-header { margin-bottom: 36px; }
+header { margin-bottom: 24px; }
+.toolbar { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+.toolbar .units { background: #dce9ec; }
 h1 { margin: 0; font-size: clamp(40px, 6vw, 56px); letter-spacing: -0.07em; line-height: 1.1; }
 .workspace { display: grid; grid-template-columns: 196px minmax(0, 1fr); align-items: start; gap: 20px; }
 .settings { padding: 24px; background: #fff; border: 1px solid #d5e4e6; border-radius: 20px; box-shadow: 0 12px 40px #17323c0a; }
@@ -19,6 +21,12 @@ h1 { margin: 0; font-size: clamp(40px, 6vw, 56px); letter-spacing: -0.07em; line
 .water-options legend { margin-bottom: 12px; font-size: 14px; font-weight: 650; }
 .water-options label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .water-options input { accent-color: #277b9c; }
+.altitude-setting { margin-top: 24px; }
+.altitude-setting label { display: block; font-size: 14px; font-weight: 650; }
+.altitude-setting input { width: 100%; margin-top: 8px; padding: 9px; font: inherit; color: inherit; border: 1px solid #c6d9dc; border-radius: 9px; background: #fff; }
+.altitude-setting input:focus-visible { outline: 2px solid #277b9c; outline-offset: 2px; }
+.altitude-setting small { display: block; margin-top: 8px; color: #4a6670; font-size: 12px; }
+.altitude-setting small.error { color: #a12c2c; }
 header p { color: #4a6670; margin: 12px 0 0; line-height: 1.5; }
 
 .calculator {
