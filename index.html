@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>scubagas</title>
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
   <script src="vendor/katex/katex.min.js" defer></script>
   <script src="vendor/katex/auto-render.min.js" defer></script>
   <script src="app.js?v=4" defer></script>
@@ -124,7 +124,7 @@
           <div class="legend">
             <span><i class="swatch oxygen"></i> Oxygen</span>
             <span><i class="swatch nitrogen"></i> Nitrogen</span>
-            <span><i class="swatch helium"></i> Helium</span>
+            <span data-technical hidden><i class="swatch helium"></i> Helium</span>
           </div>
         </div>
         <div class="controls">
@@ -161,7 +161,7 @@
                 </div>
               </div>
             </div>
-            <div id="helium-field">
+            <div id="helium-field" data-technical hidden>
               <div class="label-row"><label for="helium">Helium (He)</label><button type="button" class="info-button" data-info="Helium" aria-label="Information about Helium" aria-haspopup="dialog" aria-controls="information">i</button></div>
               <div class="number-field">
                 <input id="helium" type="number" min="0" max="100" step="1" value="0" disabled>

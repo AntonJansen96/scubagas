@@ -109,6 +109,7 @@ header p { color: #4a6670; margin: 0; font-size: 16px; line-height: 1.35; text-a
 .boot { width: 120px; height: 18px; margin-top: -13px; border-radius: 0 0 16px 16px; background: #38515b; z-index: 1; }
 .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; font-size: 13px; }
 .legend span { display: flex; align-items: center; gap: 6px; }
+.legend span[hidden] { display: none; }
 .swatch { width: 12px; height: 12px; border-radius: 3px; }
 
 .controls { padding: 30px; container-type: inline-size; }
@@ -124,6 +125,7 @@ h2 { font-size: 22px; margin: 0; letter-spacing: -0.03em; }
 .inputs, .results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .results:has(.result[data-technical][hidden]) { grid-template-columns: 1fr; }
 .inputs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.inputs:has(#helium-field[hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .unit-selector { display: flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 650; }
 .inputs label { font-size: 14px; font-weight: 650; }
 .label-row { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
@@ -154,7 +156,6 @@ h2 { font-size: 22px; margin: 0; letter-spacing: -0.03em; }
 .inputs > div:has(input:disabled) label { color: #78878c; }
 .number-field:has(input:disabled) { background: #edf1f2; color: #78878c; border-color: #d7dfe1; }
 .number-field:has(input:disabled) span { color: #78878c; }
-.workspace:has(#helium:disabled) .legend .helium { background: #a7b3b7; }
 .message { font-size: 13px; color: #4a6670; margin: 10px 0 24px; }
 .message.error { color: #a12c2c; }
 .result { position: relative; padding: 16px; background: #edf4f5; border-radius: 11px; container-type: inline-size; }
