@@ -928,6 +928,20 @@ document.querySelectorAll('[data-footer-dialog]').forEach((button) => {
   dialog.querySelector('.close-button').addEventListener('click', () => dialog.close());
 });
 
+const donationAddress = document.querySelector('#donation-address');
+const donationCopyLabel = donationAddress.querySelector('.donation-copy-label');
+let donationCopyTimer;
+donationAddress.addEventListener('click', async () => {
+  clearTimeout(donationCopyTimer);
+  try {
+    await navigator.clipboard.writeText(donationAddress.firstElementChild.textContent.trim());
+    donationCopyLabel.textContent = 'Copied!';
+  } catch {
+    donationCopyLabel.textContent = 'Copy failed. Select the address to copy manually.';
+  }
+  donationCopyTimer = setTimeout(() => { donationCopyLabel.textContent = 'Copy address'; }, 3000);
+});
+
 // Move the existing controls into mobile panels and restore their original positions on desktop.
 const mobilePanels = [
   { element: document.querySelector('.settings-column'), destination: document.querySelector('#mobile-settings-dialog') },

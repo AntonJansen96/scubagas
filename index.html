@@ -6,10 +6,10 @@
   <title>ScubaGas – Scuba Diving Gas Mixture Calculator</title>
   <meta name="description" content="Explore scuba diving gas mixtures, oxygen operating depths, gas density and equivalent narcotic depth with ScubaGas.">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="style.css?v=53">
+  <link rel="stylesheet" href="style.css?v=55">
   <script src="vendor/katex/katex.min.js" defer></script>
   <script src="vendor/katex/auto-render.min.js" defer></script>
-  <script src="app.js?v=49" defer></script>
+  <script src="app.js?v=50" defer></script>
 </head>
 <body>
   <main>
@@ -246,6 +246,8 @@
         <button type="button" data-footer-dialog="privacy-dialog" aria-haspopup="dialog" aria-controls="privacy-dialog">Privacy</button>
         <span class="footer-separator" aria-hidden="true">◦</span>
         <button type="button" data-footer-dialog="contact-dialog" aria-haspopup="dialog" aria-controls="contact-dialog">Contact</button>
+        <span class="footer-separator" aria-hidden="true">◦</span>
+        <button type="button" data-footer-dialog="donate-dialog" aria-haspopup="dialog" aria-controls="donate-dialog">Donate</button>
       </nav>
     </footer>
     <div class="mobile-only mobile-envelope" id="mobile-envelope"></div>
@@ -295,6 +297,17 @@
       </div>
       <p>Questions, feedback or suspected calculation errors? Please open an issue on GitHub. Issues may be publicly visible.</p>
       <p><a href="https://github.com/AntonJansen96/scubagas/issues" target="_blank" rel="noopener noreferrer">GitHub issues</a></p>
+    </dialog>
+    <dialog class="site-dialog" id="donate-dialog" aria-labelledby="donate-title">
+      <div class="information-heading">
+        <h2 id="donate-title">Donate</h2>
+        <button type="button" class="close-button" aria-label="Close Donate">×</button>
+      </div>
+      <p>If you find ScubaGas useful, you can support its development and hosting costs by donating to the following Ethereum address:</p>
+      <button type="button" class="donation-address" id="donation-address" aria-label="Copy Ethereum donation address">
+        <span>0x5553ba90D0784aF04bFBc0E97414D6109C4C3f4c</span>
+        <span class="donation-copy-label" role="status">Copy address</span>
+      </button>
     </dialog>
     <dialog id="parameters-dialog" aria-labelledby="parameters-title">
       <div class="information-heading">

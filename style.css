@@ -43,6 +43,10 @@ h1 { margin: 0; font-size: clamp(36px, 5vw, 50px); letter-spacing: -0.07em; line
 #parameters-dialog::backdrop, .site-dialog::backdrop, #information::backdrop { background: #17323c45; }
 .site-dialog p { font-size: 15px; line-height: 1.65; overflow-wrap: anywhere; }
 .site-dialog p:last-child { margin-bottom: 0; }
+.donation-address { display: grid; gap: 8px; width: 100%; padding: 12px; border: 1px solid #c6d9dc; border-radius: 9px; color: inherit; background: #edf4f5; font: 500 14px/1.5 system-ui, sans-serif; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.donation-address:hover { background: #dce9ec; }
+.donation-address:focus-visible { outline: 2px solid #277b9c; outline-offset: 3px; }
+.donation-copy-label { font-weight: 650; color: #17668a; }
 .site-footer { margin-top: 18px; padding-top: 12px; border-top: 1px solid #d5e4e6; color: #4a6670; font-size: 13px; line-height: 1.7; text-align: center; }
 .site-footer nav { display: inline; }
 .footer-separator { margin-inline: 4px; }
