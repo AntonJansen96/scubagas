@@ -26,6 +26,6 @@ The technical Parameters dialog allows users to change the reference component d
 
 ## Information text
 
-Edit `information.txt` to change the content displayed by the information icons. Each topic begins with a `## Topic name` heading. Keep those headings unchanged. Blank lines separate paragraphs, and Write named source links on their own line as `[Source title](https://example.com)`. Save the file and hover over an information icon again to see the revised text.
+Edit `information.txt` to change the content displayed by the information icons. Each topic begins with a `## Topic name` heading. Keep those headings unchanged. Blank lines separate paragraphs, and Write named source links on their own line as `[Source title](https://example.com)`. Save the file and click an information icon again to see the revised text.
 
 Write inline mathematics between single dollar signs, for example `$P_s = 1$`. Place display equations between double dollar signs, for example `$$P = P_s + \frac{d}{K}$$`. KaTeX renders the LaTeX notation locally.

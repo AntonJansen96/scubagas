@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>scubagas</title>
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
   <script src="vendor/katex/katex.min.js" defer></script>
   <script src="vendor/katex/auto-render.min.js" defer></script>
-  <script src="app.js" defer></script>
+  <script src="app.js?v=2" defer></script>
 </head>
 <body>
   <main>
@@ -34,13 +34,13 @@
       <h2 id="presets-title">Common gas mixtures</h2>
       <div class="preset-groups">
         <div class="preset-group air-group">
-          <h3>Air <button type="button" class="info-button" data-info="Air" aria-label="Information about Air" aria-controls="information" aria-expanded="false">i</button></h3>
+          <h3>Air <button type="button" class="info-button" data-info="Air" aria-label="Information about Air" aria-haspopup="dialog" aria-controls="information">i</button></h3>
           <div class="preset-buttons">
             <button type="button" class="preset" data-oxygen="21" data-helium="0" aria-pressed="true">Air</button>
           </div>
         </div>
         <div class="preset-group nitrox-group">
-          <h3>Nitrox <button type="button" class="info-button" data-info="Nitrox" aria-label="Information about Nitrox" aria-controls="information" aria-expanded="false">i</button></h3>
+          <h3>Nitrox <button type="button" class="info-button" data-info="Nitrox" aria-label="Information about Nitrox" aria-haspopup="dialog" aria-controls="information">i</button></h3>
           <div class="preset-buttons">
             <button type="button" class="preset" data-oxygen="32" data-helium="0" aria-pressed="false">EAN32</button>
             <button type="button" class="preset" data-oxygen="36" data-helium="0" aria-pressed="false">EAN36</button>
@@ -49,7 +49,7 @@
           </div>
         </div>
         <div class="preset-group trimix-group" data-technical hidden>
-          <h3>Trimix <button type="button" class="info-button" data-info="Trimix" aria-label="Information about Trimix" aria-controls="information" aria-expanded="false">i</button></h3>
+          <h3>Trimix <button type="button" class="info-button" data-info="Trimix" aria-label="Information about Trimix" aria-haspopup="dialog" aria-controls="information">i</button></h3>
           <div class="preset-buttons">
             <button type="button" class="preset" data-oxygen="21" data-helium="35" aria-pressed="false">21/35</button>
             <button type="button" class="preset" data-oxygen="18" data-helium="45" aria-pressed="false">18/45</button>
@@ -58,7 +58,7 @@
           </div>
         </div>
         <div class="preset-group heliox-group" data-technical hidden>
-          <h3>Heliox <button type="button" class="info-button" data-info="Heliox" aria-label="Information about Heliox" aria-controls="information" aria-expanded="false">i</button></h3>
+          <h3>Heliox <button type="button" class="info-button" data-info="Heliox" aria-label="Information about Heliox" aria-haspopup="dialog" aria-controls="information">i</button></h3>
           <div class="preset-buttons">
             <button type="button" class="preset" data-oxygen="21" data-helium="79" aria-pressed="false">21/79</button>
             <button type="button" class="preset" data-oxygen="18" data-helium="82" aria-pressed="false">18/82</button>
@@ -71,16 +71,16 @@
         <aside class="settings" aria-labelledby="settings-title">
           <h2 id="settings-title">Settings</h2>
           <fieldset class="water-options">
-            <legend>Water type <button type="button" class="info-button" data-info="Water type" aria-label="Information about Water type" aria-controls="information" aria-expanded="false">i</button></legend>
+            <legend>Water type <button type="button" class="info-button" data-info="Water type" aria-label="Information about Water type" aria-haspopup="dialog" aria-controls="information">i</button></legend>
             <div class="water-option">
               <label><input type="radio" name="water" value="en13319" checked> EN13319</label>
-              <button type="button" class="info-button" data-info="EN13319" aria-label="Information about EN13319" aria-controls="information" aria-expanded="false">i</button>
+              <button type="button" class="info-button" data-info="EN13319" aria-label="Information about EN13319" aria-haspopup="dialog" aria-controls="information">i</button>
             </div>
             <label><input type="radio" name="water" value="salt"> Salt water</label>
             <label><input type="radio" name="water" value="fresh"> Fresh water</label>
           </fieldset>
           <div class="altitude-setting">
-            <div class="label-row"><label for="altitude">Altitude</label><button type="button" class="info-button" data-info="Altitude" aria-label="Information about Altitude" aria-controls="information" aria-expanded="false">i</button></div>
+            <div class="label-row"><label for="altitude">Altitude</label><button type="button" class="info-button" data-info="Altitude" aria-label="Information about Altitude" aria-haspopup="dialog" aria-controls="information">i</button></div>
             <div class="number-field">
               <input id="altitude" type="number" min="-500" max="11000" step="any" value="0" aria-describedby="altitude-unit surface-pressure" data-increment="100">
               <span id="altitude-unit">m</span>
@@ -93,7 +93,7 @@
           </div>
           <div class="technical-settings" data-technical hidden>
             <div class="technical-setting">
-              <div class="label-row"><label for="max-gas-density">Max gas density</label><button type="button" class="info-button" data-info="Max gas density" aria-label="Information about Max gas density" aria-controls="information" aria-expanded="false">i</button></div>
+              <div class="label-row"><label for="max-gas-density">Max gas density</label><button type="button" class="info-button" data-info="Max gas density" aria-label="Information about Max gas density" aria-haspopup="dialog" aria-controls="information">i</button></div>
               <div class="number-field">
                 <input id="max-gas-density" type="number" min="0" step="any" value="5.5" aria-describedby="density-unit" data-increment="0.1">
                 <span id="density-unit">g/L</span>
@@ -104,7 +104,7 @@
               </div>
             </div>
             <div class="technical-setting">
-              <div class="label-row"><label for="max-end">Max END</label><button type="button" class="info-button" data-info="Max END" aria-label="Information about Max END" aria-controls="information" aria-expanded="false">i</button></div>
+              <div class="label-row"><label for="max-end">Max END</label><button type="button" class="info-button" data-info="Max END" aria-label="Information about Max END" aria-haspopup="dialog" aria-controls="information">i</button></div>
               <div class="number-field">
                 <input id="max-end" type="number" min="0" step="any" value="30" aria-describedby="end-unit" data-increment="1">
                 <span id="end-unit">m</span>
@@ -147,7 +147,7 @@
           </div>
           <div class="inputs">
             <div>
-              <div class="label-row"><label for="oxygen">Oxygen (O₂)</label><button type="button" class="info-button" data-info="Oxygen" aria-label="Information about Oxygen" aria-controls="information" aria-expanded="false">i</button></div>
+              <div class="label-row"><label for="oxygen">Oxygen (O₂)</label><button type="button" class="info-button" data-info="Oxygen" aria-label="Information about Oxygen" aria-haspopup="dialog" aria-controls="information">i</button></div>
               <div class="number-field">
                 <input id="oxygen" type="number" min="0" max="100" step="1" value="21">
                 <span class="percent-suffix" aria-hidden="true">%</span>
@@ -159,7 +159,7 @@
               </div>
             </div>
             <div>
-              <div class="label-row"><label for="nitrogen">Nitrogen (N₂)</label><button type="button" class="info-button" data-info="Nitrogen" aria-label="Information about Nitrogen" aria-controls="information" aria-expanded="false">i</button></div>
+              <div class="label-row"><label for="nitrogen">Nitrogen (N₂)</label><button type="button" class="info-button" data-info="Nitrogen" aria-label="Information about Nitrogen" aria-haspopup="dialog" aria-controls="information">i</button></div>
               <div class="number-field">
                 <input id="nitrogen" type="number" min="0" max="100" step="1" value="79">
                 <span class="percent-suffix" aria-hidden="true">%</span>
@@ -171,7 +171,7 @@
               </div>
             </div>
             <div id="helium-field">
-              <div class="label-row"><label for="helium">Helium (He)</label><button type="button" class="info-button" data-info="Helium" aria-label="Information about Helium" aria-controls="information" aria-expanded="false">i</button></div>
+              <div class="label-row"><label for="helium">Helium (He)</label><button type="button" class="info-button" data-info="Helium" aria-label="Information about Helium" aria-haspopup="dialog" aria-controls="information">i</button></div>
               <div class="number-field">
                 <input id="helium" type="number" min="0" max="100" step="1" value="0" disabled>
                 <span class="percent-suffix" aria-hidden="true">%</span>
@@ -186,12 +186,12 @@
           <p id="message" class="message" aria-live="polite">Changing oxygen adjusts nitrogen. Changing nitrogen adjusts oxygen.</p>
           <div class="results" aria-live="polite">
             <div class="result">
-              <h3>Min operating depth (O₂) <button type="button" class="info-button" data-info="Minimum operating depth" aria-label="Information about Minimum operating depth" aria-controls="information" aria-expanded="false">i</button></h3>
+              <h3>Min operating depth (O₂) <button type="button" class="info-button" data-info="Minimum operating depth" aria-label="Information about Minimum operating depth" aria-haspopup="dialog" aria-controls="information">i</button></h3>
               <output id="minimum">0.0<span> m</span></output>
               <small id="minimum-ppo2-label">ppO₂ ≥ 0.18 bar</small>
             </div>
             <div class="result">
-              <h3>Max operating depth (MOD) (O₂) <button type="button" class="info-button" data-info="Maximum operating depth (MOD)" aria-label="Information about Maximum operating depth (MOD)" aria-controls="information" aria-expanded="false">i</button></h3>
+              <h3>Max operating depth (MOD) (O₂) <button type="button" class="info-button" data-info="Maximum operating depth (MOD)" aria-label="Information about Maximum operating depth (MOD)" aria-haspopup="dialog" aria-controls="information">i</button></h3>
               <div class="maximum-values">
                 <div class="working-depth">
                   <output id="maximum">56.6<span> m</span></output>
@@ -204,12 +204,12 @@
               </div>
             </div>
             <div class="result" data-technical hidden>
-              <h3>Max allowed depth (narcosis) <button type="button" class="info-button" data-info="Narcosis" aria-label="Information about Narcosis" aria-controls="information" aria-expanded="false">i</button></h3>
+              <h3>Max allowed depth (narcosis) <button type="button" class="info-button" data-info="Narcosis" aria-label="Information about Narcosis" aria-haspopup="dialog" aria-controls="information">i</button></h3>
               <output id="narcosis-maximum">—</output>
               <small id="end-at-mod">— m END at MOD</small>
             </div>
             <div class="result" data-technical hidden>
-              <h3>Max allowed depth (gas density) <button type="button" class="info-button" data-info="Gas density" aria-label="Information about Gas density" aria-controls="information" aria-expanded="false">i</button></h3>
+              <h3>Max allowed depth (gas density) <button type="button" class="info-button" data-info="Gas density" aria-label="Information about Gas density" aria-haspopup="dialog" aria-controls="information">i</button></h3>
               <output id="density-maximum">—</output>
               <small id="density-at-mod">— g/L at MOD</small>
             </div>
@@ -301,13 +301,13 @@
         </div>
       </form>
     </dialog>
-    <section id="information" role="region" aria-labelledby="information-title" hidden>
+    <dialog id="information" aria-labelledby="information-title">
       <div class="information-heading">
         <h2 id="information-title"></h2>
         <button type="button" class="close-button" aria-label="Close information">×</button>
       </div>
       <div id="information-content" aria-live="polite"></div>
-    </section>
+    </dialog>
   </main>
 </body>
 </html>

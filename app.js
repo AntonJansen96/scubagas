@@ -407,85 +407,19 @@ document.querySelectorAll('input[name="dive-mode"]').forEach((input) => {
 
 render();
 
-const informationPanel = document.querySelector('#information');
+const informationDialog = document.querySelector('#information');
 const informationTitle = document.querySelector('#information-title');
 const informationContent = document.querySelector('#information-content');
-const closeInformationButton = informationPanel.querySelector('.close-button');
-let activeInfoButton = null;
+const closeInformationButton = informationDialog.querySelector('.close-button');
 let informationRequest = 0;
-let hideTimer;
-
-function positionInformation() {
-  if (!activeInfoButton) return;
-  const anchor = activeInfoButton.getBoundingClientRect();
-  if (!activeInfoButton.getClientRects().length || anchor.bottom < 0 || anchor.top > window.innerHeight) {
-    closeInformation();
-    return;
-  }
-  const gap = 6;
-  const margin = 12;
-  const viewportHeight = window.innerHeight;
-  const viewportWidth = document.documentElement.clientWidth;
-  const availableHeight = viewportHeight - 2 * margin;
-  informationPanel.style.maxHeight = Math.max(0, availableHeight) + 'px';
-  const width = informationPanel.offsetWidth;
-  const height = informationPanel.offsetHeight;
-  const below = window.innerHeight - anchor.bottom - gap - margin;
-  const above = anchor.top - gap - margin;
-  const right = viewportWidth - anchor.right - gap - margin;
-  const left = anchor.left - gap - margin;
-  let x = anchor.left;
-  let y;
-
-  if (height <= below) {
-    y = anchor.bottom + gap;
-  } else if (height <= above) {
-    y = anchor.top - gap - height;
-  } else if (width <= Math.max(right, left)) {
-    x = right >= left ? anchor.right + gap : anchor.left - gap - width;
-    y = anchor.top;
-  } else {
-    const opensBelow = below >= above;
-    informationPanel.style.maxHeight = Math.min(availableHeight, Math.max(100, below, above)) + 'px';
-    y = opensBelow ? anchor.bottom + gap : anchor.top - gap - informationPanel.offsetHeight;
-  }
-
-  informationPanel.style.left = Math.max(margin, Math.min(x, viewportWidth - width - margin)) + 'px';
-  informationPanel.style.top = Math.max(margin, Math.min(y, viewportHeight - informationPanel.offsetHeight - margin)) + 'px';
-}
-
-function closeInformation(restoreFocus = false) {
-  clearTimeout(hideTimer);
-  if (!activeInfoButton) return;
-  if (restoreFocus) activeInfoButton.focus();
-  activeInfoButton.setAttribute('aria-expanded', 'false');
-  activeInfoButton = null;
-  informationPanel.hidden = true;
-  informationRequest++;
-}
-
-function scheduleCloseInformation() {
-  clearTimeout(hideTimer);
-  hideTimer = setTimeout(() => {
-    if (!activeInfoButton) return;
-    if (activeInfoButton.matches(':hover, :focus-visible') || informationPanel.matches(':hover')
-        || informationPanel.contains(document.activeElement)) return;
-    closeInformation();
-  }, 250);
-}
 
 async function openInformation(button) {
-  clearTimeout(hideTimer);
-  if (activeInfoButton === button) return;
-  if (activeInfoButton) activeInfoButton.setAttribute('aria-expanded', 'false');
-  activeInfoButton = button;
-  button.setAttribute('aria-expanded', 'true');
   const topic = button.dataset.info;
   const request = ++informationRequest;
   informationTitle.textContent = topic;
   informationContent.textContent = 'Loading information…';
-  informationPanel.hidden = false;
-  positionInformation();
+  informationDialog.showModal();
+  informationDialog.scrollTop = 0;
 
   try {
     const response = await fetch('information.txt', { cache: 'no-store' });
@@ -493,7 +427,7 @@ async function openInformation(button) {
     const text = await response.text();
     const section = text.split(/^## /m).find((part) => part.split(/\r?\n/, 1)[0] === topic);
     if (!section) throw new Error('Topic unavailable');
-    if (request !== informationRequest) return;
+    if (request !== informationRequest || !informationDialog.open) return;
 
     const body = section.slice(topic.length).trim();
     informationContent.replaceChildren();
@@ -519,51 +453,20 @@ async function openInformation(button) {
       ],
       throwOnError: false,
     });
-    positionInformation();
   } catch (error) {
-    if (request === informationRequest) {
+    if (request === informationRequest && informationDialog.open) {
       informationContent.textContent = 'Information could not be loaded. Check information.txt and try again.';
-      positionInformation();
     }
   }
 }
 
 document.querySelectorAll('.info-button').forEach((button) => {
-  button.addEventListener('pointerenter', (event) => {
-    if (event.pointerType !== 'touch') openInformation(button);
-  });
-  button.addEventListener('pointerleave', scheduleCloseInformation);
-  button.addEventListener('focus', () => {
-    if (button.matches(':focus-visible')) openInformation(button);
-  });
-  button.addEventListener('blur', scheduleCloseInformation);
-  button.addEventListener('click', (event) => {
-    openInformation(button);
-    if (event.detail === 0) closeInformationButton.focus();
-  });
+  button.addEventListener('click', () => openInformation(button));
 });
-
-informationPanel.addEventListener('pointerenter', () => clearTimeout(hideTimer));
-informationPanel.addEventListener('pointerleave', scheduleCloseInformation);
-informationPanel.addEventListener('focusin', () => clearTimeout(hideTimer));
-informationPanel.addEventListener('focusout', scheduleCloseInformation);
-closeInformationButton.addEventListener('click', () => closeInformation(true));
-document.addEventListener('pointerdown', (event) => {
-  if (activeInfoButton && !informationPanel.contains(event.target) && !event.target.closest('.info-button')) {
-    closeInformation();
-  }
-});
-document.addEventListener('keydown', (event) => {
-  if (activeInfoButton && event.key === 'Escape') closeInformation(informationPanel.contains(document.activeElement));
-});
-window.addEventListener('resize', positionInformation);
-window.addEventListener('scroll', positionInformation);
+closeInformationButton.addEventListener('click', () => informationDialog.close());
 
 document.querySelectorAll('[data-footer-dialog]').forEach((button) => {
   const dialog = document.getElementById(button.dataset.footerDialog);
-  button.addEventListener('click', () => {
-    closeInformation();
-    dialog.showModal();
-  });
+  button.addEventListener('click', () => dialog.showModal());
   dialog.querySelector('.close-button').addEventListener('click', () => dialog.close());
 });
