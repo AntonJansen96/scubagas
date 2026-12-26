@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="style.css?v=13">
   <script src="vendor/katex/katex.min.js" defer></script>
   <script src="vendor/katex/auto-render.min.js" defer></script>
-  <script src="app.js?v=12" defer></script>
+  <script src="app.js?v=13" defer></script>
 </head>
 <body>
   <main>
@@ -74,7 +74,7 @@
           <div class="altitude-setting">
             <div class="label-row"><label for="altitude">Altitude</label><button type="button" class="info-button" data-info="Altitude" aria-label="Information about Altitude" aria-haspopup="dialog" aria-controls="information">i</button></div>
             <div class="number-field">
-              <input id="altitude" type="number" min="-500" max="11000" step="any" value="0" aria-describedby="altitude-unit surface-pressure" data-increment="100">
+              <input id="altitude" type="text" inputmode="decimal" data-min="-500" data-max="11000" value="0" aria-describedby="altitude-unit surface-pressure" data-increment="100">
               <span id="altitude-unit">m</span>
               <div class="number-stepper">
                 <button type="button" data-step="up" aria-label="Increase altitude"></button>
@@ -87,7 +87,7 @@
             <div class="technical-setting">
               <div class="label-row"><label for="max-gas-density">Max gas density</label><button type="button" class="info-button" data-info="Max gas density" aria-label="Information about Max gas density" aria-haspopup="dialog" aria-controls="information">i</button></div>
               <div class="number-field">
-                <input id="max-gas-density" type="number" min="0" step="any" value="5.5" aria-describedby="density-unit" data-increment="0.1">
+                <input id="max-gas-density" type="text" inputmode="decimal" data-min="0" value="5.5" aria-describedby="density-unit" data-increment="0.1">
                 <span id="density-unit">g/L</span>
                 <div class="number-stepper">
                   <button type="button" data-step="up" aria-label="Increase max gas density"></button>
@@ -98,7 +98,7 @@
             <div class="technical-setting">
               <div class="label-row"><label for="max-end">Max END</label><button type="button" class="info-button" data-info="Max END" aria-label="Information about Max END" aria-haspopup="dialog" aria-controls="information">i</button></div>
               <div class="number-field">
-                <input id="max-end" type="number" min="0" step="any" value="30" aria-describedby="end-unit" data-increment="1">
+                <input id="max-end" type="text" inputmode="decimal" data-min="0" value="30" aria-describedby="end-unit" data-increment="1">
                 <span id="end-unit">m</span>
                 <div class="number-stepper">
                   <button type="button" data-step="up" aria-label="Increase max END"></button>
@@ -141,7 +141,7 @@
             <div>
               <div class="label-row"><label for="oxygen">Oxygen (O₂)</label><button type="button" class="info-button" data-info="Oxygen" aria-label="Information about Oxygen" aria-haspopup="dialog" aria-controls="information">i</button></div>
               <div class="number-field">
-                <input id="oxygen" type="number" min="18" max="40" step="1" value="21">
+                <input id="oxygen" type="text" inputmode="decimal" data-min="18" data-max="40" data-increment="1" value="21">
                 <span class="percent-suffix" aria-hidden="true">%</span>
                 <span class="fraction-suffix" aria-hidden="true" hidden>ppO₂</span>
                 <div class="number-stepper">
@@ -153,7 +153,7 @@
             <div>
               <div class="label-row"><label for="nitrogen">Nitrogen (N₂)</label><button type="button" class="info-button" data-info="Nitrogen" aria-label="Information about Nitrogen" aria-haspopup="dialog" aria-controls="information">i</button></div>
               <div class="number-field">
-                <input id="nitrogen" type="number" min="60" max="82" step="1" value="79" disabled>
+                <input id="nitrogen" type="text" inputmode="decimal" data-min="60" data-max="82" data-increment="1" value="79" disabled>
                 <span class="percent-suffix" aria-hidden="true">%</span>
                 <span class="fraction-suffix" aria-hidden="true" hidden>ppN₂</span>
               </div>
@@ -161,7 +161,7 @@
             <div id="helium-field" data-technical hidden>
               <div class="label-row"><label for="helium">Helium (He)</label><button type="button" class="info-button" data-info="Helium" aria-label="Information about Helium" aria-haspopup="dialog" aria-controls="information">i</button></div>
               <div class="number-field">
-                <input id="helium" type="number" min="0" max="100" step="1" value="0" disabled>
+                <input id="helium" type="text" inputmode="decimal" data-min="0" data-max="100" data-increment="1" value="0" disabled>
                 <span class="percent-suffix" aria-hidden="true">%</span>
                 <span class="fraction-suffix" aria-hidden="true" hidden>pp<sub>He</sub></span>
                 <div class="number-stepper">
@@ -274,16 +274,16 @@
         <fieldset class="parameter-group" data-technical hidden>
           <legend>Reference gas densities</legend>
           <p>Defaults at 0°C and 1 bar (BS 8547).</p>
-          <label for="parameter-oxygen-density">Oxygen (O₂)</label><div class="number-field"><input id="parameter-oxygen-density" name="oxygenDensity" type="number" min="0.0001" step="any" value="1.4102" required><span>g/L</span></div>
-          <label for="parameter-nitrogen-density">Nitrogen (N₂)</label><div class="number-field"><input id="parameter-nitrogen-density" name="nitrogenDensity" type="number" min="0.0001" step="any" value="1.2346" required><span>g/L</span></div>
-          <label for="parameter-helium-density">Helium (He)</label><div class="number-field"><input id="parameter-helium-density" name="heliumDensity" type="number" min="0.0001" step="any" value="0.1764" required><span>g/L</span></div>
+          <label for="parameter-oxygen-density">Oxygen (O₂)</label><div class="number-field"><input id="parameter-oxygen-density" name="oxygenDensity" type="text" inputmode="decimal" data-min="0.0001" value="1.4102" required><span>g/L</span></div>
+          <label for="parameter-nitrogen-density">Nitrogen (N₂)</label><div class="number-field"><input id="parameter-nitrogen-density" name="nitrogenDensity" type="text" inputmode="decimal" data-min="0.0001" value="1.2346" required><span>g/L</span></div>
+          <label for="parameter-helium-density">Helium (He)</label><div class="number-field"><input id="parameter-helium-density" name="heliumDensity" type="text" inputmode="decimal" data-min="0.0001" value="0.1764" required><span>g/L</span></div>
         </fieldset>
         <fieldset class="parameter-group" data-technical hidden>
           <legend>Oxygen limits</legend>
-          <label for="parameter-min-ppo2">Min ppO₂</label><div class="number-field"><input id="parameter-min-ppo2" name="minPpo2" type="number" min="0.0001" step="any" value="0.18" required><span>bar</span></div>
-          <label for="parameter-max-ppo2">Max ppO₂ (working)</label><div class="number-field"><input id="parameter-max-ppo2" name="maxPpo2" type="number" min="0.0001" step="any" value="1.4" required><span>bar</span></div>
-          <label for="parameter-deco-ppo2">Max ppO₂ (deco)</label><div class="number-field"><input id="parameter-deco-ppo2" name="decoPpo2" type="number" min="0.0001" step="any" value="1.6" required><span>bar</span></div>
-          <label for="parameter-deco-threshold">Show deco MOD above</label><div class="number-field"><input id="parameter-deco-threshold" name="decoThreshold" type="number" min="0" max="100" step="any" value="40" required><span>% O₂</span></div>
+          <label for="parameter-min-ppo2">Min ppO₂</label><div class="number-field"><input id="parameter-min-ppo2" name="minPpo2" type="text" inputmode="decimal" data-min="0.0001" value="0.18" required><span>bar</span></div>
+          <label for="parameter-max-ppo2">Max ppO₂ (working)</label><div class="number-field"><input id="parameter-max-ppo2" name="maxPpo2" type="text" inputmode="decimal" data-min="0.0001" value="1.4" required><span>bar</span></div>
+          <label for="parameter-deco-ppo2">Max ppO₂ (deco)</label><div class="number-field"><input id="parameter-deco-ppo2" name="decoPpo2" type="text" inputmode="decimal" data-min="0.0001" value="1.6" required><span>bar</span></div>
+          <label for="parameter-deco-threshold">Show deco MOD above</label><div class="number-field"><input id="parameter-deco-threshold" name="decoThreshold" type="text" inputmode="decimal" data-min="0" data-max="100" value="40" required><span>% O₂</span></div>
         </fieldset>
         <fieldset class="parameter-group" data-technical hidden>
           <legend>Narcosis model</legend>

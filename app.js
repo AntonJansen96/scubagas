@@ -24,15 +24,39 @@ const safeEnvelopeOutput = document.querySelector('#safe-envelope');
 const envelopeGasCode = document.querySelector('#envelope-gas-code');
 const parametersDialog = document.querySelector('#parameters-dialog');
 const parametersForm = document.querySelector('#parameters-form');
-const parameterNumbers = Array.from(parametersForm.querySelectorAll('input[type="number"]'));
+const parameterNumbers = Array.from(parametersForm.querySelectorAll('input[inputmode="decimal"]'));
 const oxygenNarcoticInput = parametersForm.elements.oxygenNarcotic;
 const minimumPpo2Label = document.querySelector('#minimum-ppo2-label');
 const maximumPpo2Label = document.querySelector('#maximum-ppo2-label');
 const decoPpo2Label = document.querySelector('#deco-ppo2-label');
 
+function parseDecimal(value) {
+  const text = value.trim().replace(',', '.');
+  return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(text) ? Number(text) : NaN;
+}
+
+function numberValue(input) {
+  return parseDecimal(input.value);
+}
+
+function numberValid(input) {
+  const value = numberValue(input);
+  return Number.isFinite(value) && value >= Number(input.dataset.min ?? -Infinity)
+    && value <= Number(input.dataset.max ?? Infinity);
+}
+
+document.querySelectorAll('input[inputmode="decimal"]').forEach((input) => {
+  input.addEventListener('input', () => {
+    if (!input.value.includes(',')) return;
+    const position = input.selectionStart;
+    input.value = input.value.replaceAll(',', '.');
+    input.setSelectionRange(position, position);
+  });
+});
+
 function readParameters() {
   return {
-    ...Object.fromEntries(parameterNumbers.map((input) => [input.name, input.valueAsNumber])),
+    ...Object.fromEntries(parameterNumbers.map((input) => [input.name, numberValue(input)])),
     oxygenNarcotic: oxygenNarcoticInput.checked,
   };
 }
@@ -56,6 +80,10 @@ parametersForm.addEventListener('input', clearParameterErrors);
 parametersForm.addEventListener('reset', clearParameterErrors);
 parametersForm.addEventListener('submit', (event) => {
   event.preventDefault();
+  parameterNumbers.forEach((input) => {
+    input.setCustomValidity(numberValid(input) ? '' : 'Enter a number within the allowed range.');
+  });
+  if (!parametersForm.reportValidity()) return;
   const next = readParameters();
   if (next.minPpo2 > next.maxPpo2) {
     parametersForm.elements.minPpo2.setCustomValidity('Minimum ppO₂ must not exceed working ppO₂.');
@@ -72,24 +100,23 @@ parametersForm.addEventListener('submit', (event) => {
 
 let scale = 100;
 let imperial = false;
-let altitudeMeters = altitudeInput.valueAsNumber;
-let endMeters = endInput.valueAsNumber;
+let altitudeMeters = numberValue(altitudeInput);
+let endMeters = numberValue(endInput);
 const metersPerFoot = 0.3048;
 let waterType = document.querySelector('input[name="water"]:checked').value;
 let technical = false;
 const presets = document.querySelectorAll('.preset');
 
 const format = (value) => Number(value.toFixed(8)).toString();
-
 function updateGasBounds() {
-  inputs.oxygen.min = technical ? 0 : format(scale * 0.18);
-  inputs.oxygen.max = technical ? scale : format(scale * 0.4);
-  inputs.nitrogen.min = technical ? 0 : format(scale * 0.6);
-  inputs.nitrogen.max = technical ? scale : format(scale * 0.82);
+  inputs.oxygen.dataset.min = technical ? 0 : format(scale * 0.18);
+  inputs.oxygen.dataset.max = technical ? scale : format(scale * 0.4);
+  inputs.nitrogen.dataset.min = technical ? 0 : format(scale * 0.6);
+  inputs.nitrogen.dataset.max = technical ? scale : format(scale * 0.82);
 }
 
 endInput.addEventListener('input', () => {
-  endMeters = endInput.valueAsNumber * (imperial ? metersPerFoot : 1);
+  endMeters = numberValue(endInput) * (imperial ? metersPerFoot : 1);
   render();
 });
 
@@ -103,7 +130,7 @@ function depthPerBar() {
 }
 
 function surfacePressure() {
-  if (!Number.isFinite(altitudeMeters) || !altitudeInput.validity.valid) return null;
+  if (!Number.isFinite(altitudeMeters) || !numberValid(altitudeInput)) return null;
   if (altitudeMeters === 0) return 1;
   return Math.min(1, 1.01325 * Math.pow(1 - 0.0065 * altitudeMeters / 288.15, 5.25588));
 }
@@ -178,9 +205,8 @@ function showDepth(output, depth, deco = false) {
 
 function render() {
   const parameters = technical ? technicalParameters : defaultParameters;
-  const values = Object.values(inputs).map((input) => input.valueAsNumber);
-  const valid = Object.values(inputs).every((input) => Number.isFinite(input.valueAsNumber)
-    && input.valueAsNumber >= Number(input.min) && input.valueAsNumber <= Number(input.max))
+  const values = Object.values(inputs).map((input) => numberValue(input));
+  const valid = Object.values(inputs).every(numberValid)
     && Math.abs(values.reduce((sum, value) => sum + value, 0) - scale) < 1e-7;
   const oxygenPercent = format(values[0] / scale * 100);
   const heliumPercent = format(values[2] / scale * 100);
@@ -208,7 +234,7 @@ function render() {
   const altitudeUnit = imperial ? 'ft' : 'm';
   const displayLimit = (value) => Number(value).toLocaleString('en-US', { maximumFractionDigits: 2 });
   surfacePressureOutput.textContent = pressure === null
-    ? 'Enter an altitude from ' + displayLimit(altitudeInput.min) + ' to ' + displayLimit(altitudeInput.max) + ' ' + altitudeUnit + '.'
+    ? 'Enter an altitude from ' + displayLimit(altitudeInput.dataset.min) + ' to ' + displayLimit(altitudeInput.dataset.max) + ' ' + altitudeUnit + '.'
     : 'Surface: ' + pressure.toFixed(2) + ' bar';
   minimumPpo2Label.textContent = 'ppO₂ ≥ ' + format(parameters.minPpo2) + ' bar';
   maximumPpo2Label.textContent = 'ppO₂ ≤ ' + format(parameters.maxPpo2) + ' bar';
@@ -219,7 +245,7 @@ function render() {
   showDepth(decoMaximum, depths?.decoMaximum ?? null, true);
   const narcoticFraction = (values[1] + (parameters.oxygenNarcotic ? values[0] : 0)) / scale;
   const airNarcoticFraction = parameters.oxygenNarcotic ? 1 : 0.79;
-  const narcosisDepth = valid && endInput.validity.valid
+  const narcosisDepth = valid && numberValid(endInput)
     ? narcosisOperatingDepth(narcoticFraction, airNarcoticFraction, endMeters, pressure)
     : null;
   if (narcosisDepth === Infinity) {
@@ -229,13 +255,13 @@ function render() {
   }
   const pressureAtMod = depths?.maximum == null ? null : pressure + depths.maximum / depthPerBar();
   const endAtModMeters = pressureAtMod === null ? null : Math.max(0, 10 * (narcoticFraction * pressureAtMod / airNarcoticFraction - 1));
-  const endStatus = Number.isFinite(endAtModMeters) && endInput.validity.valid && Number.isFinite(endMeters)
+  const endStatus = Number.isFinite(endAtModMeters) && numberValid(endInput) && Number.isFinite(endMeters)
     ? (endAtModMeters <= endMeters ? ' ✅' : ' ⚠️')
     : '';
   const endAtMod = Number.isFinite(endAtModMeters) ? (endAtModMeters / (imperial ? metersPerFoot : 1)).toFixed(1) : '—';
   endAtModOutput.textContent = endAtMod + (imperial ? ' ft' : ' m') + ' END at MOD' + endStatus;
   const mixtureDensity = valid ? gasDensityPerBar(...values.map((value) => value / scale), parameters) : null;
-  const densityLimit = densityLimitInput.validity.valid ? densityLimitInput.valueAsNumber : NaN;
+  const densityLimit = numberValid(densityLimitInput) ? numberValue(densityLimitInput) : NaN;
   const densityDepth = mixtureDensity === null ? null : densityOperatingDepth(mixtureDensity, densityLimit, pressure);
   showDepth(densityMaximum, densityDepth);
   const densityAtMod = pressureAtMod === null ? null : mixtureDensity * pressureAtMod;
@@ -243,7 +269,7 @@ function render() {
     ? (densityAtMod <= densityLimit ? ' ✅' : ' ⚠️')
     : '';
   densityAtModOutput.textContent = (Number.isFinite(densityAtMod) ? densityAtMod.toFixed(2) : '—') + ' g/L at MOD' + densityStatus;
-  const envelopeLimitsValid = Number.isFinite(densityLimit) && endInput.validity.valid && Number.isFinite(endMeters);
+  const envelopeLimitsValid = Number.isFinite(densityLimit) && numberValid(endInput) && Number.isFinite(endMeters);
   const recreationalDepthLimit = imperial ? 130 : 40;
   safeEnvelopeOutput.textContent = technical
     ? (envelopeLimitsValid ? safeEnvelope(depths, narcosisDepth, densityDepth) : '—')
@@ -261,9 +287,9 @@ function render() {
   message.classList.toggle('error', !valid || values[0] === 0);
 
   if (!valid) {
-    message.textContent = !technical && (values[0] < Number(inputs.oxygen.min) || values[0] > Number(inputs.oxygen.max)
-      || values[1] < Number(inputs.nitrogen.min) || values[1] > Number(inputs.nitrogen.max))
-      ? 'Recreational mode requires ' + inputs.oxygen.min + '–' + inputs.oxygen.max + (scale === 100 ? '% oxygen.' : ' oxygen fraction.')
+    message.textContent = !technical && (values[0] < Number(inputs.oxygen.dataset.min) || values[0] > Number(inputs.oxygen.dataset.max)
+      || values[1] < Number(inputs.nitrogen.dataset.min) || values[1] > Number(inputs.nitrogen.dataset.max))
+      ? 'Recreational mode requires ' + inputs.oxygen.dataset.min + '–' + inputs.oxygen.dataset.max + (scale === 100 ? '% oxygen.' : ' oxygen fraction.')
       : 'Gas amounts must be between 0 and ' + scale + ' and total ' + scale + '.';
     return;
   }
@@ -272,7 +298,7 @@ function render() {
   const callouts = [];
   let layerStart = 0;
   ['nitrogen', 'helium', 'oxygen'].forEach((gas) => {
-    const percent = inputs[gas].valueAsNumber / scale * 100;
+    const percent = numberValue(inputs[gas]) / scale * 100;
     const label = document.querySelector('#tank-' + gas);
     document.querySelector('.gas.' + gas).style.flexBasis = percent + '%';
     label.textContent = format(percent) + '%';
@@ -309,10 +335,10 @@ function update(event) {
   const input = event.target;
   if (input.disabled) return;
   const fixed = input === inputs.helium ? inputs.oxygen : inputs.helium;
-  const value = input.valueAsNumber;
-  const remaining = scale - value - fixed.valueAsNumber;
+  const value = numberValue(input);
+  const remaining = scale - value - numberValue(fixed);
   inputs.nitrogen.value = Number.isFinite(remaining) && remaining >= -1e-10
-    && value >= Number(input.min) && value <= Number(input.max)
+    && value >= Number(input.dataset.min) && value <= Number(input.dataset.max)
     ? format(Math.max(0, remaining))
     : '';
   render();
@@ -321,35 +347,38 @@ function update(event) {
 [inputs.oxygen, inputs.helium].forEach((input) => input.addEventListener('input', update));
 inputs.oxygen.addEventListener('change', () => {
   const input = inputs.oxygen;
-  if (technical || !Number.isFinite(input.valueAsNumber)) return;
-  const value = Math.max(Number(input.min), Math.min(Number(input.max), input.valueAsNumber));
-  if (value !== input.valueAsNumber) {
+  if (technical || !Number.isFinite(numberValue(input))) return;
+  const value = Math.max(Number(input.dataset.min), Math.min(Number(input.dataset.max), numberValue(input)));
+  if (value !== numberValue(input)) {
     input.value = format(value);
     update({ target: input });
   }
 });
 densityLimitInput.addEventListener('input', render);
+function stepNumber(input, direction) {
+  if (input.disabled) return;
+  const value = Number.isFinite(numberValue(input)) ? numberValue(input) : 0;
+  const next = value + direction * Number(input.dataset.increment);
+  const min = Number(input.dataset.min ?? -Infinity);
+  const max = Number(input.dataset.max ?? Infinity);
+  input.value = format(Math.max(min, Math.min(max, next)));
+  input.dispatchEvent(new Event('input'));
+}
+
 document.querySelectorAll('.number-stepper button').forEach((button) => {
   button.addEventListener('click', () => {
-    const input = button.closest('.number-field').querySelector('input');
-    if (input.disabled) return;
-    if (input.dataset.increment) {
-      const direction = button.dataset.step === 'up' ? 1 : -1;
-      const value = Number.isFinite(input.valueAsNumber) ? input.valueAsNumber : 0;
-      const next = value + direction * Number(input.dataset.increment);
-      const min = input.min === '' ? -Infinity : Number(input.min);
-      const max = input.max === '' ? Infinity : Number(input.max);
-      input.value = format(Math.max(min, Math.min(max, next)));
-    } else if (button.dataset.step === 'up') {
-      input.stepUp();
-    } else {
-      input.stepDown();
-    }
-    input.dispatchEvent(new Event('input'));
+    stepNumber(button.closest('.number-field').querySelector('input'), button.dataset.step === 'up' ? 1 : -1);
+  });
+});
+document.querySelectorAll('input[data-increment]').forEach((input) => {
+  input.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    event.preventDefault();
+    stepNumber(input, event.key === 'ArrowUp' ? 1 : -1);
   });
 });
 altitudeInput.addEventListener('input', () => {
-  altitudeMeters = altitudeInput.valueAsNumber * (imperial ? metersPerFoot : 1);
+  altitudeMeters = numberValue(altitudeInput) * (imperial ? metersPerFoot : 1);
   render();
 });
 
@@ -357,10 +386,10 @@ document.querySelectorAll('input[name="input-units"]').forEach((input) => {
   input.addEventListener('change', () => {
     const newScale = input.value === 'percent' ? 100 : 1;
     Object.values(inputs).forEach((gas) => {
-      gas.max = newScale;
-      gas.step = newScale === 100 ? 1 : 0.01;
-      if (Number.isFinite(gas.valueAsNumber)) {
-        gas.value = format(gas.valueAsNumber / scale * newScale);
+      gas.dataset.max = newScale;
+      gas.dataset.increment = newScale === 100 ? 1 : 0.01;
+      if (Number.isFinite(numberValue(gas))) {
+        gas.value = format(numberValue(gas) / scale * newScale);
       }
     });
     scale = newScale;
@@ -380,10 +409,10 @@ document.querySelectorAll('input[name="depth-units"]').forEach((input) => {
     altitudeUnitOutput.textContent = unit;
     endUnitOutput.textContent = unit;
     endInput.value = Number.isFinite(endMeters)
-      ? format(imperial ? Math.round(endMeters / metersPerFoot) : endMeters)
+      ? format(endMeters / altitudeFactor)
       : '';
-    altitudeInput.min = format(-500 / altitudeFactor);
-    altitudeInput.max = format(11000 / altitudeFactor);
+    altitudeInput.dataset.min = format(-500 / altitudeFactor);
+    altitudeInput.dataset.max = format(11000 / altitudeFactor);
     altitudeInput.value = Number.isFinite(altitudeMeters) ? format(altitudeMeters / altitudeFactor) : '';
     render();
   });
@@ -414,8 +443,8 @@ document.querySelectorAll('input[name="dive-mode"]').forEach((input) => {
     });
     if (!technical) {
       inputs.helium.value = '0';
-      if (Number.isFinite(inputs.oxygen.valueAsNumber)) {
-        inputs.oxygen.value = format(Math.max(Number(inputs.oxygen.min), Math.min(Number(inputs.oxygen.max), inputs.oxygen.valueAsNumber)));
+      if (Number.isFinite(numberValue(inputs.oxygen))) {
+        inputs.oxygen.value = format(Math.max(Number(inputs.oxygen.dataset.min), Math.min(Number(inputs.oxygen.dataset.max), numberValue(inputs.oxygen))));
       }
       update({ target: inputs.oxygen });
     } else {
