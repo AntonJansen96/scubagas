@@ -1,6 +1,6 @@
 ## Air
 
-Air is the most common breathing gas in recreational scuba diving. scubagas models dry air as 21% oxygen and 79% nitrogen, omitting small amounts of argon and other gases.
+Air is the most common breathing gas in recreational scuba diving. ScubaGas models dry air as 21% oxygen and 79% nitrogen, omitting small amounts of argon and other gases.
 
 As ambient pressure increases, both oxygen and nitrogen partial pressures rise. At greater depths, oxygen exposure, nitrogen narcosis and increasing gas density become important limitations.
 
@@ -34,7 +34,7 @@ Helium can reduce the narcotic effects and breathing gas density associated with
 
 Heliox contains helium and oxygen. It is used in specialized deep diving, including commercial saturation diving, because helium reduces breathing gas density and eliminates the nitrogen component of narcosis.
 
-In scubagas, heliox 21/79 means 21% oxygen and 79% helium. The nitrogen-based narcosis model has no depth limit for heliox. Oxygen exposure, gas density and decompression requirements still apply, and including oxygen in the END model changes the narcosis result.
+In ScubaGas, heliox 21/79 means 21% oxygen and 79% helium. The nitrogen-based narcosis model has no depth limit for heliox. Oxygen exposure, gas density and decompression requirements still apply, and including oxygen in the END model changes the narcosis result.
 
 [DAN — Saturation diving](https://dan.org/alert-diver/article/saturation-diving/)
 
@@ -48,7 +48,7 @@ The calculator uses the following approximate depth increments (K) for an increa
 
 EN13319 (default):
 $$K = 10\,\mathrm{m/bar}$$
-EN13319 is a European standard covering diving depth gauges and combined depth and time measuring devices. Shearwater's EN13319 setting uses a reference water density of 1020 kg/m³, between fresh and salt water. This is the default water type in scubagas. At sea level, 30 m corresponds to 4 bar absolute pressure in this model.
+EN13319 is a European standard covering diving depth gauges and combined depth and time measuring devices. Shearwater's EN13319 setting uses a reference water density of 1020 kg/m³, between fresh and salt water. This is the default water type in ScubaGas. At sea level, 30 m corresponds to 4 bar absolute pressure in this model.
 
 Salt water:
 $$K = \frac{10.0584}{1.01325}\,\mathrm{m/bar} \approx 9.9269\,\mathrm{m/bar}$$
@@ -243,7 +243,7 @@ Educational use only. Actual diving limits also depend on oxygen exposure time, 
 
 Select the gas density limit in grams per litre (g/L). The gas-density depth limit is the estimated depth where the selected mixture reaches this density. Higher density increases the effort needed to breathe and can promote carbon dioxide retention.
 
-The scubagas default is 5.5 g/L. Research summarized by DAN recommends 5.2 g/L as a preferred maximum and 6.2 g/L as an absolute maximum. The setting is adjustable to illustrate how different limits affect the calculated depth.
+The ScubaGas default is 5.5 g/L. Research summarized by DAN recommends 5.2 g/L as a preferred maximum and 6.2 g/L as an absolute maximum. The setting is adjustable to illustrate how different limits affect the calculated depth.
 
 [DAN — Performance under pressure](https://dan.org/alert-diver/article/performance-under-pressure/)
 

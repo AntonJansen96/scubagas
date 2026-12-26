@@ -1,4 +1,4 @@
-# scubagas
+# ScubaGas
 
 An educational tool for exploring scuba diving gas mixtures.
 
