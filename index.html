@@ -6,10 +6,10 @@
   <title>ScubaGas – Scuba Diving Gas Mixture Calculator</title>
   <meta name="description" content="Explore scuba diving gas mixtures, oxygen operating depths, gas density and equivalent narcotic depth with ScubaGas.">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="style.css?v=51">
+  <link rel="stylesheet" href="style.css?v=52">
   <script src="vendor/katex/katex.min.js" defer></script>
   <script src="vendor/katex/auto-render.min.js" defer></script>
-  <script src="app.js?v=48" defer></script>
+  <script src="app.js?v=49" defer></script>
 </head>
 <body>
   <main>
@@ -34,6 +34,7 @@
     </header>
     <section class="presets" aria-labelledby="presets-title">
       <h2 id="presets-title">Common gas mixtures</h2>
+      <p class="mobile-only hydrogen-notice" hidden>Experimental hydrogen mode · Adjust the mixture below.</p>
       <div class="preset-groups">
         <div class="preset-group air-group">
           <h3>Air <button type="button" class="info-button" data-info="Air" aria-label="Information about Air" aria-haspopup="dialog" aria-controls="information">i</button></h3>
@@ -127,7 +128,7 @@
             <div class="boot"></div>
             <div class="tank-callouts" aria-hidden="true"></div>
           </div>
-          <button type="button" class="mobile-only mixture-bar-button" aria-label="Adjust gas mixture" aria-haspopup="dialog" aria-controls="mixture-slider-dialog" title="Adjust gas mixture"></button>
+          <button type="button" class="mobile-only mixture-bar-button" aria-label="Adjust gas mixture" aria-haspopup="dialog" aria-controls="mixture-slider-dialog" title="Adjust gas mixture"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5 4 4M4 20l5-1L20 8a2.8 2.8 0 0 0-4-4L5 15z"/></svg></button>
           <div class="legend">
             <span><i class="swatch oxygen"></i> Oxygen</span>
             <span><i class="swatch nitrogen"></i> Nitrogen</span>
@@ -145,6 +146,7 @@
               <label><input type="radio" name="input-units" value="fraction"><span>Fraction</span></label>
             </fieldset>
           </div>
+          <p class="mobile-only mobile-settings-summary" hidden></p>
           <div class="inputs">
             <div>
               <div class="label-row"><label for="oxygen"><span class="desktop-gas-label">Oxygen (O₂)</span><span class="mobile-only">Oxygen</span></label><button type="button" class="info-button" data-info="Oxygen" aria-label="Information about Oxygen" aria-haspopup="dialog" aria-controls="information">i</button></div>

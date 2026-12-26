@@ -227,6 +227,7 @@ function updateHydrogenControls() {
   inputs.hydrogen.disabled = !enabled;
   inputs.hydrogen.closest('.number-field').querySelectorAll('button').forEach((button) => { button.disabled = !enabled; });
   presets.forEach((preset) => { preset.disabled = enabled; });
+  document.querySelector('.hydrogen-notice').hidden = !enabled;
   if (!enabled) inputs.hydrogen.value = '0';
   if (enabled && numberValue(inputs.oxygen) > Number(inputs.oxygen.dataset.max)) {
     inputs.oxygen.value = inputs.oxygen.dataset.max;
@@ -334,7 +335,29 @@ function showDepth(output, depth, deco = false) {
   }
 }
 
+function updateSettingsSummary() {
+  const settings = [];
+  if (altitudeMeters !== 0 && numberValid(altitudeInput)) settings.push('Altitude ' + altitudeInput.value + (imperial ? ' ft' : ' m'));
+  if (waterType !== shareDefaults.water) settings.push(waterType === 'salt' ? 'Salt water' : 'Fresh water');
+  if (technical) {
+    if (!endUsesDefault && numberValid(endInput)) settings.push('END ' + endInput.value + (imperial ? ' ft' : ' m'));
+    if (numberValid(densityLimitInput) && numberValue(densityLimitInput) !== shareDefaults.density) settings.push('Density ' + densityLimitInput.value + ' g/L');
+    const changed = (name) => technicalParameters[name] !== defaultParameters[name];
+    for (const [name, label] of [['minPpo2', 'Min ppO₂'], ['maxPpo2', 'Working ppO₂'], ['decoPpo2', 'Deco ppO₂']]) {
+      if (changed(name)) settings.push(label + ' ' + format(technicalParameters[name]) + ' bar');
+    }
+    if (changed('decoThreshold')) settings.push('Deco above ' + format(technicalParameters.decoThreshold) + '% O₂');
+    if (changed('oxygenNarcotic')) settings.push('O₂ in END');
+    if (['oxygenDensity', 'nitrogenDensity', 'heliumDensity', ...(hydrogenEnabled() ? ['hydrogenDensity'] : [])].some(changed)) settings.push('Custom gas densities');
+    if (hydrogenEnabled() && changed('hydrogenPotency')) settings.push('H₂ potency ' + format(technicalParameters.hydrogenPotency));
+  }
+  const summary = document.querySelector('.mobile-settings-summary');
+  summary.textContent = settings.join(' · ');
+  summary.hidden = !settings.length;
+}
+
 function render() {
+  updateSettingsSummary();
   clearTimeout(hydrogenWarningTimer);
   Object.values(inputs).forEach((input) => {
     input.style.setProperty('--gas-value-length', Math.max(1, input.value.length));
@@ -417,12 +440,15 @@ function render() {
     : safeEnvelope(depths, depths?.maximum === recreationalDepthLimit ? {} : { 'recreational depth limit': recreationalDepthLimit });
   safeEnvelopeOutput.textContent = envelope.text;
   const limitingFactors = new Set(envelope.factors);
-  const limitingText = !technical && envelope.factor ? 'Limited by: ' + envelope.factor : '';
+  let limitingText = envelope.factor ? 'Limited by: ' + envelope.factor : '';
   decoDepth.hidden = !technical || !valid || values[0] / scale * 100 <= parameters.decoThreshold;
   if (!decoDepth.hidden && envelopeLimitsValid && depths?.decoMaximum != null && depths.minimum !== null && narcosisDepth !== null && densityDepth !== null) {
     const decoEnvelopeRange = safeEnvelope({ minimum: depths.minimum, maximum: depths.decoMaximum }, technicalLimits);
     if (decoEnvelopeRange.factor) {
       decoEnvelopeRange.factors.forEach((factor) => limitingFactors.add(factor));
+      if (decoEnvelopeRange.factor !== envelope.factor) {
+        limitingText += (limitingText ? ' · ' : '') + 'Deco limited by: ' + decoEnvelopeRange.factor;
+      }
       const decoEnvelope = document.createElement('span');
       decoEnvelope.className = 'deco-depth';
       decoEnvelope.textContent = ' (' + decoEnvelopeRange.maximum.toFixed(1) + (imperial ? ' ft' : ' m') + ')';
@@ -433,6 +459,7 @@ function render() {
   Object.entries(factorOutputs).forEach(([factor, output]) => {
     output.closest('.result').classList.toggle('limiting-result', technical && limitingFactors.has(factor));
   });
+  envelopeLimit.classList.toggle('mobile-technical-limit', technical);
   envelopeLimit.hidden = !limitingText;
   envelopeLimit.textContent = limitingText;
   saveSharedState(valid);
