@@ -184,11 +184,12 @@ function render() {
     && Math.abs(values.reduce((sum, value) => sum + value, 0) - scale) < 1e-7;
   const oxygenPercent = format(values[0] / scale * 100);
   const heliumPercent = format(values[2] / scale * 100);
+  const isAir = values[2] === 0 && Number(oxygenPercent) >= 20 && Number(oxygenPercent) <= 21;
   const gasCode = values[2] === 0
-    ? (oxygenPercent === '21' ? 'Air' : 'EAN' + oxygenPercent)
+    ? (isAir ? 'Air' : 'EAN' + oxygenPercent)
     : (values[1] === 0 ? 'Heliox ' : 'Trimix ') + oxygenPercent + '/' + heliumPercent;
   const gasGroup = values[2] === 0
-    ? (oxygenPercent === '21' ? 'air-group' : 'nitrox-group')
+    ? (isAir ? 'air-group' : 'nitrox-group')
     : (values[1] === 0 ? 'heliox-group' : 'trimix-group');
   envelopeGasCode.textContent = valid ? gasCode : '';
   envelopeGasCode.className = 'gas-code ' + gasGroup;
