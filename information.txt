@@ -243,13 +243,13 @@ Educational use only. Actual diving limits also depend on oxygen exposure time, 
 
 Select the gas density limit in grams per litre (g/L). The gas-density depth limit is the estimated depth where the selected mixture reaches this density. Higher density increases the effort needed to breathe and can promote carbon dioxide retention.
 
-The ScubaGas default is 5.5 g/L. Research summarized by DAN recommends 5.2 g/L as a preferred maximum and 6.2 g/L as an absolute maximum. The setting is adjustable to illustrate how different limits affect the calculated depth.
+The ScubaGas default is 5.2 g/L. Research summarized by DAN recommends 5.2 g/L as a preferred maximum and 6.2 g/L as an absolute maximum. The setting is adjustable to illustrate how different limits affect the calculated depth.
 
 [DAN — Performance under pressure](https://dan.org/alert-diver/article/performance-under-pressure/)
 
 ## Max END
 
-END means equivalent narcotic depth. This setting specifies an equivalent depth on air at sea level using EN13319, with a default of 30 m. Nitrogen alone is counted by default. Parameters also allows oxygen and nitrogen to be counted equally.
+END means equivalent narcotic depth. This setting specifies an equivalent depth on air at sea level using EN13319, with a default of 30 m or 100 ft. Nitrogen alone is counted by default. Parameters also allows oxygen and nitrogen to be counted equally.
 
 For example, a 30 m END corresponds to a nitrogen partial pressure of 3.16 bar in the nitrogen-only model. The same END under the combined nitrogen and oxygen model corresponds to 4.0 bar of those gases together.
 

@@ -103,6 +103,7 @@ let scale = 100;
 let imperial = false;
 let altitudeMeters = numberValue(altitudeInput);
 let endMeters = numberValue(endInput);
+let endUsesDefault = true;
 const metersPerFoot = 0.3048;
 let waterType = document.querySelector('input[name="water"]:checked').value;
 let technical = false;
@@ -112,7 +113,7 @@ const format = (value) => Number(value.toFixed(8)).toString();
 const shareNumber = (value) => Number(value.toPrecision(15));
 const shareDefaults = {
   mode: 'recreational', units: 'metric', input: 'percent',
-  oxygen: 21, helium: 0, altitude: 0, end: 30, density: 5.5,
+  oxygen: 21, helium: 0, altitude: 0, end: 30, density: 5.2,
   water: 'en13319', ...defaultParameters,
 };
 let restoringState = false;
@@ -133,7 +134,7 @@ function saveSharedState(valid) {
     ...technicalParameters,
   };
   const hash = new URLSearchParams(Object.entries(state)
-    .filter(([name, value]) => value !== shareDefaults[name])).toString();
+    .filter(([name, value]) => name === 'end' ? !endUsesDefault && numberValid(endInput) : value !== shareDefaults[name])).toString();
   const target = location.pathname + location.search + (hash ? '#' + hash : '');
   if (target !== location.pathname + location.search + location.hash) {
     history.replaceState(null, '', target);
@@ -165,7 +166,9 @@ function restoreSharedState() {
   inputs.oxygen.value = String(shareNumber(oxygen / 100 * scale));
   inputs.helium.value = String(shareNumber(helium / 100 * scale));
   altitudeMeters = number('altitude', -500, 11000);
-  endMeters = number('end', 0);
+  const sharedEnd = parseDecimal(params.get('end') ?? '');
+  endUsesDefault = !Number.isFinite(sharedEnd) || sharedEnd < 0;
+  endMeters = endUsesDefault ? (imperial ? 100 * metersPerFoot : 30) : sharedEnd;
   const depthFactor = imperial ? metersPerFoot : 1;
   altitudeInput.value = format(altitudeMeters / depthFactor);
   endInput.value = format(endMeters / depthFactor);
@@ -192,7 +195,9 @@ function updateGasBounds() {
 }
 
 endInput.addEventListener('input', () => {
-  endMeters = numberValue(endInput) * (imperial ? metersPerFoot : 1);
+  const value = numberValue(endInput);
+  endUsesDefault = value === (imperial ? 100 : 30);
+  endMeters = value * (imperial ? metersPerFoot : 1);
   render();
 });
 
@@ -496,6 +501,7 @@ document.querySelectorAll('input[name="input-units"]').forEach((input) => {
 document.querySelectorAll('input[name="depth-units"]').forEach((input) => {
   input.addEventListener('change', () => {
     imperial = input.value === 'imperial';
+    if (endUsesDefault) endMeters = imperial ? 100 * metersPerFoot : 30;
     const altitudeFactor = imperial ? metersPerFoot : 1;
     const unit = imperial ? 'ft' : 'm';
     altitudeInput.dataset.increment = imperial ? '300' : '100';
