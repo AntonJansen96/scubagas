@@ -137,9 +137,9 @@ Dalton's law:
 
 $$P_{\mathrm{N_2}} = F_{\mathrm{N_2}}P$$
 
-In recreational mode, nitrogen is calculated automatically from oxygen. In technical mode, when nitrogen is edited, the calculator adjusts oxygen while keeping helium fixed:
+Nitrogen is calculated automatically from oxygen and helium. In recreational mode, helium is zero:
 
-$$F_{\mathrm{O_2}} = 1 - F_{\mathrm{N_2}} - F_{\mathrm{He}}$$
+$$F_{\mathrm{N_2}} = 1 - F_{\mathrm{O_2}} - F_{\mathrm{He}}$$
 
 The calculator displays oxygen, nitrogen narcosis and gas density depth limits. Decompression planning is pending.
 

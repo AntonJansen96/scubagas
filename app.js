@@ -299,25 +299,24 @@ function render() {
   tank.setAttribute('aria-label', 'Tank containing ' + labels.join(', '));
 
   message.textContent = values[0] > 0
-    ? 'Changing oxygen adjusts nitrogen.' + (technical ? ' Changing nitrogen adjusts oxygen.' : '')
+    ? (technical ? 'Changing oxygen or helium adjusts nitrogen.' : 'Changing oxygen adjusts nitrogen.')
     : 'No breathing depth exists without oxygen.';
 }
 
 function update(event) {
   const input = event.target;
   if (input.disabled) return;
-  const complement = input === inputs.nitrogen ? inputs.oxygen : inputs.nitrogen;
   const fixed = input === inputs.helium ? inputs.oxygen : inputs.helium;
   const value = input.valueAsNumber;
   const remaining = scale - value - fixed.valueAsNumber;
-  complement.value = Number.isFinite(remaining) && remaining >= -1e-10
+  inputs.nitrogen.value = Number.isFinite(remaining) && remaining >= -1e-10
     && value >= Number(input.min) && value <= Number(input.max)
     ? format(Math.max(0, remaining))
     : '';
   render();
 }
 
-Object.values(inputs).forEach((input) => input.addEventListener('input', update));
+[inputs.oxygen, inputs.helium].forEach((input) => input.addEventListener('input', update));
 inputs.oxygen.addEventListener('change', () => {
   const input = inputs.oxygen;
   if (technical || !Number.isFinite(input.valueAsNumber)) return;
@@ -404,11 +403,9 @@ document.querySelectorAll('input[name="dive-mode"]').forEach((input) => {
   input.addEventListener('change', () => {
     technical = input.value === 'technical';
     updateGasBounds();
-    [inputs.nitrogen, inputs.helium].forEach((gas) => {
-      gas.disabled = !technical;
-      gas.closest('.number-field').querySelectorAll('.number-stepper button').forEach((button) => {
-        button.disabled = !technical;
-      });
+    inputs.helium.disabled = !technical;
+    inputs.helium.closest('.number-field').querySelectorAll('.number-stepper button').forEach((button) => {
+      button.disabled = !technical;
     });
     document.querySelectorAll('[data-technical]').forEach((group) => {
       group.hidden = !technical;
