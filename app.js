@@ -301,9 +301,6 @@ function render() {
   message.textContent = values[0] > 0
     ? 'Changing oxygen adjusts nitrogen. Changing nitrogen adjusts oxygen.'
     : 'No breathing depth exists without oxygen.';
-  if (!technical && scale === 1 && values[0] > 0) {
-    message.textContent += ' Fractions equal partial pressures in bar at 1 bar ambient pressure.';
-  }
 }
 
 function update(event) {
