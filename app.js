@@ -706,7 +706,10 @@ document.querySelectorAll('.number-field:has(.number-stepper)').forEach((field) 
   field.addEventListener('pointerdown', (event) => {
     if (mobileLayout.matches && !input.disabled) event.preventDefault();
   });
-  field.addEventListener('click', () => openNumberSlider(input));
+  field.addEventListener('click', (event) => {
+    if (mobileLayout.matches) openNumberSlider(input);
+    else if (!input.disabled && input.closest('.inputs') && !event.target.closest('button, input')) input.focus();
+  });
   input.addEventListener('keydown', (event) => {
     if (mobileLayout.matches && event.key === 'Enter') {
       event.preventDefault();
