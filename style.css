@@ -166,7 +166,7 @@ h3 { font-size: 13px; margin: 0 0 12px; font-weight: 650; }
 output { display: block; font-size: clamp(28px, 4vw, 38px); font-weight: 750; letter-spacing: -0.06em; line-height: 1; }
 output span { font-size: 17px; font-weight: 500; letter-spacing: 0; }
 .result small { display: block; margin-top: 10px; font-size: 13px; color: #4a6670; }
-.safe-envelope { grid-column: 1 / -1; padding: 10px 16px; background: #dce9ec; }
+.safe-envelope { grid-column: 1 / -1; padding: 10px 32px 10px 16px; background: #dce9ec; }
 .safe-envelope:not([hidden]) { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; }
 .safe-envelope h3 { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin: 0; font-size: 22px; white-space: normal; }
 .gas-code { padding: 3px 7px; border: 1px solid var(--preset-ink); border-radius: 7px; background: var(--preset-bg); color: var(--preset-ink); font-size: inherit; font-weight: 650; overflow-wrap: anywhere; }

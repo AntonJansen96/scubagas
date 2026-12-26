@@ -304,3 +304,7 @@ The result rounds down to the nearest 0.1 m or ft. If the limit is below the est
 [BSAC — Open circuit gas density table](https://www.bsac.com/document/bsac-gas-density-table-open-circuit-max-14-bar/oc-gas-density-chart-1.4-bar-po2-v05.pdf)
 
 [DAN — Performance under pressure](https://dan.org/alert-diver/article/performance-under-pressure/)
+
+## Overall envelope
+
+Information about the overall envelope will be added here.
