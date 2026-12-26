@@ -153,10 +153,10 @@ function narcosisOperatingDepth(narcoticFraction, airNarcoticFraction, end, surf
   return Math.floor(depth * 10) / 10;
 }
 
-function safeEnvelope(depths, narcosisDepth, densityDepth) {
+function safeEnvelope(depths, ...depthLimits) {
   if (depths === null) return '—';
-  if (depths.minimum === null || depths.maximum === null || narcosisDepth === null || densityDepth === null) return 'No depth range';
-  const maximumDepth = Math.min(depths.maximum, narcosisDepth, densityDepth);
+  if (depths.minimum === null || depths.maximum === null || depthLimits.includes(null)) return 'No depth range';
+  const maximumDepth = Math.min(depths.maximum, ...depthLimits);
   if (maximumDepth < depths.minimum) return 'No depth range';
   return depths.minimum.toFixed(1) + ' – ' + maximumDepth.toFixed(1) + (imperial ? ' ft' : ' m');
 }
@@ -243,9 +243,10 @@ function render() {
     : '';
   densityAtModOutput.textContent = (Number.isFinite(densityAtMod) ? densityAtMod.toFixed(2) : '—') + ' g/L at MOD' + densityStatus;
   const envelopeLimitsValid = Number.isFinite(densityLimit) && endInput.validity.valid && Number.isFinite(endMeters);
-  safeEnvelopeOutput.textContent = envelopeLimitsValid
-    ? safeEnvelope(depths, narcosisDepth, densityDepth)
-    : '—';
+  const recreationalDepthLimit = imperial ? 130 : 40;
+  safeEnvelopeOutput.textContent = technical
+    ? (envelopeLimitsValid ? safeEnvelope(depths, narcosisDepth, densityDepth) : '—')
+    : safeEnvelope(depths, recreationalDepthLimit);
   decoDepth.hidden = !technical || !valid || values[0] / scale * 100 <= parameters.decoThreshold;
   if (!decoDepth.hidden && envelopeLimitsValid && depths?.decoMaximum != null && depths.minimum !== null && narcosisDepth !== null && densityDepth !== null) {
     const decoEnvelopeMaximum = Math.min(depths.decoMaximum, narcosisDepth, densityDepth);
