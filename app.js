@@ -106,6 +106,8 @@ parametersForm.addEventListener('submit', (event) => {
   if (technical) technicalParameters = next;
   waterType = parametersForm.elements.water.value;
   parametersDialog.close();
+  const mobileSettingsDialog = document.querySelector('#mobile-settings-dialog');
+  if (mobileSettingsDialog.open) mobileSettingsDialog.close();
   updateHydrogenControls();
   if (enableHydrogen) {
     inputs.oxygen.value = format(0.03 * scale);
