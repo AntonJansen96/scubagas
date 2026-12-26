@@ -140,7 +140,7 @@
             <div>
               <div class="label-row"><label for="oxygen">Oxygen (O₂)</label><button type="button" class="info-button" data-info="Oxygen" aria-label="Information about Oxygen" aria-haspopup="dialog" aria-controls="information">i</button></div>
               <div class="number-field">
-                <input id="oxygen" type="number" min="0" max="100" step="1" value="21">
+                <input id="oxygen" type="number" min="18" max="100" step="1" value="21">
                 <span class="percent-suffix" aria-hidden="true">%</span>
                 <span class="fraction-suffix" aria-hidden="true" hidden>ppO₂</span>
                 <div class="number-stepper">
@@ -152,7 +152,7 @@
             <div>
               <div class="label-row"><label for="nitrogen">Nitrogen (N₂)</label><button type="button" class="info-button" data-info="Nitrogen" aria-label="Information about Nitrogen" aria-haspopup="dialog" aria-controls="information">i</button></div>
               <div class="number-field">
-                <input id="nitrogen" type="number" min="0" max="100" step="1" value="79">
+                <input id="nitrogen" type="number" min="0" max="82" step="1" value="79">
                 <span class="percent-suffix" aria-hidden="true">%</span>
                 <span class="fraction-suffix" aria-hidden="true" hidden>ppN₂</span>
                 <div class="number-stepper">
@@ -176,7 +176,7 @@
           </div>
           <p id="message" class="message" aria-live="polite">Changing oxygen adjusts nitrogen. Changing nitrogen adjusts oxygen.</p>
           <div class="results" aria-live="polite">
-            <div class="result">
+            <div class="result" data-technical hidden>
               <h3>Min operating depth (O₂) <button type="button" class="info-button" data-info="Minimum operating depth" aria-label="Information about Minimum operating depth" aria-haspopup="dialog" aria-controls="information">i</button></h3>
               <output id="minimum">0.0<span> m</span></output>
               <small id="minimum-ppo2-label">ppO₂ ≥ 0.18 bar</small>

@@ -81,6 +81,11 @@ const presets = document.querySelectorAll('.preset');
 
 const format = (value) => Number(value.toFixed(8)).toString();
 
+function updateGasBounds() {
+  inputs.oxygen.min = technical ? 0 : format(scale * 0.18);
+  inputs.nitrogen.max = technical ? scale : format(scale * 0.82);
+}
+
 endInput.addEventListener('input', () => {
   endMeters = endInput.valueAsNumber * (imperial ? metersPerFoot : 1);
   render();
@@ -172,7 +177,8 @@ function showDepth(output, depth, deco = false) {
 function render() {
   const parameters = technical ? technicalParameters : defaultParameters;
   const values = Object.values(inputs).map((input) => input.valueAsNumber);
-  const valid = values.every((value) => Number.isFinite(value) && value >= 0 && value <= scale)
+  const valid = Object.values(inputs).every((input) => Number.isFinite(input.valueAsNumber)
+    && input.valueAsNumber >= Number(input.min) && input.valueAsNumber <= Number(input.max))
     && Math.abs(values.reduce((sum, value) => sum + value, 0) - scale) < 1e-7;
   const oxygenPercent = format(values[0] / scale * 100);
   const heliumPercent = format(values[2] / scale * 100);
@@ -251,7 +257,9 @@ function render() {
   message.classList.toggle('error', !valid || values[0] === 0);
 
   if (!valid) {
-    message.textContent = 'Gas amounts must be between 0 and ' + scale + ' and total ' + scale + '.';
+    message.textContent = !technical && (values[0] < Number(inputs.oxygen.min) || values[1] > Number(inputs.nitrogen.max))
+      ? 'Recreational mode requires at least ' + inputs.oxygen.min + (scale === 100 ? '% oxygen.' : ' oxygen fraction.')
+      : 'Gas amounts must be between 0 and ' + scale + ' and total ' + scale + '.';
     return;
   }
 
@@ -302,13 +310,25 @@ function update(event) {
   const value = input.valueAsNumber;
   const remaining = scale - value - fixed.valueAsNumber;
   complement.value = Number.isFinite(remaining) && remaining >= -1e-10
-    && value >= 0 && value <= scale
+    && value >= Number(input.min) && value <= Number(input.max)
     ? format(Math.max(0, remaining))
     : '';
   render();
 }
 
 Object.values(inputs).forEach((input) => input.addEventListener('input', update));
+[inputs.oxygen, inputs.nitrogen].forEach((input) => {
+  input.addEventListener('change', () => {
+    if (technical || !Number.isFinite(input.valueAsNumber)) return;
+    if (input === inputs.oxygen && input.valueAsNumber < Number(input.min)) {
+      input.value = input.min;
+      update({ target: input });
+    } else if (input === inputs.nitrogen && input.valueAsNumber > Number(input.max)) {
+      input.value = input.max;
+      update({ target: input });
+    }
+  });
+});
 densityLimitInput.addEventListener('input', render);
 document.querySelectorAll('.number-stepper button').forEach((button) => {
   button.addEventListener('click', () => {
@@ -345,6 +365,7 @@ document.querySelectorAll('input[name="input-units"]').forEach((input) => {
       }
     });
     scale = newScale;
+    updateGasBounds();
     document.querySelectorAll('.percent-suffix').forEach((suffix) => { suffix.hidden = scale !== 100; });
     document.querySelectorAll('.fraction-suffix').forEach((suffix) => { suffix.hidden = scale !== 1; });
     render();
@@ -384,6 +405,7 @@ presets.forEach((preset) => {
 document.querySelectorAll('input[name="dive-mode"]').forEach((input) => {
   input.addEventListener('change', () => {
     technical = input.value === 'technical';
+    updateGasBounds();
     inputs.helium.disabled = !technical;
     document.querySelectorAll('#helium-field .number-stepper button').forEach((button) => {
       button.disabled = !technical;
@@ -393,6 +415,7 @@ document.querySelectorAll('input[name="dive-mode"]').forEach((input) => {
     });
     if (!technical) {
       inputs.helium.value = '0';
+      if (inputs.oxygen.valueAsNumber < Number(inputs.oxygen.min)) inputs.oxygen.value = inputs.oxygen.min;
       update({ target: inputs.oxygen });
     } else {
       render();
