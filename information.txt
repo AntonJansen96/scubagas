@@ -1,22 +1,48 @@
 ## Air
 
-Information about air will be added here.
+Air is the most common breathing gas in recreational scuba diving. scubagas models dry air as 21% oxygen and 79% nitrogen, omitting small amounts of argon and other gases.
+
+As ambient pressure increases, both oxygen and nitrogen partial pressures rise. At greater depths, oxygen exposure, nitrogen narcosis and increasing gas density become important limitations.
+
+The Air preset is equivalent to EAN21 in the calculator.
+
+[DAN — Breathing gases](https://dan.org/alert-diver/article/breathing-gases/)
 
 ## Nitrox
 
-Information about nitrox will be added here.
+Nitrox is a mixture of nitrogen and oxygen. In scuba diving, the term usually refers to enriched air nitrox (EAN), which contains more oxygen than ordinary air.
+
+EAN32 contains 32% oxygen and 68% nitrogen; EAN36 contains 36% oxygen and 64% nitrogen. Reducing the nitrogen fraction can reduce decompression stress or extend no-decompression time for a given depth. Increasing oxygen content reduces the maximum operating depth at the same oxygen partial pressure limit.
+
+Technical mode also includes EAN50 and EAN100 as decompression gas presets. EAN100 represents pure oxygen.
+
+[DAN — Nitrox](https://dan.org/alert-diver/article/nitrox/)
+
+[Wikipedia — Nitrox](https://en.wikipedia.org/wiki/Nitrox)
 
 ## Trimix
 
-Information about trimix will be added here.
+Trimix contains oxygen, nitrogen and helium. The two numbers in its designation specify the oxygen and helium percentages, with nitrogen making up the rest. For example, trimix 21/35 contains 21% oxygen, 35% helium and 44% nitrogen.
+
+Helium can reduce the narcotic effects and breathing gas density associated with nitrogen at depth. The oxygen fraction determines the oxygen-based minimum and maximum operating depths. Hypoxic trimix may require a separate breathing gas at shallow depths, and helium also changes decompression requirements.
+
+[DAN — Breathing gases](https://dan.org/alert-diver/article/breathing-gases/)
+
+[Wikipedia — Trimix](https://en.wikipedia.org/wiki/Trimix_%28breathing_gas%29)
 
 ## Heliox
 
-Information about heliox will be added here.
+Heliox contains helium and oxygen. It is used in specialized deep diving, including commercial saturation diving, because helium reduces breathing gas density and eliminates the nitrogen component of narcosis.
+
+In scubagas, heliox 21/79 means 21% oxygen and 79% helium. The nitrogen-based narcosis model has no depth limit for heliox. Oxygen exposure, gas density and decompression requirements still apply, and including oxygen in the END model changes the narcosis result.
+
+[DAN — Saturation diving](https://dan.org/alert-diver/article/saturation-diving/)
+
+[Wikipedia — Heliox](https://en.wikipedia.org/wiki/Heliox)
 
 ## Water type
 
-Salt water is denser than fresh water. Pressure increases more rapidly with depth in salt water.
+Salt water is denser than fresh water. Pressure increases more rapidly with depth in salt water, so the same ambient pressure is reached at a slightly shallower depth. Water type selects the pressure-to-depth conversion used in every depth result.
 
 The calculator uses the following approximate depth increments (K) for an increase in pressure of one bar:
 
@@ -44,15 +70,15 @@ $K$ = depth per bar in the same units as d
 
 The calculator approximates sea-level pressure as $P_s = 1\,\mathrm{bar}$ (standard atmospheric pressure is 1.01325 bar). Actual water density varies with salinity and temperature.
 
-[Divers Alert Network, breathing gases](https://dan.org/alert-diver/article/breathing-gases/)
+[DAN — Establishing a baseline](https://dan.org/alert-diver/article/establishing-a-baseline/)
 
-[Shearwater Perdix — Water type and depth readings](https://shearwater.com/pages/perdix-support)
+[Wikipedia — Depth gauge](https://en.wikipedia.org/wiki/Depth_gauge)
 
 ## EN13319
 
 EN13319 is a European standard covering diving depth gauges and combined depth and time measuring devices. Shearwater's EN13319 setting uses a reference water density of 1020 kg/m³, between fresh and salt water.
 
-An increase in pressure of 1 bar corresponds to 10 m of depth. This is the default water type in Scubagas.
+An increase in pressure of 1 bar corresponds to 10 m of depth. This is the default water type in scubagas and provides a convenient pressure-to-depth convention. At sea level, 30 m corresponds to 4 bar absolute pressure in this model.
 
 [Shearwater Perdix — Water type and depth readings](https://shearwater.com/pages/perdix-support)
 
@@ -76,11 +102,13 @@ $$h_{\mathrm{m}} = 0.3048h_{\mathrm{ft}}$$
 
 The surface pressure display is rounded to two decimals. The operating-depth calculations use the unrounded pressure. Real surface pressure depends on weather and local conditions. Altitude also affects decompression requirements.
 
-[NASA, U.S. Standard Atmosphere](https://ntrs.nasa.gov/api/citations/19760006575/downloads/19760006575.pdf)
+[Wikipedia — Barometric formula](https://en.wikipedia.org/wiki/Barometric_formula)
+
+[DAN — Diving at altitude](https://dan.org/alert-diver/article/diving-at-altitude/)
 
 ## Oxygen
 
-Oxygen (O₂) supports metabolism. Its partial pressure determines the oxygen-based depth limits shown in the calculator.
+Oxygen (O₂) supports metabolism. Too little oxygen can cause loss of consciousness through hypoxia, while excessive oxygen partial pressure can cause oxygen toxicity. Its partial pressure determines the oxygen-based depth limits shown in the calculator.
 
 $$F = \frac{\text{percentage}}{100}$$
 $$\text{percentage} = 100F$$
@@ -109,7 +137,7 @@ The tank visualization represents each gas as a fraction of the tank height.
 
 ## Nitrogen
 
-Nitrogen (N₂) is an inert component of many breathing mixtures. Its partial pressure increases with ambient pressure. Elevated nitrogen partial pressure can contribute to nitrogen narcosis, and dissolved nitrogen contributes to decompression requirements.
+Nitrogen (N₂) is an inert component of many breathing mixtures. Its partial pressure increases with ambient pressure. Elevated nitrogen partial pressure can impair judgment and coordination through nitrogen narcosis. Nitrogen also dissolves into tissues during diving and must be released during ascent, contributing to decompression requirements.
 
 Dalton's law:
 
@@ -125,7 +153,7 @@ The calculator displays oxygen, nitrogen narcosis and gas density depth limits. 
 
 ## Helium
 
-Helium (He) is an inert gas used in trimix and heliox. Replacing nitrogen with helium can reduce nitrogen narcosis and gas density. Helium also affects decompression requirements.
+Helium (He) is an inert gas used in trimix and heliox. Its density is much lower than nitrogen's, and it is excluded from the calculator's narcosis models. Replacing nitrogen with helium can reduce nitrogen narcosis and the work of breathing. Helium also affects decompression requirements.
 
 Dalton's law:
 
@@ -137,15 +165,17 @@ $$F_{\mathrm{N_2}} = 1 - F_{\mathrm{O_2}} - F_{\mathrm{He}}$$
 
 Changing helium alone leaves the oxygen-based depth limits unchanged when oxygen stays constant, but it affects the gas-density depth limit. Trimix and heliox presets use oxygen/helium percentages, with nitrogen making up the remainder in trimix.
 
-[GUE — Standard trimix mixtures](https://www.gue.com/files/Student-Cert-Comments.pdf)
+[DAN — Breathing gases](https://dan.org/alert-diver/article/breathing-gases/)
 
-[Fromair — Heliox blend examples](https://fromair.net/en/plongee)
+[Wikipedia — Breathing gas](https://en.wikipedia.org/wiki/Breathing_gas)
 
 ## Minimum operating depth
 
 The minimum operating depth (MinOD) is the shallowest depth at which the estimated oxygen partial pressure reaches the selected lower threshold.
 
 The default educational threshold is $P_{\mathrm{O_2,min}} = 0.18\,\mathrm{bar}$. Technical mode allows this threshold to be changed in Parameters.
+
+The result is particularly relevant to hypoxic gases and altitude diving, where the oxygen partial pressure near the surface may be too low. A result of zero means the selected oxygen threshold is already reached at the surface.
 
 Starting with Dalton's law and the pressure-depth relation:
 
@@ -203,7 +233,7 @@ $$d_{\mathrm{deco,display}} = \frac{\lfloor 10d_{\mathrm{deco}}\rfloor}{10}$$
 
 If the oxygen fraction is zero or an upper threshold is already exceeded at the surface, no depth satisfies the corresponding oxygen limit.
 
-Example: 32% oxygen at sea level using EN13319:
+Example: 32% oxygen at sea level using EN13319 and the default working limit:
 
 $$d_{\max} = 10\left(\frac{1.4}{0.32} - 1\right)$$
 $$= 33.75\,\mathrm{m}$$
@@ -213,19 +243,29 @@ Educational use only. Actual diving limits also depend on oxygen exposure time, 
 
 [DAN, Breathing Gases](https://dan.org/alert-diver/article/breathing-gases/)
 
-[DAN — Decompression, Stage, and Bailout Cylinders](https://dan.org/alert-diver/article/decompression-stage-and-bailout-cylinders%EF%BF%BC/)
+[DAN — Nitrox](https://dan.org/alert-diver/article/nitrox/)
 
 ## Max gas density
 
-Select the gas density limit in grams per litre (g/L). The gas-density MOD is the estimated depth where the selected mixture reaches this limit. The default setting is 5.5 g/L.
+Select the gas density limit in grams per litre (g/L). The gas-density depth limit is the estimated depth where the selected mixture reaches this density. Higher density increases the effort needed to breathe and can promote carbon dioxide retention.
+
+The scubagas default is 5.5 g/L. Research summarized by DAN recommends 5.2 g/L as a preferred maximum and 6.2 g/L as an absolute maximum. The setting is adjustable to illustrate how different limits affect the calculated depth.
+
+[DAN — Performance under pressure](https://dan.org/alert-diver/article/performance-under-pressure/)
 
 ## Max END
 
 END means equivalent narcotic depth. This setting specifies an equivalent depth on air at sea level using EN13319, with a default of 30 m. Nitrogen alone is counted by default. Parameters also allows oxygen and nitrogen to be counted equally.
 
+For example, a 30 m END corresponds to a nitrogen partial pressure of 3.16 bar in the nitrogen-only model. The same END under the combined nitrogen and oxygen model corresponds to 4.0 bar of those gases together.
+
+[Wikipedia — Equivalent narcotic depth](https://en.wikipedia.org/wiki/Equivalent_narcotic_depth)
+
+[DAN Europe — Depth, narcosis and training agencies](https://alertdiver.eu/en_US/articles/rapture-of-the-tech-depth-narcosis-and-training-agencies/)
+
 ## Narcosis
 
-The narcosis MOD estimates the deepest depth at which the mixture has the same narcotic gas partial pressure as air at the selected maximum END. By default the model counts nitrogen alone. With oxygen enabled in Parameters, oxygen and nitrogen are equally weighted, and helium is excluded in both models.
+The narcosis depth limit estimates the deepest depth at which the mixture has the same narcotic gas partial pressure as air at the selected maximum END. By default the model counts nitrogen alone. With oxygen enabled in Parameters, oxygen and nitrogen are equally weighted, and helium is excluded in both models.
 
 $$P_{\mathrm{narc,max}} = F_{\mathrm{narc,air}}\left(1+\frac{\mathrm{END}_{\mathrm{m}}}{10}\right)\,\mathrm{bar}$$
 
@@ -235,17 +275,19 @@ The selected water model and surface pressure convert that partial pressure limi
 
 $$d_{\max}=K\left(\frac{P_{\mathrm{narc,max}}}{F_{\mathrm{narc}}}-P_s\right)$$
 
-Mixtures without any gas counted as narcotic have no narcosis-based depth limit under the selected model. Individual responses and oxygen's potential narcotic effects vary.
+Mixtures without any gas counted as narcotic have no narcosis-based depth limit under the selected model. Narcosis can affect attention, judgment and coordination. Individual responses vary, and diving agencies differ in how they account for the potential narcotic effect of oxygen.
 
 The footer shows the END at the displayed working oxygen MOD using the selected narcosis model, with equivalent depths below the surface displayed as zero. The status symbol compares the unrounded END against the selected maximum END.
 
-[BSAC — Gas density table and nitrogen-only END convention](https://www.bsac.com/document/bsac-gas-density-table-open-circuit-max-14-bar/oc-gas-density-chart-1.4-bar-po2-v05.pdf)
+[Wikipedia — Equivalent narcotic depth](https://en.wikipedia.org/wiki/Equivalent_narcotic_depth)
 
-[GUE — Standards including oxygen and nitrogen in END](https://www.gue.com/files/Standards_and_Procedures/GUE-Standards-v10.4.pdf#page=13)
+[DAN Europe — Depth, narcosis and training agencies](https://alertdiver.eu/en_US/articles/rapture-of-the-tech-depth-narcosis-and-training-agencies/)
 
 ## Gas density
 
-Gas density is mass per unit volume. Denser breathing gas increases the work of breathing and can contribute to carbon dioxide retention. The calculator defaults to dry gas reference values at 0°C and 1 bar from BS 8547, as used in the BSAC gas density tables. In technical mode the reference densities can be changed in Parameters.
+Gas density is mass per unit volume. Because gases compress as pressure increases, density increases with depth. Denser breathing gas increases the work of breathing and can contribute to carbon dioxide retention, which can impair performance underwater. Helium has a much lower reference density than nitrogen or oxygen.
+
+The calculator defaults to dry gas reference values at 0°C and 1 bar from BS 8547, as used in the BSAC gas density tables. In technical mode the reference densities can be changed in Parameters.
 
 Oxygen: 1.4102 g/L
 Nitrogen: 1.2346 g/L
