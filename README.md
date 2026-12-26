@@ -24,6 +24,10 @@ Technical mode also exposes gas density and equivalent narcotic depth (END) limi
 
 The Parameters dialog allows users to select the water type in either mode. Technical mode additionally allows users to change the reference component densities, minimum, working and decompression oxygen partial pressure thresholds, the oxygen fraction above which the decompression MOD is displayed, and whether oxygen is counted equally with nitrogen in END. Nitrogen alone is the default. Apply updates the selected parameters for the current page session; Reset defaults restores the original values in the dialog before applying. Recreational mode uses the standard gas calculation defaults and the selected water type.
 
+## Sharing settings
+
+Copy the browser address to share the current valid mixture, modes, units, water type, altitude, gas limits and applied parameters. The settings are encoded in the URL fragment, processed locally, and restored when the link is opened. Default values are omitted. Decimal input uses periods consistently, with commas automatically converted to periods.
+
 ## Information text
 
 Edit `information.txt` to change the content displayed by the information icons. Each topic begins with a `## Topic name` heading. Keep those headings unchanged. Blank lines separate paragraphs, and Write named source links on their own line as `[Source title](https://example.com)`. Save the file and click an information icon again to see the revised text.

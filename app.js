@@ -109,6 +109,81 @@ let technical = false;
 const presets = document.querySelectorAll('.preset');
 
 const format = (value) => Number(value.toFixed(8)).toString();
+const shareNumber = (value) => Number(value.toPrecision(15));
+const shareDefaults = {
+  mode: 'recreational', units: 'metric', input: 'percent',
+  oxygen: 21, helium: 0, altitude: 0, end: 30, density: 5.5,
+  water: 'en13319', ...defaultParameters,
+};
+let restoringState = false;
+
+function saveSharedState(valid) {
+  if (restoringState || !valid || !numberValid(altitudeInput)) return;
+  if (technical && (!numberValid(endInput) || !numberValid(densityLimitInput))) return;
+  const state = {
+    mode: technical ? 'technical' : 'recreational',
+    units: imperial ? 'imperial' : 'metric',
+    input: scale === 100 ? 'percent' : 'fraction',
+    oxygen: shareNumber(numberValue(inputs.oxygen) / scale * 100),
+    helium: shareNumber(numberValue(inputs.helium) / scale * 100),
+    altitude: shareNumber(Math.max(-500, Math.min(11000, altitudeMeters))),
+    end: numberValid(endInput) ? shareNumber(endMeters) : shareDefaults.end,
+    density: numberValid(densityLimitInput) ? numberValue(densityLimitInput) : shareDefaults.density,
+    water: waterType,
+    ...technicalParameters,
+  };
+  const hash = new URLSearchParams(Object.entries(state)
+    .filter(([name, value]) => value !== shareDefaults[name])).toString();
+  const target = location.pathname + location.search + (hash ? '#' + hash : '');
+  if (target !== location.pathname + location.search + location.hash) {
+    history.replaceState(null, '', target);
+  }
+}
+
+function restoreSharedState() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const choice = (name, allowed) => allowed.includes(params.get(name)) ? params.get(name) : shareDefaults[name];
+  const number = (name, min, max = Infinity) => {
+    const value = parseDecimal(params.get(name) ?? '');
+    return Number.isFinite(value) && value >= min && value <= max ? value : shareDefaults[name];
+  };
+  const mode = choice('mode', ['recreational', 'technical']);
+  const units = choice('units', ['metric', 'imperial']);
+  const inputUnits = choice('input', ['percent', 'fraction']);
+  const isTechnical = mode === 'technical';
+  restoringState = true;
+  const select = (name, value) => {
+    const radio = document.querySelector('input[name="' + name + '"][value="' + value + '"]');
+    radio.checked = true;
+    radio.dispatchEvent(new Event('change'));
+  };
+  select('dive-mode', mode);
+  select('depth-units', units);
+  select('input-units', inputUnits);
+  const oxygen = number('oxygen', isTechnical ? 0 : 18, isTechnical ? 100 : 40);
+  const helium = isTechnical ? number('helium', 0, 100 - oxygen) : 0;
+  inputs.oxygen.value = String(shareNumber(oxygen / 100 * scale));
+  inputs.helium.value = String(shareNumber(helium / 100 * scale));
+  altitudeMeters = number('altitude', -500, 11000);
+  endMeters = number('end', 0);
+  const depthFactor = imperial ? metersPerFoot : 1;
+  altitudeInput.value = format(altitudeMeters / depthFactor);
+  endInput.value = format(endMeters / depthFactor);
+  densityLimitInput.value = String(number('density', 0));
+  waterType = choice('water', ['en13319', 'salt', 'fresh']);
+  technicalParameters = Object.fromEntries(parameterNumbers.map((input) => [
+    input.name, number(input.name, Number(input.dataset.min ?? -Infinity), Number(input.dataset.max ?? Infinity)),
+  ]));
+  technicalParameters.oxygenNarcotic = params.get('oxygenNarcotic') === 'true';
+  if (technicalParameters.minPpo2 > technicalParameters.maxPpo2 || technicalParameters.maxPpo2 > technicalParameters.decoPpo2) {
+    technicalParameters.minPpo2 = defaultParameters.minPpo2;
+    technicalParameters.maxPpo2 = defaultParameters.maxPpo2;
+    technicalParameters.decoPpo2 = defaultParameters.decoPpo2;
+  }
+  restoringState = false;
+  update({ target: inputs.oxygen });
+}
+
 function updateGasBounds() {
   inputs.oxygen.dataset.min = technical ? 0 : format(scale * 0.18);
   inputs.oxygen.dataset.max = technical ? scale : format(scale * 0.4);
@@ -301,6 +376,7 @@ function render() {
   }
   envelopeLimit.hidden = !limitingText;
   envelopeLimit.textContent = limitingText;
+  saveSharedState(valid);
   message.classList.toggle('error', !valid || values[0] === 0);
 
   if (!valid) {
@@ -470,7 +546,9 @@ document.querySelectorAll('input[name="dive-mode"]').forEach((input) => {
   });
 });
 
-render();
+if (location.hash) restoreSharedState();
+else render();
+window.addEventListener('hashchange', restoreSharedState);
 
 const informationDialog = document.querySelector('#information');
 const informationTitle = document.querySelector('#information-title');
