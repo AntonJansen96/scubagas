@@ -2,20 +2,21 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>ScubaGas – Scuba Diving Gas Mixture Calculator</title>
   <meta name="description" content="Explore scuba diving gas mixtures, oxygen operating depths, gas density and equivalent narcotic depth with ScubaGas.">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="style.css?v=28">
+  <link rel="stylesheet" href="style.css?v=48">
   <script src="vendor/katex/katex.min.js" defer></script>
   <script src="vendor/katex/auto-render.min.js" defer></script>
-  <script src="app.js?v=38" defer></script>
+  <script src="app.js?v=45" defer></script>
 </head>
 <body>
   <main>
     <header>
       <h1>ScubaGas</h1>
-      <p>ScubaGas is an educational tool for scuba diving gas mixtures</p>
+      <button type="button" class="mobile-only mobile-site-info" data-mobile-dialog="mobile-site-dialog" aria-haspopup="dialog" aria-controls="mobile-site-dialog">Site info</button>
+      <p class="desktop-subtitle">ScubaGas is an educational tool for scuba diving gas mixtures</p>
       <div class="toolbar">
         <fieldset class="units">
           <legend>Dive mode</legend>
@@ -109,6 +110,9 @@
           </div>
         </aside>
         <button type="button" class="parameters-button" id="open-parameters" aria-haspopup="dialog" aria-controls="parameters-dialog">Parameters</button>
+        <form method="dialog" class="mobile-only parameter-actions mobile-settings-actions">
+          <button type="submit" class="parameter-apply">Apply</button>
+        </form>
       </div>
       <section class="calculator" aria-label="Gas mixture calculator">
         <div class="visual">
@@ -133,6 +137,7 @@
         <div class="controls">
           <div class="control-heading">
             <h2>Gas mixture</h2>
+            <button type="button" class="mobile-only mobile-settings-button" data-mobile-dialog="mobile-settings-dialog" aria-haspopup="dialog" aria-controls="mobile-settings-dialog">Settings</button>
             <fieldset class="units">
               <legend>Input units</legend>
               <label><input type="radio" name="input-units" value="percent" checked><span>%</span></label>
@@ -141,7 +146,7 @@
           </div>
           <div class="inputs">
             <div>
-              <div class="label-row"><label for="oxygen">Oxygen (O₂)</label><button type="button" class="info-button" data-info="Oxygen" aria-label="Information about Oxygen" aria-haspopup="dialog" aria-controls="information">i</button></div>
+              <div class="label-row"><label for="oxygen"><span class="desktop-gas-label">Oxygen (O₂)</span><span class="mobile-only">Oxygen</span></label><button type="button" class="info-button" data-info="Oxygen" aria-label="Information about Oxygen" aria-haspopup="dialog" aria-controls="information">i</button></div>
               <div class="number-field">
                 <input id="oxygen" type="text" inputmode="decimal" data-min="18" data-max="40" data-increment="1" value="21">
                 <span class="percent-suffix" aria-hidden="true">%</span>
@@ -153,7 +158,7 @@
               </div>
             </div>
             <div>
-              <div class="label-row"><label for="nitrogen">Nitrogen (N₂)</label><button type="button" class="info-button" data-info="Nitrogen" aria-label="Information about Nitrogen" aria-haspopup="dialog" aria-controls="information">i</button></div>
+              <div class="label-row"><label for="nitrogen"><span class="desktop-gas-label">Nitrogen (N₂)</span><span class="mobile-only">Nitrogen</span></label><button type="button" class="info-button" data-info="Nitrogen" aria-label="Information about Nitrogen" aria-haspopup="dialog" aria-controls="information">i</button></div>
               <div class="number-field">
                 <input id="nitrogen" type="text" inputmode="decimal" data-min="60" data-max="82" data-increment="1" value="79" disabled>
                 <span class="percent-suffix" aria-hidden="true">%</span>
@@ -161,7 +166,7 @@
               </div>
             </div>
             <div id="helium-field" data-technical hidden>
-              <div class="label-row"><label for="helium">Helium (He)</label><button type="button" class="info-button" data-info="Helium" aria-label="Information about Helium" aria-haspopup="dialog" aria-controls="information">i</button></div>
+              <div class="label-row"><label for="helium"><span class="desktop-gas-label">Helium (He)</span><span class="mobile-only">Helium</span></label><button type="button" class="info-button" data-info="Helium" aria-label="Information about Helium" aria-haspopup="dialog" aria-controls="information">i</button></div>
               <div class="number-field">
                 <input id="helium" type="text" inputmode="decimal" data-min="0" data-max="100" data-increment="1" value="0" disabled>
                 <span class="percent-suffix" aria-hidden="true">%</span>
@@ -173,7 +178,7 @@
               </div>
             </div>
             <div id="hydrogen-field" data-hydrogen hidden>
-              <div class="label-row"><label for="hydrogen">Hydrogen (H₂)</label><button type="button" class="info-button" data-info="Hydrogen" aria-label="Information about Hydrogen" aria-haspopup="dialog" aria-controls="information">i</button></div>
+              <div class="label-row"><label for="hydrogen"><span class="desktop-gas-label">Hydrogen (H₂)</span><span class="mobile-only">Hydrogen</span></label><button type="button" class="info-button" data-info="Hydrogen" aria-label="Information about Hydrogen" aria-haspopup="dialog" aria-controls="information">i</button></div>
               <div class="number-field">
                 <input id="hydrogen" type="text" inputmode="decimal" data-min="0" data-max="100" data-increment="1" value="0" disabled>
                 <span class="percent-suffix" aria-hidden="true">%</span>
@@ -186,32 +191,33 @@
             </div>
           </div>
           <p id="message" class="message" aria-live="polite"></p>
+          <h2 class="mobile-only mobile-results-title">Operating limits</h2>
           <div class="results" aria-live="polite">
             <div class="result" data-technical hidden>
-              <h3>Min operating depth (O₂) <button type="button" class="info-button" data-info="Minimum operating depth" aria-label="Information about Minimum operating depth" aria-haspopup="dialog" aria-controls="information">i</button></h3>
+              <h3><span class="desktop-result-label">Min operating depth (O₂)</span><span class="mobile-only">Min depth (O₂)</span> <button type="button" class="info-button" data-info="Minimum operating depth" aria-label="Information about Minimum operating depth" aria-haspopup="dialog" aria-controls="information">i</button></h3>
               <output id="minimum">0.0<span> m</span></output>
               <small id="minimum-ppo2-label">ppO₂ ≥ 0.18 bar</small>
             </div>
             <div class="result">
-              <h3>Max operating depth (MOD) (O₂) <button type="button" class="info-button" data-info="Maximum operating depth (MOD)" aria-label="Information about Maximum operating depth (MOD)" aria-haspopup="dialog" aria-controls="information">i</button></h3>
+              <h3><span class="desktop-result-label">Max operating depth (MOD) (O₂)</span><span class="mobile-only mobile-mod-title">MOD (O₂)</span><span class="mobile-deco-title">MOD (O₂) / <span class="deco-depth">deco</span></span> <button type="button" class="info-button" data-info="Maximum operating depth (MOD)" aria-label="Information about Maximum operating depth (MOD)" aria-haspopup="dialog" aria-controls="information">i</button></h3>
               <div class="maximum-values">
                 <div class="working-depth">
                   <output id="maximum">56.6<span> m</span></output>
-                  <small id="maximum-ppo2-label">ppO₂ ≤ 1.4 bar</small>
+                  <small id="maximum-ppo2-label"><span class="ppo2-prefix">ppO₂ </span><span class="ppo2-limit">≤ 1.4 bar</span></small>
                 </div>
                 <div class="deco-depth" id="deco-depth" hidden>
                   <output id="deco-maximum" aria-label="Decompression maximum operating depth">—</output>
-                  <small id="deco-ppo2-label">ppO₂ ≤ 1.6 bar</small>
+                  <small id="deco-ppo2-label"><span class="ppo2-prefix">ppO₂ </span><span class="ppo2-limit">≤ 1.6 bar</span></small>
                 </div>
               </div>
             </div>
             <div class="result" data-technical hidden>
-              <h3>Max allowed depth (narcosis) <button type="button" class="info-button" data-info="Narcosis" aria-label="Information about Narcosis" aria-haspopup="dialog" aria-controls="information">i</button></h3>
+              <h3><span class="desktop-result-label">Max allowed depth (narcosis)</span><span class="mobile-only">Narcosis limit</span> <button type="button" class="info-button" data-info="Narcosis" aria-label="Information about Narcosis" aria-haspopup="dialog" aria-controls="information">i</button></h3>
               <output id="narcosis-maximum">—</output>
               <small id="end-at-mod">— m END at MOD</small>
             </div>
             <div class="result" data-technical hidden>
-              <h3>Max allowed depth (gas density) <button type="button" class="info-button" data-info="Gas density" aria-label="Information about Gas density" aria-haspopup="dialog" aria-controls="information">i</button></h3>
+              <h3><span class="desktop-result-label">Max allowed depth (gas density)</span><span class="mobile-only">Gas density limit</span> <button type="button" class="info-button" data-info="Gas density" aria-label="Information about Gas density" aria-haspopup="dialog" aria-controls="information">i</button></h3>
               <output id="density-maximum">—</output>
               <small id="density-at-mod">— g/L at MOD</small>
             </div>
@@ -225,7 +231,7 @@
       </section>
     </div>
     <footer class="site-footer">
-      <span>© 2026 ScubaGas</span>
+      <span class="site-copyright">© 2026 ScubaGas</span>
       <span class="footer-separator" aria-hidden="true">◦</span>
       <span class="education-notice">For educational purposes only. Actual dive planning requires additional considerations.</span>
       <span class="footer-separator" aria-hidden="true">◦</span>
@@ -239,6 +245,20 @@
         <button type="button" data-footer-dialog="contact-dialog" aria-haspopup="dialog" aria-controls="contact-dialog">Contact</button>
       </nav>
     </footer>
+    <div class="mobile-only mobile-envelope" id="mobile-envelope"></div>
+    <dialog class="site-dialog mobile-panel" id="mobile-settings-dialog" aria-labelledby="mobile-settings-title">
+      <div class="information-heading">
+        <h2 id="mobile-settings-title">Settings</h2>
+        <button type="button" class="close-button" aria-label="Close settings">×</button>
+      </div>
+    </dialog>
+    <dialog class="site-dialog mobile-panel" id="mobile-site-dialog" aria-labelledby="mobile-site-title">
+      <div class="information-heading">
+        <h2 id="mobile-site-title">Site information</h2>
+        <button type="button" class="close-button" aria-label="Close site information">×</button>
+      </div>
+      <p class="mobile-site-description">Educational tool for scuba diving gas mixtures</p>
+    </dialog>
     <dialog class="site-dialog" id="about-dialog" aria-labelledby="about-title">
       <div class="information-heading">
         <h2 id="about-title">About</h2>
@@ -306,13 +326,29 @@
         </fieldset>
         <fieldset class="parameter-group" data-technical hidden>
           <legend>Narcosis model</legend>
-          <div class="label-row"><label for="parameter-hydrogen-potency">H₂ relative narcotic potency</label><button type="button" class="info-button" data-info="Hydrogen narcosis" aria-label="Information about Hydrogen narcosis" aria-haspopup="dialog" aria-controls="information">i</button></div><div class="number-field"><input id="parameter-hydrogen-potency" name="hydrogenPotency" type="text" inputmode="decimal" data-min="0" value="0.20" required><span>× N₂</span></div>
+          <div class="label-row"><label for="parameter-hydrogen-potency"><span class="desktop-parameter-label">H₂ relative narcotic potency</span><span class="mobile-only">H₂ narcotic potency</span></label><button type="button" class="info-button" data-info="Hydrogen narcosis" aria-label="Information about Hydrogen narcosis" aria-haspopup="dialog" aria-controls="information">i</button></div><div class="number-field"><input id="parameter-hydrogen-potency" name="hydrogenPotency" type="text" inputmode="decimal" data-min="0" value="0.20" required><span>× N₂</span></div>
           <label class="parameter-checkbox"><input type="checkbox" name="oxygenNarcotic"> Include oxygen in END (equal weighting)</label>
         </fieldset>
         <div class="parameter-actions">
           <button type="reset" class="parameter-reset">Reset defaults</button>
           <button type="submit" class="parameter-apply">Apply</button>
         </div>
+      </form>
+    </dialog>
+    <dialog class="site-dialog" id="number-slider-dialog" aria-labelledby="number-slider-title">
+      <div class="information-heading">
+        <h2 id="number-slider-title"></h2>
+        <button type="button" class="close-button" aria-label="Cancel adjustment">×</button>
+      </div>
+      <p id="number-slider-note" hidden></p>
+      <form id="number-slider-form">
+        <div class="number-field">
+          <input id="number-slider-value" type="text" inputmode="decimal" aria-label="Value" required>
+          <span id="number-slider-unit"></span>
+        </div>
+        <input id="number-slider" type="range" aria-labelledby="number-slider-title" autofocus>
+        <div class="slider-limits"><span id="number-slider-min"></span><span id="number-slider-max"></span></div>
+        <div class="parameter-actions"><button type="submit" class="parameter-apply">Apply</button></div>
       </form>
     </dialog>
     <dialog id="information" aria-labelledby="information-title">

@@ -336,6 +336,9 @@ function showDepth(output, depth, deco = false) {
 
 function render() {
   clearTimeout(hydrogenWarningTimer);
+  Object.values(inputs).forEach((input) => {
+    input.style.setProperty('--gas-value-length', Math.max(1, input.value.length));
+  });
   const parameters = technical ? technicalParameters : defaultParameters;
   const values = Object.values(inputs).map((input) => numberValue(input));
   const valid = Object.values(inputs).every(numberValid)
@@ -373,8 +376,8 @@ function render() {
     ? 'Enter an altitude from ' + displayLimit(altitudeInput.dataset.min) + ' to ' + displayLimit(altitudeInput.dataset.max) + ' ' + altitudeUnit + '.'
     : 'Surface: ' + pressure.toFixed(2) + ' bar';
   minimumPpo2Label.textContent = 'ppO₂ ≥ ' + format(parameters.minPpo2) + ' bar';
-  maximumPpo2Label.textContent = 'ppO₂ ≤ ' + format(parameters.maxPpo2) + ' bar';
-  decoPpo2Label.textContent = 'ppO₂ ≤ ' + format(parameters.decoPpo2) + ' bar';
+  maximumPpo2Label.querySelector('.ppo2-limit').textContent = '≤ ' + format(parameters.maxPpo2) + ' bar';
+  decoPpo2Label.querySelector('.ppo2-limit').textContent = '≤ ' + format(parameters.decoPpo2) + ' bar';
   const depths = valid ? operatingDepths(values[0] / scale, pressure, parameters) : null;
   showDepth(minimum, depths?.minimum ?? null);
   showDepth(maximum, depths?.maximum ?? null);
@@ -584,6 +587,108 @@ document.querySelectorAll('input[data-increment]').forEach((input) => {
     stepNumber(input, event.key === 'ArrowUp' ? 1 : -1);
   });
 });
+const mobileLayout = window.matchMedia('(max-width: 760px)');
+const sliderDialog = document.querySelector('#number-slider-dialog');
+const sliderForm = document.querySelector('#number-slider-form');
+const slider = document.querySelector('#number-slider');
+const sliderValue = document.querySelector('#number-slider-value');
+const sliderUnit = document.querySelector('#number-slider-unit');
+let sliderTarget;
+let sliderUpperLimit;
+
+function sliderMaximum(input) {
+  const maximum = Number(input.dataset.max ?? Infinity);
+  let available = maximum;
+  if (input === inputs.oxygen) {
+    available = scale - numberValue(hydrogenEnabled() ? inputs.hydrogen : inputs.helium);
+  } else if (input === inputs.helium) {
+    available = scale - numberValue(inputs.oxygen);
+  } else if (input === inputs.hydrogen) {
+    available = scale - numberValue(inputs.oxygen) - numberValue(inputs.nitrogen);
+  }
+  return Number.isFinite(available) ? Math.min(maximum, Math.max(Number(input.dataset.min), available)) : maximum;
+}
+
+function updateSliderRange(value) {
+  const increment = Number(sliderTarget.dataset.increment);
+  const defaultMaximum = sliderTarget === densityLimitInput ? 10 : imperial ? 330 : 100;
+  const maximum = Number.isFinite(sliderUpperLimit)
+    ? sliderUpperLimit
+    : Math.max(defaultMaximum, Math.ceil(value / increment) * increment);
+  slider.max = format(maximum);
+  slider.step = increment;
+  slider.value = format(value);
+  document.querySelector('#number-slider-min').textContent = slider.min;
+  document.querySelector('#number-slider-max').textContent = slider.max;
+}
+
+function openNumberSlider(input) {
+  if (!mobileLayout.matches || input.disabled || sliderDialog.open) return;
+  sliderTarget = input;
+  sliderUpperLimit = sliderMaximum(input);
+  const min = Number(input.dataset.min);
+  const current = numberValue(input);
+  const value = Number.isFinite(current) ? Math.max(min, Math.min(sliderUpperLimit, current)) : min;
+  document.querySelector('#number-slider-title').textContent = input.labels[0].innerText;
+  const note = document.querySelector('#number-slider-note');
+  note.textContent = input === inputs.oxygen ? 'Changing oxygen adjusts nitrogen.'
+    : input === inputs.helium ? 'Changing helium adjusts nitrogen.'
+    : input === inputs.hydrogen ? 'Changing hydrogen adjusts helium.' : '';
+  if (hydrogenEnabled() && input === inputs.oxygen) note.textContent += ' Helium is reduced if needed.';
+  if (hydrogenEnabled() && input === inputs.helium) note.textContent += ' Hydrogen is reduced if needed.';
+  note.hidden = !note.textContent;
+  sliderUnit.textContent = input.closest('.number-field').querySelector('span:not([hidden])')?.textContent ?? '';
+  slider.min = format(min);
+  sliderValue.value = format(value);
+  sliderValue.setCustomValidity('');
+  updateSliderRange(value);
+  sliderDialog.showModal();
+}
+
+// Keep desktop inputs and steppers available. On narrow screens, tapping the field opens the slider.
+document.querySelectorAll('.number-field:has(.number-stepper)').forEach((field) => {
+  const input = field.querySelector('input');
+  field.addEventListener('pointerdown', (event) => {
+    if (mobileLayout.matches && !input.disabled) event.preventDefault();
+  });
+  field.addEventListener('click', () => openNumberSlider(input));
+  input.addEventListener('keydown', (event) => {
+    if (mobileLayout.matches && event.key === 'Enter') {
+      event.preventDefault();
+      openNumberSlider(input);
+    }
+  });
+});
+slider.addEventListener('input', () => {
+  sliderValue.value = slider.value;
+  sliderValue.setCustomValidity('');
+});
+sliderValue.addEventListener('input', () => {
+  sliderValue.setCustomValidity('');
+  const value = numberValue(sliderValue);
+  if (Number.isFinite(value) && value >= Number(slider.min) && value <= sliderUpperLimit) {
+    updateSliderRange(value);
+  }
+});
+sliderForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const value = numberValue(sliderValue);
+  const valid = Number.isFinite(value) && value >= Number(slider.min) && value <= sliderUpperLimit;
+  const exceedsHydrogenOxygenLimit = sliderTarget === inputs.oxygen && hydrogenEnabled()
+    && value > Number(inputs.oxygen.dataset.max);
+  sliderValue.setCustomValidity(valid ? '' : exceedsHydrogenOxygenLimit ? hydrogenOxygenWarning : 'Enter a number within the allowed range.');
+  if (!sliderForm.reportValidity()) return;
+  if (!sliderTarget.disabled && value !== numberValue(sliderTarget)) {
+    sliderTarget.value = format(value);
+    sliderTarget.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  sliderDialog.close();
+});
+sliderDialog.querySelector('.close-button').addEventListener('click', () => sliderDialog.close());
+mobileLayout.addEventListener('change', (event) => {
+  if (!event.matches && sliderDialog.open) sliderDialog.close();
+});
+
 altitudeInput.addEventListener('input', () => {
   altitudeMeters = numberValue(altitudeInput) * (imperial ? metersPerFoot : 1);
   render();
@@ -734,6 +839,40 @@ closeInformationButton.addEventListener('click', () => informationDialog.close()
 
 document.querySelectorAll('[data-footer-dialog]').forEach((button) => {
   const dialog = document.getElementById(button.dataset.footerDialog);
+  button.addEventListener('click', () => dialog.showModal());
+  dialog.querySelector('.close-button').addEventListener('click', () => dialog.close());
+});
+
+// Move the existing controls into mobile panels and restore their original positions on desktop.
+const mobilePanels = [
+  { element: document.querySelector('.settings-column'), destination: document.querySelector('#mobile-settings-dialog') },
+  { element: document.querySelector('.site-footer'), destination: document.querySelector('#mobile-site-dialog') },
+  { element: document.querySelector('.safe-envelope'), destination: document.querySelector('#mobile-envelope') },
+];
+mobilePanels.forEach((panel) => {
+  panel.anchor = document.createComment('Desktop layout position');
+  panel.element.before(panel.anchor);
+});
+function arrangeMobileLayout() {
+  mobilePanels.forEach(({ element, destination, anchor }) => {
+    if (mobileLayout.matches) {
+      destination.append(element);
+    } else {
+      if (destination instanceof HTMLDialogElement && destination.open) destination.close();
+      anchor.after(element);
+    }
+  });
+  if (mobileLayout.matches) {
+    safeEnvelopeOutput.closest('.safe-envelope').setAttribute('aria-live', 'polite');
+  } else {
+    safeEnvelopeOutput.closest('.safe-envelope').removeAttribute('aria-live');
+  }
+}
+mobileLayout.addEventListener('change', arrangeMobileLayout);
+arrangeMobileLayout();
+
+document.querySelectorAll('[data-mobile-dialog]').forEach((button) => {
+  const dialog = document.getElementById(button.dataset.mobileDialog);
   button.addEventListener('click', () => dialog.showModal());
   dialog.querySelector('.close-button').addEventListener('click', () => dialog.close());
 });
