@@ -6,10 +6,10 @@
   <title>ScubaGas – Scuba Diving Gas Mixture Calculator</title>
   <meta name="description" content="Explore scuba diving gas mixtures, oxygen operating depths, gas density and equivalent narcotic depth with ScubaGas.">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="style.css?v=48">
+  <link rel="stylesheet" href="style.css?v=49">
   <script src="vendor/katex/katex.min.js" defer></script>
   <script src="vendor/katex/auto-render.min.js" defer></script>
-  <script src="app.js?v=45" defer></script>
+  <script src="app.js?v=46" defer></script>
 </head>
 <body>
   <main>
@@ -127,6 +127,7 @@
             <div class="boot"></div>
             <div class="tank-callouts" aria-hidden="true"></div>
           </div>
+          <button type="button" class="mobile-only mixture-bar-button" aria-label="Adjust gas mixture" aria-haspopup="dialog" aria-controls="mixture-slider-dialog" title="Adjust gas mixture"></button>
           <div class="legend">
             <span><i class="swatch oxygen"></i> Oxygen</span>
             <span><i class="swatch nitrogen"></i> Nitrogen</span>
@@ -333,6 +334,37 @@
           <button type="reset" class="parameter-reset">Reset defaults</button>
           <button type="submit" class="parameter-apply">Apply</button>
         </div>
+      </form>
+    </dialog>
+    <dialog class="site-dialog" id="mixture-slider-dialog" aria-labelledby="mixture-slider-title">
+      <div class="information-heading">
+        <h2 id="mixture-slider-title">Adjust gas mixture</h2>
+        <button type="button" class="close-button" aria-label="Cancel mixture adjustment">×</button>
+      </div>
+      <div class="mixture-preview" aria-hidden="true">
+        <span class="oxygen" data-mixture-preview="oxygen"></span>
+        <span class="nitrogen" data-mixture-preview="nitrogen"></span>
+        <span class="helium" data-mixture-preview="helium"></span>
+        <span class="hydrogen" data-mixture-preview="hydrogen"></span>
+      </div>
+      <form method="dialog" id="mixture-slider-form">
+        <div class="mixture-adjustment-row" data-mixture-gas="oxygen">
+          <label for="mixture-oxygen">Oxygen (O₂)</label><output for="mixture-oxygen"></output>
+          <input type="range" id="mixture-oxygen" autofocus>
+        </div>
+        <div class="mixture-adjustment-row" data-mixture-gas="nitrogen">
+          <span>Nitrogen (N₂)</span><output aria-label="Nitrogen"></output>
+          <small>Automatically balanced</small>
+        </div>
+        <div class="mixture-adjustment-row" data-mixture-gas="helium" data-technical hidden>
+          <label for="mixture-helium">Helium (He)</label><output for="mixture-helium"></output>
+          <input type="range" id="mixture-helium">
+        </div>
+        <div class="mixture-adjustment-row" data-mixture-gas="hydrogen" data-hydrogen hidden>
+          <label for="mixture-hydrogen">Hydrogen (H₂)</label><output for="mixture-hydrogen"></output>
+          <input type="range" id="mixture-hydrogen">
+        </div>
+        <div class="parameter-actions"><button type="submit" class="parameter-apply" value="apply">Apply</button></div>
       </form>
     </dialog>
     <dialog class="site-dialog" id="number-slider-dialog" aria-labelledby="number-slider-title">

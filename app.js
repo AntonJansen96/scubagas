@@ -609,6 +609,61 @@ function sliderMaximum(input) {
   return Number.isFinite(available) ? Math.min(maximum, Math.max(Number(input.dataset.min), available)) : maximum;
 }
 
+const mixtureSliderDialog = document.querySelector('#mixture-slider-dialog');
+const mixtureSliderRows = Array.from(mixtureSliderDialog.querySelectorAll('[data-mixture-gas]'));
+let mixtureSnapshot;
+
+function refreshMixtureSliders() {
+  mixtureSliderRows.forEach((row) => {
+    const gas = row.dataset.mixtureGas;
+    const input = inputs[gas];
+    const value = numberValue(input);
+    const range = row.querySelector('input[type="range"]');
+    const percent = Number.isFinite(value) ? Math.max(0, value / scale * 100) : 0;
+    row.querySelector('output').textContent = Number.isFinite(value) ? format(value) + (scale === 100 ? '%' : '') : '—';
+    const segment = mixtureSliderDialog.querySelector('[data-mixture-preview="' + gas + '"]');
+    segment.style.flexBasis = format(percent) + '%';
+    segment.textContent = percent >= 12 ? format(percent) + '%' : '';
+    if (range) {
+      range.min = input.dataset.min;
+      range.max = format(sliderMaximum(input));
+      range.step = input.dataset.increment;
+      range.value = Number.isFinite(value) ? format(value) : range.min;
+      range.disabled = input.disabled;
+    }
+  });
+}
+
+document.querySelector('.mixture-bar-button').addEventListener('click', () => {
+  if (!mobileLayout.matches || mixtureSliderDialog.open) return;
+  mixtureSnapshot = Object.fromEntries(Object.entries(inputs).map(([gas, input]) => [gas, input.value]));
+  mixtureSliderDialog.returnValue = '';
+  refreshMixtureSliders();
+  mixtureSliderDialog.showModal();
+});
+mixtureSliderRows.forEach((row) => {
+  const range = row.querySelector('input[type="range"]');
+  if (!range) return;
+  range.addEventListener('input', () => {
+    const input = inputs[row.dataset.mixtureGas];
+    if (input.disabled) return;
+    input.value = range.value;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    refreshMixtureSliders();
+  });
+});
+mixtureSliderDialog.querySelector('.close-button').addEventListener('click', () => mixtureSliderDialog.close('cancel'));
+mixtureSliderDialog.addEventListener('close', () => {
+  if (mixtureSliderDialog.returnValue !== 'apply' && mixtureSnapshot) {
+    Object.entries(mixtureSnapshot).forEach(([gas, value]) => { inputs[gas].value = value; });
+    render();
+  }
+  mixtureSnapshot = null;
+});
+mobileLayout.addEventListener('change', (event) => {
+  if (!event.matches && mixtureSliderDialog.open) mixtureSliderDialog.close('cancel');
+});
+
 function updateSliderRange(value) {
   const increment = Number(sliderTarget.dataset.increment);
   const defaultMaximum = sliderTarget === densityLimitInput ? 10 : imperial ? 330 : 100;

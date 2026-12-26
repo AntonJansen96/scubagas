@@ -255,7 +255,22 @@ a { color: #17668a; }
   .control-heading h2, .mobile-results-title { font-size: 18px; font-weight: 720; }
   .control-heading .units { background: #dce9ec; }
   .control-heading .units span { padding-inline: 7px; }
-  .visual { order: 1; padding: 0; background: transparent; }
+  .visual { order: 1; position: relative; padding: 0; background: transparent; }
+  .mixture-bar-button { position: absolute; inset: 0; padding: 0; border: 0; border-radius: 9px; background: transparent; cursor: pointer; }
+  .mixture-bar-button:active { background: #17323c12; }
+  .mixture-bar-button:focus-visible { outline: 2px solid #277b9c; outline-offset: 3px; }
+  .mixture-preview { display: flex; height: 30px; border-radius: 9px; overflow: hidden; margin: 14px 0; }
+  .mixture-preview span { display: grid; place-items: center; min-width: 0; overflow: hidden; font-size: 13px; font-weight: 750; white-space: nowrap; }
+  .mixture-adjustment-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 3px 8px; padding: 8px 0; border-bottom: 1px solid #d5e4e6; }
+  .mixture-adjustment-row[hidden] { display: none; }
+  .mixture-adjustment-row label, .mixture-adjustment-row > span { font-size: 14px; font-weight: 650; }
+  .mixture-adjustment-row[data-mixture-gas="oxygen"] { --gas-accent: var(--oxygen); }
+  .mixture-adjustment-row[data-mixture-gas="helium"] { --gas-accent: var(--helium); }
+  .mixture-adjustment-row[data-mixture-gas="hydrogen"] { --gas-accent: var(--hydrogen); }
+  .mixture-adjustment-row output { font-size: 22px; letter-spacing: -0.035em; text-align: right; }
+  .mixture-adjustment-row input[type="range"] { grid-column: 1 / -1; width: 100%; height: 34px; margin: 0; accent-color: var(--gas-accent); cursor: pointer; }
+  .mixture-adjustment-row small { grid-column: 1 / -1; color: #4a6670; font-size: 12px; }
+  #mixture-slider-form .parameter-apply { width: 100%; min-height: 44px; }
   .tank { width: 100%; }
   .cylinder { width: 100%; height: 32px; border: 0; border-radius: 9px; flex-direction: row; }
   .cylinder::after { background: none; }
