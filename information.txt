@@ -307,4 +307,4 @@ The result rounds down to the nearest 0.1 m or ft. If the limit is below the est
 
 ## Overall envelope
 
-Information about the overall envelope will be added here.
+The overall envelope combines the applicable oxygen partial-pressure, gas density and narcosis limits in technical mode. Recreational mode uses the oxygen limit and recreational depth limit.

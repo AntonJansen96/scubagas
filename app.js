@@ -262,18 +262,20 @@ function narcosisOperatingDepth(narcoticFraction, airNarcoticFraction, end, surf
 }
 
 function safeEnvelope(depths, limits) {
-  if (depths === null) return { text: '—', factor: '' };
+  if (depths === null) return { text: '—', factor: '', factors: [] };
   const depthsByFactor = { 'O₂ MOD': depths.maximum, ...limits };
   const depthLimits = Object.values(depthsByFactor);
   const maximum = Math.min(...depthLimits);
   if (depths.minimum === null || depthLimits.includes(null) || maximum < depths.minimum) {
-    return { text: 'No depth range', factor: '' };
+    return { text: 'No depth range', factor: '', factors: [] };
   }
-  const factor = Object.keys(depthsByFactor).filter((name) => depthsByFactor[name] === maximum).join(' + ');
+  const factors = Object.keys(depthsByFactor).filter((name) => depthsByFactor[name] === maximum);
+  const factor = factors.join(' + ');
   return {
     text: depths.minimum.toFixed(1) + ' – ' + maximum.toFixed(1) + (imperial ? ' ft' : ' m'),
     maximum,
-    factor: (depths.minimum > 0 ? 'Min ppO₂ and ' : '') + factor,
+    factor: (depths.minimum > 0 ? 'min ppO₂ and ' : '') + factor,
+    factors: depths.minimum > 0 ? ['min ppO₂', ...factors] : factors,
   };
 }
 
@@ -360,25 +362,28 @@ function render() {
   densityAtModOutput.textContent = (Number.isFinite(densityAtMod) ? densityAtMod.toFixed(2) : '—') + ' g/L at MOD' + densityStatus;
   const envelopeLimitsValid = Number.isFinite(densityLimit) && numberValid(endInput) && Number.isFinite(endMeters);
   const recreationalDepthLimit = imperial ? 130 : 40;
-  const technicalLimits = { 'Max END': narcosisDepth, 'Gas density': densityDepth };
+  const technicalLimits = { 'max END': narcosisDepth, 'gas density': densityDepth };
   const envelope = technical
-    ? (envelopeLimitsValid ? safeEnvelope(depths, technicalLimits) : { text: '—', factor: '' })
-    : safeEnvelope(depths, depths?.maximum === recreationalDepthLimit ? {} : { 'Recreational depth limit': recreationalDepthLimit });
+    ? (envelopeLimitsValid ? safeEnvelope(depths, technicalLimits) : { text: '—', factor: '', factors: [] })
+    : safeEnvelope(depths, depths?.maximum === recreationalDepthLimit ? {} : { 'recreational depth limit': recreationalDepthLimit });
   safeEnvelopeOutput.textContent = envelope.text;
-  let limitingText = envelope.factor ? 'Limited by: ' + envelope.factor : '';
+  const limitingFactors = new Set(envelope.factors);
+  const limitingText = !technical && envelope.factor ? 'Limited by: ' + envelope.factor : '';
   decoDepth.hidden = !technical || !valid || values[0] / scale * 100 <= parameters.decoThreshold;
   if (!decoDepth.hidden && envelopeLimitsValid && depths?.decoMaximum != null && depths.minimum !== null && narcosisDepth !== null && densityDepth !== null) {
     const decoEnvelopeRange = safeEnvelope({ minimum: depths.minimum, maximum: depths.decoMaximum }, technicalLimits);
     if (decoEnvelopeRange.factor) {
+      decoEnvelopeRange.factors.forEach((factor) => limitingFactors.add(factor));
       const decoEnvelope = document.createElement('span');
       decoEnvelope.className = 'deco-depth';
       decoEnvelope.textContent = ' (' + decoEnvelopeRange.maximum.toFixed(1) + (imperial ? ' ft' : ' m') + ')';
       safeEnvelopeOutput.append(decoEnvelope);
-      if (decoEnvelopeRange.factor !== envelope.factor) {
-        limitingText = (envelope.factor ? 'Working: ' + envelope.factor + ' · ' : '') + 'Deco: ' + decoEnvelopeRange.factor;
-      }
     }
   }
+  const factorOutputs = { 'min ppO₂': minimum, 'O₂ MOD': maximum, 'max END': narcosisMaximum, 'gas density': densityMaximum };
+  Object.entries(factorOutputs).forEach(([factor, output]) => {
+    output.closest('.result').classList.toggle('limiting-result', technical && limitingFactors.has(factor));
+  });
   envelopeLimit.hidden = !limitingText;
   envelopeLimit.textContent = limitingText;
   saveSharedState(valid);
