@@ -237,7 +237,7 @@ a { color: #17668a; }
   .toolbar .units label { flex: 1; text-align: center; }
   .toolbar .units span { padding: 8px 5px; }
   .presets { display: block; min-width: 0; padding: 0; margin: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-  .hydrogen-notice:not([hidden]) { display: block; margin: 0; padding: 9px 12px; border: 1px solid #d5c6e8; border-radius: 9px; background: #ede5f8; color: #624487; font-size: 13px; font-weight: 600; }
+  .hydrogen-notice:not([hidden]) { display: block; margin: 0; padding: 9px 12px; border: 1px solid #d5c6e8; border-radius: 9px; background: #ede5f8; color: #624487; font-size: 14px; font-weight: 600; }
   .presets h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .preset-groups { flex-wrap: nowrap; gap: 8px; align-items: center; }
   .preset-group { display: flex; flex: 0 0 auto; align-items: center; gap: 4px; }

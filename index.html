@@ -6,7 +6,7 @@
   <title>ScubaGas – Scuba Diving Gas Mixture Calculator</title>
   <meta name="description" content="Explore scuba diving gas mixtures, oxygen operating depths, gas density and equivalent narcotic depth with ScubaGas.">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="style.css?v=55">
+  <link rel="stylesheet" href="style.css?v=56">
   <script src="vendor/katex/katex.min.js" defer></script>
   <script src="vendor/katex/auto-render.min.js" defer></script>
   <script src="app.js?v=50" defer></script>
@@ -34,7 +34,7 @@
     </header>
     <section class="presets" aria-labelledby="presets-title">
       <h2 id="presets-title">Common gas mixtures</h2>
-      <p class="mobile-only hydrogen-notice" hidden>Experimental hydrogen mode · Adjust the mixture below.</p>
+      <p class="mobile-only hydrogen-notice" hidden>Experimental H₂ mode · adjust mixture below</p>
       <div class="preset-groups">
         <div class="preset-group air-group">
           <h3>Air <button type="button" class="info-button" data-info="Air" aria-label="Information about Air" aria-haspopup="dialog" aria-controls="information">i</button></h3>
@@ -110,10 +110,10 @@
             </div>
           </div>
         </aside>
-        <button type="button" class="parameters-button" id="open-parameters" aria-haspopup="dialog" aria-controls="parameters-dialog">Parameters</button>
         <form method="dialog" class="mobile-only parameter-actions mobile-settings-actions">
           <button type="submit" class="parameter-apply">Apply</button>
         </form>
+        <button type="button" class="parameters-button" id="open-parameters" aria-haspopup="dialog" aria-controls="parameters-dialog">Parameters</button>
       </div>
       <section class="calculator" aria-label="Gas mixture calculator">
         <div class="visual">
