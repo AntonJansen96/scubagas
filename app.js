@@ -299,12 +299,13 @@ function render() {
   tank.setAttribute('aria-label', 'Tank containing ' + labels.join(', '));
 
   message.textContent = values[0] > 0
-    ? 'Changing oxygen adjusts nitrogen. Changing nitrogen adjusts oxygen.'
+    ? 'Changing oxygen adjusts nitrogen.' + (technical ? ' Changing nitrogen adjusts oxygen.' : '')
     : 'No breathing depth exists without oxygen.';
 }
 
 function update(event) {
   const input = event.target;
+  if (input.disabled) return;
   const complement = input === inputs.nitrogen ? inputs.oxygen : inputs.nitrogen;
   const fixed = input === inputs.helium ? inputs.oxygen : inputs.helium;
   const value = input.valueAsNumber;
@@ -317,15 +318,14 @@ function update(event) {
 }
 
 Object.values(inputs).forEach((input) => input.addEventListener('input', update));
-[inputs.oxygen, inputs.nitrogen].forEach((input) => {
-  input.addEventListener('change', () => {
-    if (technical || !Number.isFinite(input.valueAsNumber)) return;
-    const value = Math.max(Number(input.min), Math.min(Number(input.max), input.valueAsNumber));
-    if (value !== input.valueAsNumber) {
-      input.value = format(value);
-      update({ target: input });
-    }
-  });
+inputs.oxygen.addEventListener('change', () => {
+  const input = inputs.oxygen;
+  if (technical || !Number.isFinite(input.valueAsNumber)) return;
+  const value = Math.max(Number(input.min), Math.min(Number(input.max), input.valueAsNumber));
+  if (value !== input.valueAsNumber) {
+    input.value = format(value);
+    update({ target: input });
+  }
 });
 densityLimitInput.addEventListener('input', render);
 document.querySelectorAll('.number-stepper button').forEach((button) => {
@@ -404,9 +404,11 @@ document.querySelectorAll('input[name="dive-mode"]').forEach((input) => {
   input.addEventListener('change', () => {
     technical = input.value === 'technical';
     updateGasBounds();
-    inputs.helium.disabled = !technical;
-    document.querySelectorAll('#helium-field .number-stepper button').forEach((button) => {
-      button.disabled = !technical;
+    [inputs.nitrogen, inputs.helium].forEach((gas) => {
+      gas.disabled = !technical;
+      gas.closest('.number-field').querySelectorAll('.number-stepper button').forEach((button) => {
+        button.disabled = !technical;
+      });
     });
     document.querySelectorAll('[data-technical]').forEach((group) => {
       group.hidden = !technical;

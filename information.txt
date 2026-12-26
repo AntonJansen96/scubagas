@@ -137,7 +137,7 @@ Dalton's law:
 
 $$P_{\mathrm{N_2}} = F_{\mathrm{N_2}}P$$
 
-When nitrogen is edited, the calculator adjusts oxygen while keeping helium fixed:
+In recreational mode, nitrogen is calculated automatically from oxygen. In technical mode, when nitrogen is edited, the calculator adjusts oxygen while keeping helium fixed:
 
 $$F_{\mathrm{O_2}} = 1 - F_{\mathrm{N_2}} - F_{\mathrm{He}}$$
 

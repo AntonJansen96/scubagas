@@ -151,7 +151,7 @@ h2 { font-size: 22px; margin: 0; letter-spacing: -0.03em; }
 .number-stepper button[data-step="down"]::before { border-top: 4px solid currentColor; }
 .number-field:focus-within { outline: 2px solid #277b9c; outline-offset: 2px; }
 .number-field input:focus { outline: none; }
-#helium-field:has(input:disabled) label { color: #78878c; }
+.inputs > div:has(input:disabled) label { color: #78878c; }
 .number-field:has(input:disabled) { background: #edf1f2; color: #78878c; border-color: #d7dfe1; }
 .number-field:has(input:disabled) span { color: #78878c; }
 .workspace:has(#helium:disabled) .legend .helium { background: #a7b3b7; }

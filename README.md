@@ -18,7 +18,7 @@ Depths are oxygen-based estimates using 0.18–1.4 bar oxygen partial pressure a
 
 ## Dive modes
 
-Recreational mode offers air and common nitrox presets and disables helium input, limits oxygen to 18–40%, and hides minimum operating depth. Technical mode also offers EAN50, EAN100, trimix and heliox presets, enables helium input, and displays an additional oxygen-based decompression MOD at or below 1.6 bar for mixtures containing more than 40% oxygen. Switching back to recreational mode replaces helium with nitrogen and adjusts oxygen to the 18–40% range if needed.
+Recreational mode offers air and common nitrox presets, limits oxygen to 18–40%, calculates nitrogen automatically, disables helium input, and hides minimum operating depth. Technical mode also offers EAN50, EAN100, trimix and heliox presets, enables nitrogen and helium input, and displays an additional oxygen-based decompression MOD at or below 1.6 bar for mixtures containing more than 40% oxygen. Switching back to recreational mode replaces helium with nitrogen and adjusts oxygen to the 18–40% range if needed.
 
 Technical mode also exposes gas density and equivalent narcotic depth (END) limits. The defaults are 5.5 g/L and 30 m. END follows the selected depth units and references air at sea level using EN13319. The narcosis operating depth uses the selected water model and surface pressure to match the narcotic gas partial pressure limit. The gas-density operating depth uses the BS 8547 reference densities at 0°C and 1 bar, scaled by absolute pressure and rounded down to the nearest 0.1 m or ft. Its footer reports density at the working oxygen MOD.
 
