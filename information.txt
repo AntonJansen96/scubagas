@@ -88,9 +88,9 @@ $h$ = altitude in meters
 $288.15\,\mathrm{K}$ = standard sea-level temperature
 $0.0065\,\mathrm{K/m}$ = standard temperature lapse rate
 
-At $h = 0\,\mathrm{m}$, $P_s = 1\,\mathrm{bar}$. At $h = 2000\,\mathrm{m}$, $P_s \approx 0.795\,\mathrm{bar}$. The cap also applies at negative altitudes and avoids a discontinuity near sea level.
+At $h = 0\,\mathrm{m}$, $P_s = 1\,\mathrm{bar}$. At $h = 2000\,\mathrm{m}$, $P_s \approx 0.795\,\mathrm{bar}$. The cap avoids a discontinuity near sea level.
 
-The input range is −500 to 11,000 m (approximately −1,640.42 to 36,089.24 ft). Altitude is converted to meters for the atmospheric equation when imperial units are selected:
+The input range is 0 to 11,000 m (approximately 0 to 36,089.24 ft). Altitude is converted to meters for the atmospheric equation when imperial units are selected:
 
 $$h_{\mathrm{m}} = 0.3048h_{\mathrm{ft}}$$
 

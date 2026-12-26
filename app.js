@@ -127,7 +127,7 @@ function saveSharedState(valid) {
     input: scale === 100 ? 'percent' : 'fraction',
     oxygen: shareNumber(numberValue(inputs.oxygen) / scale * 100),
     helium: shareNumber(numberValue(inputs.helium) / scale * 100),
-    altitude: shareNumber(Math.max(-500, Math.min(11000, altitudeMeters))),
+    altitude: shareNumber(Math.max(0, Math.min(11000, altitudeMeters))),
     end: numberValid(endInput) ? shareNumber(endMeters) : shareDefaults.end,
     density: numberValid(densityLimitInput) ? numberValue(densityLimitInput) : shareDefaults.density,
     water: waterType,
@@ -165,7 +165,7 @@ function restoreSharedState() {
   const helium = isTechnical ? number('helium', 0, 100 - oxygen) : 0;
   inputs.oxygen.value = String(shareNumber(oxygen / 100 * scale));
   inputs.helium.value = String(shareNumber(helium / 100 * scale));
-  altitudeMeters = number('altitude', -500, 11000);
+  altitudeMeters = number('altitude', 0, 11000);
   const sharedEnd = parseDecimal(params.get('end') ?? '');
   endUsesDefault = !Number.isFinite(sharedEnd) || sharedEnd < 0;
   endMeters = endUsesDefault ? (imperial ? 100 * metersPerFoot : 30) : sharedEnd;
@@ -480,6 +480,16 @@ altitudeInput.addEventListener('input', () => {
   render();
 });
 
+altitudeInput.addEventListener('change', () => {
+  const value = numberValue(altitudeInput);
+  if (!Number.isFinite(value)) return;
+  const bounded = Math.max(Number(altitudeInput.dataset.min), Math.min(Number(altitudeInput.dataset.max), value));
+  if (bounded !== value) {
+    altitudeInput.value = format(bounded);
+    altitudeInput.dispatchEvent(new Event('input'));
+  }
+});
+
 document.querySelectorAll('input[name="input-units"]').forEach((input) => {
   input.addEventListener('change', () => {
     const newScale = input.value === 'percent' ? 100 : 1;
@@ -510,7 +520,7 @@ document.querySelectorAll('input[name="depth-units"]').forEach((input) => {
     endInput.value = Number.isFinite(endMeters)
       ? format(endMeters / altitudeFactor)
       : '';
-    altitudeInput.dataset.min = format(-500 / altitudeFactor);
+    altitudeInput.dataset.min = '0';
     altitudeInput.dataset.max = format(11000 / altitudeFactor);
     altitudeInput.value = Number.isFinite(altitudeMeters) ? format(altitudeMeters / altitudeFactor) : '';
     render();
