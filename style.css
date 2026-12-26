@@ -74,7 +74,7 @@ h1 { margin: 0; font-size: clamp(36px, 5vw, 50px); letter-spacing: -0.07em; line
 .technical-setting label { white-space: nowrap; }
 .settings .number-field { padding: 9px; }
 .settings .number-field input { font-size: 16px; }
-.settings .number-field span { font-size: 13px; }
+.settings .number-field span { font-size: 14px; }
 .altitude-setting small { display: block; margin-top: 8px; color: #4a6670; font-size: 14px; }
 .altitude-setting small.error { color: #a12c2c; }
 header p { color: #4a6670; margin: 0; font-size: 16px; line-height: 1.35; text-align: center; transform: translateY(7px); }
@@ -91,6 +91,7 @@ header p { color: #4a6670; margin: 0; font-size: 16px; line-height: 1.35; text-a
 
 @media (min-width: 1051px) {
   .workspace:has(.technical-settings:not([hidden])) .calculator { align-self: stretch; }
+  .results > .result:not(.safe-envelope) h3 { font-size: clamp(13px, calc(5.55cqi + 1px), 16px); }
 }
 
 .visual { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 20px; background: #deedf0; gap: 18px; }
