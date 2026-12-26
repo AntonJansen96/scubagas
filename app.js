@@ -83,6 +83,8 @@ const format = (value) => Number(value.toFixed(8)).toString();
 
 function updateGasBounds() {
   inputs.oxygen.min = technical ? 0 : format(scale * 0.18);
+  inputs.oxygen.max = technical ? scale : format(scale * 0.4);
+  inputs.nitrogen.min = technical ? 0 : format(scale * 0.6);
   inputs.nitrogen.max = technical ? scale : format(scale * 0.82);
 }
 
@@ -257,8 +259,9 @@ function render() {
   message.classList.toggle('error', !valid || values[0] === 0);
 
   if (!valid) {
-    message.textContent = !technical && (values[0] < Number(inputs.oxygen.min) || values[1] > Number(inputs.nitrogen.max))
-      ? 'Recreational mode requires at least ' + inputs.oxygen.min + (scale === 100 ? '% oxygen.' : ' oxygen fraction.')
+    message.textContent = !technical && (values[0] < Number(inputs.oxygen.min) || values[0] > Number(inputs.oxygen.max)
+      || values[1] < Number(inputs.nitrogen.min) || values[1] > Number(inputs.nitrogen.max))
+      ? 'Recreational mode requires ' + inputs.oxygen.min + '–' + inputs.oxygen.max + (scale === 100 ? '% oxygen.' : ' oxygen fraction.')
       : 'Gas amounts must be between 0 and ' + scale + ' and total ' + scale + '.';
     return;
   }
@@ -320,11 +323,9 @@ Object.values(inputs).forEach((input) => input.addEventListener('input', update)
 [inputs.oxygen, inputs.nitrogen].forEach((input) => {
   input.addEventListener('change', () => {
     if (technical || !Number.isFinite(input.valueAsNumber)) return;
-    if (input === inputs.oxygen && input.valueAsNumber < Number(input.min)) {
-      input.value = input.min;
-      update({ target: input });
-    } else if (input === inputs.nitrogen && input.valueAsNumber > Number(input.max)) {
-      input.value = input.max;
+    const value = Math.max(Number(input.min), Math.min(Number(input.max), input.valueAsNumber));
+    if (value !== input.valueAsNumber) {
+      input.value = format(value);
       update({ target: input });
     }
   });
@@ -415,7 +416,9 @@ document.querySelectorAll('input[name="dive-mode"]').forEach((input) => {
     });
     if (!technical) {
       inputs.helium.value = '0';
-      if (inputs.oxygen.valueAsNumber < Number(inputs.oxygen.min)) inputs.oxygen.value = inputs.oxygen.min;
+      if (Number.isFinite(inputs.oxygen.valueAsNumber)) {
+        inputs.oxygen.value = format(Math.max(Number(inputs.oxygen.min), Math.min(Number(inputs.oxygen.max), inputs.oxygen.valueAsNumber)));
+      }
       update({ target: inputs.oxygen });
     } else {
       render();

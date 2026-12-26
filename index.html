@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="style.css?v=2">
   <script src="vendor/katex/katex.min.js" defer></script>
   <script src="vendor/katex/auto-render.min.js" defer></script>
-  <script src="app.js?v=2" defer></script>
+  <script src="app.js?v=3" defer></script>
 </head>
 <body>
   <main>
@@ -140,7 +140,7 @@
             <div>
               <div class="label-row"><label for="oxygen">Oxygen (O₂)</label><button type="button" class="info-button" data-info="Oxygen" aria-label="Information about Oxygen" aria-haspopup="dialog" aria-controls="information">i</button></div>
               <div class="number-field">
-                <input id="oxygen" type="number" min="18" max="100" step="1" value="21">
+                <input id="oxygen" type="number" min="18" max="40" step="1" value="21">
                 <span class="percent-suffix" aria-hidden="true">%</span>
                 <span class="fraction-suffix" aria-hidden="true" hidden>ppO₂</span>
                 <div class="number-stepper">
@@ -152,7 +152,7 @@
             <div>
               <div class="label-row"><label for="nitrogen">Nitrogen (N₂)</label><button type="button" class="info-button" data-info="Nitrogen" aria-label="Information about Nitrogen" aria-haspopup="dialog" aria-controls="information">i</button></div>
               <div class="number-field">
-                <input id="nitrogen" type="number" min="0" max="82" step="1" value="79">
+                <input id="nitrogen" type="number" min="60" max="82" step="1" value="79">
                 <span class="percent-suffix" aria-hidden="true">%</span>
                 <span class="fraction-suffix" aria-hidden="true" hidden>ppN₂</span>
                 <div class="number-stepper">
