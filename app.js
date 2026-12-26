@@ -185,7 +185,7 @@ function render() {
   const oxygenPercent = format(values[0] / scale * 100);
   const heliumPercent = format(values[2] / scale * 100);
   const gasCode = values[2] === 0
-    ? 'EAN' + oxygenPercent
+    ? (oxygenPercent === '21' ? 'Air' : 'EAN' + oxygenPercent)
     : (values[1] === 0 ? 'Heliox ' : 'Trimix ') + oxygenPercent + '/' + heliumPercent;
   const gasGroup = values[2] === 0
     ? (oxygenPercent === '21' ? 'air-group' : 'nitrox-group')
