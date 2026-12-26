@@ -587,7 +587,7 @@ document.querySelectorAll('input[data-increment]').forEach((input) => {
     stepNumber(input, event.key === 'ArrowUp' ? 1 : -1);
   });
 });
-const mobileLayout = window.matchMedia('(max-width: 760px)');
+const mobileLayout = window.matchMedia('(max-width: 1050px)');
 const sliderDialog = document.querySelector('#number-slider-dialog');
 const sliderForm = document.querySelector('#number-slider-form');
 const slider = document.querySelector('#number-slider');
