@@ -6,10 +6,10 @@
   <title>ScubaGas – Scuba Diving Gas Mixture Calculator</title>
   <meta name="description" content="Explore scuba diving gas mixtures, oxygen operating depths, gas density and equivalent narcotic depth with ScubaGas.">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=14">
   <script src="vendor/katex/katex.min.js" defer></script>
   <script src="vendor/katex/auto-render.min.js" defer></script>
-  <script src="app.js?v=13" defer></script>
+  <script src="app.js?v=14" defer></script>
 </head>
 <body>
   <main>
@@ -204,6 +204,7 @@
             <div class="result safe-envelope">
               <h3 id="safe-envelope-title"><span id="envelope-gas-code" class="gas-code air-group">Air</span> overall envelope <button type="button" class="info-button" data-info="Overall envelope" aria-label="Information about Overall envelope" aria-haspopup="dialog" aria-controls="information">i</button></h3>
               <output id="safe-envelope">—</output>
+              <small id="envelope-limit" hidden></small>
             </div>
           </div>
         </div>

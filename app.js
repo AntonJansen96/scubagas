@@ -21,6 +21,7 @@ const densityLimitInput = document.querySelector('#max-gas-density');
 const densityMaximum = document.querySelector('#density-maximum');
 const densityAtModOutput = document.querySelector('#density-at-mod');
 const safeEnvelopeOutput = document.querySelector('#safe-envelope');
+const envelopeLimit = document.querySelector('#envelope-limit');
 const envelopeGasCode = document.querySelector('#envelope-gas-code');
 const parametersDialog = document.querySelector('#parameters-dialog');
 const parametersForm = document.querySelector('#parameters-form');
@@ -180,12 +181,20 @@ function narcosisOperatingDepth(narcoticFraction, airNarcoticFraction, end, surf
   return Math.floor(depth * 10) / 10;
 }
 
-function safeEnvelope(depths, ...depthLimits) {
-  if (depths === null) return '—';
-  if (depths.minimum === null || depths.maximum === null || depthLimits.includes(null)) return 'No depth range';
-  const maximumDepth = Math.min(depths.maximum, ...depthLimits);
-  if (maximumDepth < depths.minimum) return 'No depth range';
-  return depths.minimum.toFixed(1) + ' – ' + maximumDepth.toFixed(1) + (imperial ? ' ft' : ' m');
+function safeEnvelope(depths, limits) {
+  if (depths === null) return { text: '—', factor: '' };
+  const depthsByFactor = { 'O₂ MOD': depths.maximum, ...limits };
+  const depthLimits = Object.values(depthsByFactor);
+  const maximum = Math.min(...depthLimits);
+  if (depths.minimum === null || depthLimits.includes(null) || maximum < depths.minimum) {
+    return { text: 'No depth range', factor: '' };
+  }
+  const factor = Object.keys(depthsByFactor).filter((name) => depthsByFactor[name] === maximum).join(' + ');
+  return {
+    text: depths.minimum.toFixed(1) + ' – ' + maximum.toFixed(1) + (imperial ? ' ft' : ' m'),
+    maximum,
+    factor: (depths.minimum > 0 ? 'Min ppO₂ and ' : '') + factor,
+  };
 }
 
 function showDepth(output, depth, deco = false) {
@@ -271,19 +280,27 @@ function render() {
   densityAtModOutput.textContent = (Number.isFinite(densityAtMod) ? densityAtMod.toFixed(2) : '—') + ' g/L at MOD' + densityStatus;
   const envelopeLimitsValid = Number.isFinite(densityLimit) && numberValid(endInput) && Number.isFinite(endMeters);
   const recreationalDepthLimit = imperial ? 130 : 40;
-  safeEnvelopeOutput.textContent = technical
-    ? (envelopeLimitsValid ? safeEnvelope(depths, narcosisDepth, densityDepth) : '—')
-    : safeEnvelope(depths, recreationalDepthLimit);
+  const technicalLimits = { 'Max END': narcosisDepth, 'Gas density': densityDepth };
+  const envelope = technical
+    ? (envelopeLimitsValid ? safeEnvelope(depths, technicalLimits) : { text: '—', factor: '' })
+    : safeEnvelope(depths, depths?.maximum === recreationalDepthLimit ? {} : { 'Recreational depth limit': recreationalDepthLimit });
+  safeEnvelopeOutput.textContent = envelope.text;
+  let limitingText = envelope.factor ? 'Limited by: ' + envelope.factor : '';
   decoDepth.hidden = !technical || !valid || values[0] / scale * 100 <= parameters.decoThreshold;
   if (!decoDepth.hidden && envelopeLimitsValid && depths?.decoMaximum != null && depths.minimum !== null && narcosisDepth !== null && densityDepth !== null) {
-    const decoEnvelopeMaximum = Math.min(depths.decoMaximum, narcosisDepth, densityDepth);
-    if (decoEnvelopeMaximum >= depths.minimum) {
+    const decoEnvelopeRange = safeEnvelope({ minimum: depths.minimum, maximum: depths.decoMaximum }, technicalLimits);
+    if (decoEnvelopeRange.factor) {
       const decoEnvelope = document.createElement('span');
       decoEnvelope.className = 'deco-depth';
-      decoEnvelope.textContent = ' (' + decoEnvelopeMaximum.toFixed(1) + (imperial ? ' ft' : ' m') + ')';
+      decoEnvelope.textContent = ' (' + decoEnvelopeRange.maximum.toFixed(1) + (imperial ? ' ft' : ' m') + ')';
       safeEnvelopeOutput.append(decoEnvelope);
+      if (decoEnvelopeRange.factor !== envelope.factor) {
+        limitingText = (envelope.factor ? 'Working: ' + envelope.factor + ' · ' : '') + 'Deco: ' + decoEnvelopeRange.factor;
+      }
     }
   }
+  envelopeLimit.hidden = !limitingText;
+  envelopeLimit.textContent = limitingText;
   message.classList.toggle('error', !valid || values[0] === 0);
 
   if (!valid) {
