@@ -429,9 +429,7 @@ function render() {
   });
   tank.setAttribute('aria-label', 'Tank containing ' + labels.join(', '));
 
-  message.textContent = values[0] > 0
-    ? (technical ? 'Changing oxygen or helium adjusts nitrogen.' : 'Changing oxygen adjusts nitrogen.')
-    : 'No breathing depth exists without oxygen.';
+  message.textContent = values[0] > 0 ? '' : 'No breathing depth exists without oxygen.';
 }
 
 function update(event) {

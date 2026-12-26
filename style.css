@@ -46,22 +46,24 @@ h1 { margin: 0; font-size: clamp(36px, 5vw, 50px); letter-spacing: -0.07em; line
 .site-footer button { padding: 0; border: 0; background: transparent; color: #17668a; font: inherit; text-decoration: underline; cursor: pointer; }
 .site-footer button:hover { color: #17323c; }
 .site-footer button:focus-visible { outline: 2px solid #277b9c; outline-offset: 3px; border-radius: 3px; }
-.parameter-group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(110px, 42%); align-items: center; gap: 8px 14px; margin: 20px 0 0; padding: 0; border: 0; }
+#parameters-dialog { padding: 20px; }
+#parameters-form legend { padding: 0; }
+.parameter-group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(110px, 42%); align-items: center; gap: 5px 12px; margin: 12px 0 0; padding: 0; border: 0; }
 .parameter-group[hidden] { display: none; }
-.parameter-group legend { margin-bottom: 8px; font-size: 15px; font-weight: 700; }
+.parameter-group legend { margin-bottom: 5px; font-size: 15px; font-weight: 700; }
 .parameter-group p { grid-column: 1 / -1; margin: 0 0 4px; color: #4a6670; font-size: 13px; }
 .parameter-group label { font-size: 14px; }
-.parameter-group .number-field { margin: 0; padding: 7px 10px; }
+.parameter-group .number-field { margin: 0; padding: 5px 9px; }
 .parameter-group .number-field input { font-size: 16px; }
 .parameter-group .number-field span { font-size: 13px; }
 .parameter-group .parameter-checkbox { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
 .parameter-checkbox input { accent-color: #277b9c; }
-.parameter-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; }
+.parameter-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; }
 .parameter-actions button { padding: 9px 16px; border: 1px solid #c6d9dc; border-radius: 9px; background: #edf4f5; color: inherit; font: 650 14px system-ui, sans-serif; cursor: pointer; }
 .parameter-actions .parameter-apply { background: #277b9c; color: #fff; border-color: #277b9c; }
 .parameter-actions button:focus-visible { outline: 2px solid #277b9c; outline-offset: 3px; }
-.water-options { display: grid; gap: 12px; margin: 20px 0 0; padding: 0; border: 0; }
-.water-options legend { margin-bottom: 12px; font-size: 14px; font-weight: 650; }
+.water-options { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 12px 0 0; padding: 0; border: 0; }
+.water-options legend { margin-bottom: 6px; font-size: 14px; font-weight: 650; }
 .water-options label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .water-options input { accent-color: #277b9c; }
 .altitude-setting, .technical-setting { margin-top: 24px; }
@@ -88,7 +90,7 @@ header p { color: #4a6670; margin: 0; font-size: 16px; line-height: 1.35; text-a
   .workspace:has(.technical-settings:not([hidden])) .calculator { align-self: stretch; }
 }
 
-.visual { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px 20px; background: #deedf0; gap: 24px; }
+.visual { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 20px; background: #deedf0; gap: 18px; }
 .tank { position: relative; width: 120px; display: flex; flex-direction: column; align-items: center; }
 .valve { width: 28px; height: 28px; background: #425c65; border-radius: 4px 4px 0 0; position: relative; }
 .valve::before { content: ""; position: absolute; width: 48px; height: 11px; top: 3px; left: 10px; background: #263f49; border-radius: 4px; }
@@ -112,7 +114,7 @@ header p { color: #4a6670; margin: 0; font-size: 16px; line-height: 1.35; text-a
 .legend span[hidden] { display: none; }
 .swatch { width: 12px; height: 12px; border-radius: 3px; }
 
-.controls { padding: 30px; container-type: inline-size; }
+.controls { padding: 24px 30px; container-type: inline-size; }
 .control-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
 h2 { font-size: 22px; margin: 0; letter-spacing: -0.03em; }
 .units { border: 0; padding: 3px; margin: 0; display: flex; border-radius: 9px; background: #edf4f5; }
@@ -156,7 +158,9 @@ h2 { font-size: 22px; margin: 0; letter-spacing: -0.03em; }
 .inputs > div:has(input:disabled) label { color: #78878c; }
 .number-field:has(input:disabled) { background: #edf1f2; color: #78878c; border-color: #d7dfe1; }
 .number-field:has(input:disabled) span { color: #78878c; }
-.message { font-size: 13px; color: #4a6670; margin: 10px 0 24px; }
+.results { margin-top: 16px; }
+.message { font-size: 13px; color: #4a6670; margin: 10px 0 0; }
+.message:empty { margin: 0; }
 .message.error { color: #a12c2c; }
 .result { position: relative; padding: 16px; background: #edf4f5; border-radius: 11px; container-type: inline-size; }
 .result.limiting-result { box-shadow: inset 0 0 0 2px #e3a23d; }
@@ -188,7 +192,6 @@ a { color: #17668a; }
   .presets { grid-template-columns: 1fr; }
   .workspace { grid-template-columns: 1fr; }
   .settings { padding: 20px; }
-  .water-options { grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 12px; }
 }
 
 @media (max-width: 760px) {
