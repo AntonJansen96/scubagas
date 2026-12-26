@@ -32,8 +32,8 @@ h1 { margin: 0; font-size: clamp(36px, 5vw, 50px); letter-spacing: -0.07em; line
 .preset[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--preset-ink); }
 .preset:focus-visible { outline: 2px solid #277b9c; outline-offset: 3px; }
 .settings { padding: 24px; background: #fff; border: 1px solid #d5e4e6; border-radius: 20px; box-shadow: 0 12px 40px #17323c0a; }
-.settings-column { display: flex; flex-direction: column; align-self: stretch; min-width: 0; gap: 8px; }
-.parameters-button { flex: 1; min-height: 36px; max-height: 56px; margin-top: auto; padding: 8px 16px; border: 1px solid #d5e4e6; border-radius: 14px; background: #fff; color: inherit; font: 650 14px system-ui, sans-serif; cursor: pointer; }
+.settings-column { display: flex; flex-direction: column; min-width: 0; gap: 8px; }
+.parameters-button { min-height: 36px; padding: 8px 16px; border: 1px solid #d5e4e6; border-radius: 14px; background: #fff; color: inherit; font: 650 14px system-ui, sans-serif; cursor: pointer; }
 .parameters-button:hover { background: #dce9ec; }
 .parameters-button:focus-visible { outline: 2px solid #277b9c; outline-offset: 3px; }
 #parameters-dialog, .site-dialog, #information { width: min(480px, calc(100% - 32px)); max-height: calc(100% - 32px); padding: 26px; border: 1px solid #d5e4e6; border-radius: 16px; background: #fff; color: inherit; box-shadow: 0 12px 36px #17323c26; overflow-y: auto; }
@@ -47,6 +47,7 @@ h1 { margin: 0; font-size: clamp(36px, 5vw, 50px); letter-spacing: -0.07em; line
 .site-footer button:hover { color: #17323c; }
 .site-footer button:focus-visible { outline: 2px solid #277b9c; outline-offset: 3px; border-radius: 3px; }
 .parameter-group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(110px, 42%); align-items: center; gap: 8px 14px; margin: 20px 0 0; padding: 0; border: 0; }
+.parameter-group[hidden] { display: none; }
 .parameter-group legend { margin-bottom: 8px; font-size: 15px; font-weight: 700; }
 .parameter-group p { grid-column: 1 / -1; margin: 0 0 4px; color: #4a6670; font-size: 13px; }
 .parameter-group label { font-size: 14px; }
@@ -62,7 +63,6 @@ h1 { margin: 0; font-size: clamp(36px, 5vw, 50px); letter-spacing: -0.07em; line
 .water-options { display: grid; gap: 12px; margin: 20px 0 0; padding: 0; border: 0; }
 .water-options legend { margin-bottom: 12px; font-size: 14px; font-weight: 650; }
 .water-options label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
-.water-option { display: flex; align-items: center; gap: 5px; }
 .water-options input { accent-color: #277b9c; }
 .altitude-setting, .technical-setting { margin-top: 24px; }
 .altitude-setting label, .technical-setting label { display: block; font-size: 14px; font-weight: 650; }
@@ -85,7 +85,7 @@ header p { color: #4a6670; margin: 0; font-size: 16px; line-height: 1.35; text-a
 }
 
 @media (min-width: 881px) {
-  .workspace:has(.parameters-button:not([hidden])) .calculator { align-self: stretch; }
+  .workspace:has(.technical-settings:not([hidden])) .calculator { align-self: stretch; }
 }
 
 .visual { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px 20px; background: #deedf0; gap: 24px; }

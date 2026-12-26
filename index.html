@@ -70,15 +70,6 @@
       <div class="settings-column">
         <aside class="settings" aria-labelledby="settings-title">
           <h2 id="settings-title">Settings</h2>
-          <fieldset class="water-options">
-            <legend>Water type <button type="button" class="info-button" data-info="Water type" aria-label="Information about Water type" aria-haspopup="dialog" aria-controls="information">i</button></legend>
-            <div class="water-option">
-              <label><input type="radio" name="water" value="en13319" checked> EN13319</label>
-              <button type="button" class="info-button" data-info="EN13319" aria-label="Information about EN13319" aria-haspopup="dialog" aria-controls="information">i</button>
-            </div>
-            <label><input type="radio" name="water" value="salt"> Salt water</label>
-            <label><input type="radio" name="water" value="fresh"> Fresh water</label>
-          </fieldset>
           <div class="altitude-setting">
             <div class="label-row"><label for="altitude">Altitude</label><button type="button" class="info-button" data-info="Altitude" aria-label="Information about Altitude" aria-haspopup="dialog" aria-controls="information">i</button></div>
             <div class="number-field">
@@ -116,7 +107,7 @@
             </div>
           </div>
         </aside>
-        <button type="button" class="parameters-button" id="open-parameters" data-technical hidden aria-haspopup="dialog" aria-controls="parameters-dialog">Parameters</button>
+        <button type="button" class="parameters-button" id="open-parameters" aria-haspopup="dialog" aria-controls="parameters-dialog">Parameters</button>
       </div>
       <section class="calculator" aria-label="Gas mixture calculator">
         <div class="visual">
@@ -277,21 +268,27 @@
         <button type="button" class="close-button" id="close-parameters" aria-label="Close parameters">×</button>
       </div>
       <form id="parameters-form">
-        <fieldset class="parameter-group">
+        <fieldset class="water-options">
+          <legend>Water type <button type="button" class="info-button" data-info="Water type" aria-label="Information about Water type" aria-haspopup="dialog" aria-controls="information">i</button></legend>
+          <label><input type="radio" name="water" value="en13319" checked> EN13319</label>
+          <label><input type="radio" name="water" value="salt"> Salt water</label>
+          <label><input type="radio" name="water" value="fresh"> Fresh water</label>
+        </fieldset>
+        <fieldset class="parameter-group" data-technical hidden>
           <legend>Reference gas densities</legend>
           <p>Defaults at 0°C and 1 bar (BS 8547).</p>
           <label for="parameter-oxygen-density">Oxygen (O₂)</label><div class="number-field"><input id="parameter-oxygen-density" name="oxygenDensity" type="number" min="0.0001" step="any" value="1.4102" required><span>g/L</span></div>
           <label for="parameter-nitrogen-density">Nitrogen (N₂)</label><div class="number-field"><input id="parameter-nitrogen-density" name="nitrogenDensity" type="number" min="0.0001" step="any" value="1.2346" required><span>g/L</span></div>
           <label for="parameter-helium-density">Helium (He)</label><div class="number-field"><input id="parameter-helium-density" name="heliumDensity" type="number" min="0.0001" step="any" value="0.1764" required><span>g/L</span></div>
         </fieldset>
-        <fieldset class="parameter-group">
+        <fieldset class="parameter-group" data-technical hidden>
           <legend>Oxygen limits</legend>
           <label for="parameter-min-ppo2">Min ppO₂</label><div class="number-field"><input id="parameter-min-ppo2" name="minPpo2" type="number" min="0.0001" step="any" value="0.18" required><span>bar</span></div>
           <label for="parameter-max-ppo2">Max ppO₂ (working)</label><div class="number-field"><input id="parameter-max-ppo2" name="maxPpo2" type="number" min="0.0001" step="any" value="1.4" required><span>bar</span></div>
           <label for="parameter-deco-ppo2">Max ppO₂ (deco)</label><div class="number-field"><input id="parameter-deco-ppo2" name="decoPpo2" type="number" min="0.0001" step="any" value="1.6" required><span>bar</span></div>
           <label for="parameter-deco-threshold">Show deco MOD above</label><div class="number-field"><input id="parameter-deco-threshold" name="decoThreshold" type="number" min="0" max="100" step="any" value="40" required><span>% O₂</span></div>
         </fieldset>
-        <fieldset class="parameter-group">
+        <fieldset class="parameter-group" data-technical hidden>
           <legend>Narcosis model</legend>
           <label class="parameter-checkbox"><input type="checkbox" name="oxygenNarcotic"> Include oxygen in END (equal weighting)</label>
         </fieldset>

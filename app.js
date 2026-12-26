@@ -45,6 +45,7 @@ function clearParameterErrors() {
 }
 
 document.querySelector('#open-parameters').addEventListener('click', () => {
+  parametersForm.elements.water.value = waterType;
   parameterNumbers.forEach((input) => { input.value = technicalParameters[input.name]; });
   oxygenNarcoticInput.checked = technicalParameters.oxygenNarcotic;
   clearParameterErrors();
@@ -63,7 +64,8 @@ parametersForm.addEventListener('submit', (event) => {
     parametersForm.elements.decoPpo2.setCustomValidity('Deco ppO₂ must be at least working ppO₂.');
   }
   if (!parametersForm.reportValidity()) return;
-  technicalParameters = next;
+  if (technical) technicalParameters = next;
+  waterType = parametersForm.elements.water.value;
   parametersDialog.close();
   render();
 });
@@ -363,13 +365,6 @@ document.querySelectorAll('input[name="depth-units"]').forEach((input) => {
     altitudeInput.min = format(-500 / altitudeFactor);
     altitudeInput.max = format(11000 / altitudeFactor);
     altitudeInput.value = Number.isFinite(altitudeMeters) ? format(altitudeMeters / altitudeFactor) : '';
-    render();
-  });
-});
-
-document.querySelectorAll('input[name="water"]').forEach((input) => {
-  input.addEventListener('change', () => {
-    waterType = input.value;
     render();
   });
 });

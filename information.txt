@@ -48,7 +48,7 @@ The calculator uses the following approximate depth increments (K) for an increa
 
 EN13319 (default):
 $$K = 10\,\mathrm{m/bar}$$
-This pressure-to-depth convention corresponds to the intermediate water density of 1020 kg/m³ used by Shearwater.
+EN13319 is a European standard covering diving depth gauges and combined depth and time measuring devices. Shearwater's EN13319 setting uses a reference water density of 1020 kg/m³, between fresh and salt water. This is the default water type in scubagas. At sea level, 30 m corresponds to 4 bar absolute pressure in this model.
 
 Salt water:
 $$K = \frac{10.0584}{1.01325}\,\mathrm{m/bar} \approx 9.9269\,\mathrm{m/bar}$$
@@ -73,12 +73,6 @@ The calculator approximates sea-level pressure as $P_s = 1\,\mathrm{bar}$ (stand
 [DAN — Establishing a baseline](https://dan.org/alert-diver/article/establishing-a-baseline/)
 
 [Wikipedia — Depth gauge](https://en.wikipedia.org/wiki/Depth_gauge)
-
-## EN13319
-
-EN13319 is a European standard covering diving depth gauges and combined depth and time measuring devices. Shearwater's EN13319 setting uses a reference water density of 1020 kg/m³, between fresh and salt water.
-
-An increase in pressure of 1 bar corresponds to 10 m of depth. This is the default water type in scubagas and provides a convenient pressure-to-depth convention. At sea level, 30 m corresponds to 4 bar absolute pressure in this model.
 
 [Shearwater Perdix — Water type and depth readings](https://shearwater.com/pages/perdix-support)
 
