@@ -2,8 +2,11 @@ const inputs = {
   oxygen: document.querySelector('#oxygen'),
   nitrogen: document.querySelector('#nitrogen'),
   helium: document.querySelector('#helium'),
+  hydrogen: document.querySelector('#hydrogen'),
 };
 const message = document.querySelector('#message');
+const hydrogenOxygenWarning = 'Hydrogen mode requires ≤ 4% O₂ to mitigate combustion risk!';
+let hydrogenWarningTimer;
 const minimum = document.querySelector('#minimum');
 const maximum = document.querySelector('#maximum');
 const decoMaximum = document.querySelector('#deco-maximum');
@@ -27,6 +30,7 @@ const parametersDialog = document.querySelector('#parameters-dialog');
 const parametersForm = document.querySelector('#parameters-form');
 const parameterNumbers = Array.from(parametersForm.querySelectorAll('input[inputmode="decimal"]'));
 const oxygenNarcoticInput = parametersForm.elements.oxygenNarcotic;
+const includeHydrogenInput = parametersForm.elements.includeHydrogen;
 const minimumPpo2Label = document.querySelector('#minimum-ppo2-label');
 const maximumPpo2Label = document.querySelector('#maximum-ppo2-label');
 const decoPpo2Label = document.querySelector('#deco-ppo2-label');
@@ -59,6 +63,7 @@ function readParameters() {
   return {
     ...Object.fromEntries(parameterNumbers.map((input) => [input.name, numberValue(input)])),
     oxygenNarcotic: oxygenNarcoticInput.checked,
+    includeHydrogen: includeHydrogenInput.checked,
   };
 }
 
@@ -71,8 +76,12 @@ function clearParameterErrors() {
 
 document.querySelector('#open-parameters').addEventListener('click', () => {
   parametersForm.elements.water.value = waterType;
-  parameterNumbers.forEach((input) => { input.value = technicalParameters[input.name]; });
+  parameterNumbers.forEach((input) => {
+    const value = technicalParameters[input.name];
+    input.value = value === defaultParameters[input.name] ? input.defaultValue : value;
+  });
   oxygenNarcoticInput.checked = technicalParameters.oxygenNarcotic;
+  includeHydrogenInput.checked = technicalParameters.includeHydrogen;
   clearParameterErrors();
   parametersDialog.showModal();
 });
@@ -93,10 +102,17 @@ parametersForm.addEventListener('submit', (event) => {
     parametersForm.elements.decoPpo2.setCustomValidity('Deco ppO₂ must be at least working ppO₂.');
   }
   if (!parametersForm.reportValidity()) return;
+  const enableHydrogen = technical && next.includeHydrogen && !hydrogenEnabled();
   if (technical) technicalParameters = next;
   waterType = parametersForm.elements.water.value;
   parametersDialog.close();
-  render();
+  updateHydrogenControls();
+  if (enableHydrogen) {
+    inputs.oxygen.value = format(0.03 * scale);
+    inputs.helium.value = format(0.59 * scale);
+    inputs.hydrogen.value = format(0.38 * scale);
+  }
+  update({ target: inputs.oxygen });
 });
 
 let scale = 100;
@@ -113,7 +129,7 @@ const format = (value) => Number(value.toFixed(8)).toString();
 const shareNumber = (value) => Number(value.toPrecision(15));
 const shareDefaults = {
   mode: 'recreational', units: 'metric', input: 'percent',
-  oxygen: 21, helium: 0, altitude: 0, end: 30, density: 5.2,
+  oxygen: 21, helium: 0, hydrogen: 0, altitude: 0, end: 30, density: 5.2,
   water: 'en13319', ...defaultParameters,
 };
 let restoringState = false;
@@ -127,6 +143,7 @@ function saveSharedState(valid) {
     input: scale === 100 ? 'percent' : 'fraction',
     oxygen: shareNumber(numberValue(inputs.oxygen) / scale * 100),
     helium: shareNumber(numberValue(inputs.helium) / scale * 100),
+    hydrogen: shareNumber(numberValue(inputs.hydrogen) / scale * 100),
     altitude: shareNumber(Math.max(0, Math.min(11000, altitudeMeters))),
     end: numberValid(endInput) ? shareNumber(endMeters) : shareDefaults.end,
     density: numberValid(densityLimitInput) ? numberValue(densityLimitInput) : shareDefaults.density,
@@ -161,10 +178,13 @@ function restoreSharedState() {
   select('dive-mode', mode);
   select('depth-units', units);
   select('input-units', inputUnits);
-  const oxygen = number('oxygen', isTechnical ? 0 : 18, isTechnical ? 100 : 40);
+  const includeHydrogen = isTechnical && params.get('includeHydrogen') === 'true';
+  const oxygen = Math.min(includeHydrogen ? 4 : 100, number('oxygen', isTechnical ? 0 : 18, isTechnical ? 100 : 40));
   const helium = isTechnical ? number('helium', 0, 100 - oxygen) : 0;
+  const hydrogen = includeHydrogen ? number('hydrogen', 0, 100 - oxygen - helium) : 0;
   inputs.oxygen.value = String(shareNumber(oxygen / 100 * scale));
   inputs.helium.value = String(shareNumber(helium / 100 * scale));
+  inputs.hydrogen.value = String(shareNumber(hydrogen / 100 * scale));
   altitudeMeters = number('altitude', 0, 11000);
   const sharedEnd = parseDecimal(params.get('end') ?? '');
   endUsesDefault = !Number.isFinite(sharedEnd) || sharedEnd < 0;
@@ -178,20 +198,39 @@ function restoreSharedState() {
     input.name, number(input.name, Number(input.dataset.min ?? -Infinity), Number(input.dataset.max ?? Infinity)),
   ]));
   technicalParameters.oxygenNarcotic = params.get('oxygenNarcotic') === 'true';
+  technicalParameters.includeHydrogen = includeHydrogen;
   if (technicalParameters.minPpo2 > technicalParameters.maxPpo2 || technicalParameters.maxPpo2 > technicalParameters.decoPpo2) {
     technicalParameters.minPpo2 = defaultParameters.minPpo2;
     technicalParameters.maxPpo2 = defaultParameters.maxPpo2;
     technicalParameters.decoPpo2 = defaultParameters.decoPpo2;
   }
+  updateHydrogenControls();
   restoringState = false;
   update({ target: inputs.oxygen });
 }
 
 function updateGasBounds() {
   inputs.oxygen.dataset.min = technical ? 0 : format(scale * 0.18);
-  inputs.oxygen.dataset.max = technical ? scale : format(scale * 0.4);
+  inputs.oxygen.dataset.max = hydrogenEnabled() ? format(scale * 0.04) : technical ? scale : format(scale * 0.4);
   inputs.nitrogen.dataset.min = technical ? 0 : format(scale * 0.6);
   inputs.nitrogen.dataset.max = technical ? scale : format(scale * 0.82);
+}
+
+function hydrogenEnabled() {
+  return technical && technicalParameters.includeHydrogen;
+}
+
+function updateHydrogenControls() {
+  const enabled = hydrogenEnabled();
+  updateGasBounds();
+  document.querySelectorAll('[data-hydrogen]').forEach((element) => { element.hidden = !enabled; });
+  inputs.hydrogen.disabled = !enabled;
+  inputs.hydrogen.closest('.number-field').querySelectorAll('button').forEach((button) => { button.disabled = !enabled; });
+  presets.forEach((preset) => { preset.disabled = enabled; });
+  if (!enabled) inputs.hydrogen.value = '0';
+  if (enabled && numberValue(inputs.oxygen) > Number(inputs.oxygen.dataset.max)) {
+    inputs.oxygen.value = inputs.oxygen.dataset.max;
+  }
 }
 
 endInput.addEventListener('input', () => {
@@ -239,9 +278,10 @@ function operatingDepths(fraction, pressure, parameters) {
   };
 }
 
-function gasDensityPerBar(oxygen, nitrogen, helium, parameters) {
+function gasDensityPerBar(oxygen, nitrogen, helium, hydrogen, parameters) {
   // BS 8547 reference densities at 0°C and 1 bar, in g/L.
-  return oxygen * parameters.oxygenDensity + nitrogen * parameters.nitrogenDensity + helium * parameters.heliumDensity;
+  // Hydrogen uses an ideal-gas reference density at the same conditions.
+  return oxygen * parameters.oxygenDensity + nitrogen * parameters.nitrogenDensity + helium * parameters.heliumDensity + hydrogen * parameters.hydrogenDensity;
 }
 
 function densityOperatingDepth(densityPerBar, limit, surface) {
@@ -295,17 +335,22 @@ function showDepth(output, depth, deco = false) {
 }
 
 function render() {
+  clearTimeout(hydrogenWarningTimer);
   const parameters = technical ? technicalParameters : defaultParameters;
   const values = Object.values(inputs).map((input) => numberValue(input));
   const valid = Object.values(inputs).every(numberValid)
     && Math.abs(values.reduce((sum, value) => sum + value, 0) - scale) < 1e-7;
   const oxygenPercent = format(values[0] / scale * 100);
   const heliumPercent = format(values[2] / scale * 100);
-  const isAir = values[2] === 0 && Number(oxygenPercent) >= 20 && Number(oxygenPercent) <= 21;
-  const gasCode = values[2] === 0
+  const hydrogenMode = hydrogenEnabled();
+  const hasHydrogen = hydrogenMode && values[3] > 0;
+  const isAir = !hasHydrogen && values[2] === 0 && Number(oxygenPercent) >= 20 && Number(oxygenPercent) <= 21;
+  const gasCode = hasHydrogen
+    ? (values[1] === 0 && values[2] > 0 ? 'Hydreliox' : 'Hydrogen mix')
+    : values[2] === 0
     ? (isAir ? 'Air' : 'EAN' + oxygenPercent)
     : (values[1] === 0 ? 'Heliox ' : 'Trimix ') + oxygenPercent + '/' + heliumPercent;
-  const gasGroup = values[2] === 0
+  const gasGroup = hasHydrogen ? 'hydrogen-group' : values[2] === 0
     ? (isAir ? 'air-group' : 'nitrox-group')
     : (values[1] === 0 ? 'heliox-group' : 'trimix-group');
   envelopeGasCode.textContent = valid ? gasCode : '';
@@ -314,7 +359,7 @@ function render() {
   tank.style.visibility = valid ? '' : 'hidden';
 
   presets.forEach((preset) => {
-    const matches = valid
+    const matches = valid && !hydrogenEnabled()
       && Math.abs(values[0] / scale * 100 - Number(preset.dataset.oxygen)) < 1e-7
       && Math.abs(values[2] / scale * 100 - Number(preset.dataset.helium)) < 1e-7;
     preset.setAttribute('aria-pressed', String(matches));
@@ -334,7 +379,8 @@ function render() {
   showDepth(minimum, depths?.minimum ?? null);
   showDepth(maximum, depths?.maximum ?? null);
   showDepth(decoMaximum, depths?.decoMaximum ?? null, true);
-  const narcoticFraction = (values[1] + (parameters.oxygenNarcotic ? values[0] : 0)) / scale;
+  const narcoticFraction = (values[1] + (parameters.oxygenNarcotic ? values[0] : 0)) / scale
+    + values[3] / scale * parameters.hydrogenPotency;
   const airNarcoticFraction = parameters.oxygenNarcotic ? 1 : 0.79;
   const narcosisDepth = valid && numberValid(endInput)
     ? narcosisOperatingDepth(narcoticFraction, airNarcoticFraction, endMeters, pressure)
@@ -350,7 +396,7 @@ function render() {
     ? (endAtModMeters <= endMeters ? ' ✅' : ' ⚠️')
     : '';
   const endAtMod = Number.isFinite(endAtModMeters) ? (endAtModMeters / (imperial ? metersPerFoot : 1)).toFixed(1) : '—';
-  endAtModOutput.textContent = endAtMod + (imperial ? ' ft' : ' m') + ' END at MOD' + endStatus;
+  endAtModOutput.textContent = (hasHydrogen ? 'Est. ' : '') + endAtMod + (imperial ? ' ft' : ' m') + ' END at MOD' + endStatus;
   const mixtureDensity = valid ? gasDensityPerBar(...values.map((value) => value / scale), parameters) : null;
   const densityLimit = numberValid(densityLimitInput) ? numberValue(densityLimitInput) : NaN;
   const densityDepth = mixtureDensity === null ? null : densityOperatingDepth(mixtureDensity, densityLimit, pressure);
@@ -390,7 +436,11 @@ function render() {
   message.classList.toggle('error', !valid || values[0] === 0);
 
   if (!valid) {
-    message.textContent = !technical && (values[0] < Number(inputs.oxygen.dataset.min) || values[0] > Number(inputs.oxygen.dataset.max)
+    message.textContent = hydrogenEnabled() && values[0] > Number(inputs.oxygen.dataset.max)
+      ? hydrogenOxygenWarning
+      : hydrogenEnabled() && !numberValid(inputs.oxygen)
+      ? 'Hydrogen mode requires 0–' + inputs.oxygen.dataset.max + (scale === 100 ? '% oxygen.' : ' oxygen fraction.')
+      : !technical && (values[0] < Number(inputs.oxygen.dataset.min) || values[0] > Number(inputs.oxygen.dataset.max)
       || values[1] < Number(inputs.nitrogen.dataset.min) || values[1] > Number(inputs.nitrogen.dataset.max))
       ? 'Recreational mode requires ' + inputs.oxygen.dataset.min + '–' + inputs.oxygen.dataset.max + (scale === 100 ? '% oxygen.' : ' oxygen fraction.')
       : 'Gas amounts must be between 0 and ' + scale + ' and total ' + scale + '.';
@@ -400,7 +450,7 @@ function render() {
   const labels = [];
   const callouts = [];
   let layerStart = 0;
-  ['nitrogen', 'helium', 'oxygen'].forEach((gas) => {
+  ['nitrogen', 'helium', 'hydrogen', 'oxygen'].forEach((gas) => {
     const percent = numberValue(inputs[gas]) / scale * 100;
     const label = document.querySelector('#tank-' + gas);
     document.querySelector('.gas.' + gas).style.flexBasis = percent + '%';
@@ -411,7 +461,7 @@ function render() {
       callouts.push({ gas, percent, position: Math.max(4, Math.min(94, layerStart + percent / 2)) });
     }
     layerStart += percent;
-    labels.push(label.textContent + ' ' + gas);
+    if (gas !== 'hydrogen' || hydrogenEnabled()) labels.push(label.textContent + ' ' + gas);
   });
   // Space adjacent small-gas labels so their badges never overlap.
   for (let index = 1; index < callouts.length; index++) {
@@ -435,9 +485,8 @@ function render() {
 function update(event) {
   const input = event.target;
   if (input.disabled) return;
-  const fixed = input === inputs.helium ? inputs.oxygen : inputs.helium;
   const value = numberValue(input);
-  const remaining = scale - value - numberValue(fixed);
+  const remaining = scale - numberValue(inputs.oxygen) - numberValue(inputs.helium) - numberValue(inputs.hydrogen);
   inputs.nitrogen.value = Number.isFinite(remaining) && remaining >= -1e-10
     && value >= Number(input.dataset.min) && value <= Number(input.dataset.max)
     ? format(Math.max(0, remaining))
@@ -445,10 +494,64 @@ function update(event) {
   render();
 }
 
-[inputs.oxygen, inputs.helium].forEach((input) => input.addEventListener('input', update));
+function flashHydrogenOxygenWarning() {
+  clearTimeout(hydrogenWarningTimer);
+  message.textContent = hydrogenOxygenWarning;
+  message.classList.add('error');
+  hydrogenWarningTimer = setTimeout(render, 2500);
+}
+
+function updateHydrogenMixture(event) {
+  const input = event.target;
+  if (!hydrogenEnabled() || input.disabled) {
+    update(event);
+    return;
+  }
+
+  const requested = numberValue(input);
+  if (!Number.isFinite(requested)) {
+    const otherTotal = Object.values(inputs)
+      .filter((gas) => gas !== input)
+      .reduce((sum, gas) => sum + numberValue(gas), 0);
+    input.value = format(Math.max(0, scale - otherTotal));
+    input.select();
+    update(event);
+    return;
+  }
+
+  const exceedsOxygenLimit = input === inputs.oxygen && requested > Number(input.dataset.max);
+  let maximum;
+  let balance;
+  let remaining;
+  if (input === inputs.oxygen) {
+    maximum = Math.min(Number(input.dataset.max), scale - numberValue(inputs.hydrogen));
+    balance = inputs.helium;
+    remaining = scale - numberValue(inputs.hydrogen);
+  } else if (input === inputs.helium) {
+    maximum = scale - numberValue(inputs.oxygen);
+    balance = inputs.hydrogen;
+    remaining = maximum;
+  } else {
+    maximum = scale - numberValue(inputs.oxygen) - numberValue(inputs.nitrogen);
+    balance = inputs.helium;
+    remaining = maximum;
+  }
+
+  const value = Number(format(Math.max(0, Math.min(maximum, requested))));
+  if (value !== requested) input.value = format(value);
+  const available = Math.max(0, remaining - value);
+  // Oxygen and helium consume nitrogen first. Hydrogen exchanges directly with helium.
+  balance.value = input === inputs.hydrogen
+    ? format(available)
+    : format(Math.min(numberValue(balance), available));
+  update(event);
+  if (exceedsOxygenLimit) flashHydrogenOxygenWarning();
+}
+
+[inputs.oxygen, inputs.helium, inputs.hydrogen].forEach((input) => input.addEventListener('input', updateHydrogenMixture));
 inputs.oxygen.addEventListener('change', () => {
   const input = inputs.oxygen;
-  if (technical || !Number.isFinite(numberValue(input))) return;
+  if ((technical && !hydrogenEnabled()) || !Number.isFinite(numberValue(input))) return;
   const value = Math.max(Number(input.dataset.min), Math.min(Number(input.dataset.max), numberValue(input)));
   if (value !== numberValue(input)) {
     input.value = format(value);
@@ -464,6 +567,9 @@ function stepNumber(input, direction) {
   const max = Number(input.dataset.max ?? Infinity);
   input.value = format(Math.max(min, Math.min(max, next)));
   input.dispatchEvent(new Event('input'));
+  if (input === inputs.oxygen && hydrogenEnabled() && direction > 0 && Number(format(next)) > max) {
+    flashHydrogenOxygenWarning();
+  }
 }
 
 document.querySelectorAll('.number-stepper button').forEach((button) => {
@@ -482,7 +588,6 @@ altitudeInput.addEventListener('input', () => {
   altitudeMeters = numberValue(altitudeInput) * (imperial ? metersPerFoot : 1);
   render();
 });
-
 altitudeInput.addEventListener('change', () => {
   const value = numberValue(altitudeInput);
   if (!Number.isFinite(value)) return;
@@ -507,7 +612,8 @@ document.querySelectorAll('input[name="input-units"]').forEach((input) => {
     updateGasBounds();
     document.querySelectorAll('.percent-suffix').forEach((suffix) => { suffix.hidden = scale !== 100; });
     document.querySelectorAll('.fraction-suffix').forEach((suffix) => { suffix.hidden = scale !== 1; });
-    render();
+    if (hydrogenEnabled()) updateHydrogenMixture({ target: inputs.helium });
+    else render();
   });
 });
 
@@ -534,7 +640,7 @@ presets.forEach((preset) => {
   preset.addEventListener('click', () => {
     const oxygen = Number(preset.dataset.oxygen);
     const helium = Number(preset.dataset.helium);
-    if (!technical && preset.closest('[data-technical]')) return;
+    if (hydrogenEnabled() || (!technical && preset.closest('[data-technical]'))) return;
     inputs.oxygen.value = format(oxygen / 100 * scale);
     inputs.helium.value = format(helium / 100 * scale);
     inputs.nitrogen.value = format((100 - oxygen - helium) / 100 * scale);
@@ -545,7 +651,8 @@ presets.forEach((preset) => {
 document.querySelectorAll('input[name="dive-mode"]').forEach((input) => {
   input.addEventListener('change', () => {
     technical = input.value === 'technical';
-    updateGasBounds();
+    if (!technical) technicalParameters.includeHydrogen = false;
+    updateHydrogenControls();
     inputs.helium.disabled = !technical;
     inputs.helium.closest('.number-field').querySelectorAll('.number-stepper button').forEach((button) => {
       button.disabled = !technical;
@@ -558,10 +665,8 @@ document.querySelectorAll('input[name="dive-mode"]').forEach((input) => {
       if (Number.isFinite(numberValue(inputs.oxygen))) {
         inputs.oxygen.value = format(Math.max(Number(inputs.oxygen.dataset.min), Math.min(Number(inputs.oxygen.dataset.max), numberValue(inputs.oxygen))));
       }
-      update({ target: inputs.oxygen });
-    } else {
-      render();
     }
+    update({ target: inputs.oxygen });
   });
 });
 

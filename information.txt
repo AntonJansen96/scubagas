@@ -117,13 +117,13 @@ $F_{\mathrm{O_2}}$ = oxygen fraction
 $P$ = ambient absolute pressure (bar)
 $P_{\mathrm{O_2}}$ = oxygen partial pressure (bar)
 
-The sum of the three gas fractions must equal one:
+The sum of the gas fractions must equal one (hydrogen is zero unless enabled):
 
-$$F_{\mathrm{O_2}} + F_{\mathrm{N_2}} + F_{\mathrm{He}} = 1$$
+$$F_{\mathrm{O_2}} + F_{\mathrm{N_2}} + F_{\mathrm{He}} + F_{\mathrm{H_2}} = 1$$
 
-The calculator adjusts nitrogen when oxygen changes:
+Nitrogen makes up the remainder of the mixture:
 
-$$F_{\mathrm{N_2}} = 1 - F_{\mathrm{O_2}} - F_{\mathrm{He}}$$
+$$F_{\mathrm{N_2}} = 1 - F_{\mathrm{O_2}} - F_{\mathrm{He}} - F_{\mathrm{H_2}}$$
 
 The tank visualization represents each gas as a fraction of the tank height.
 
@@ -137,9 +137,9 @@ Dalton's law:
 
 $$P_{\mathrm{N_2}} = F_{\mathrm{N_2}}P$$
 
-Nitrogen is calculated automatically from oxygen and helium. In recreational mode, helium is zero:
+Nitrogen is calculated automatically from oxygen, helium and hydrogen. In recreational mode, helium and hydrogen are zero:
 
-$$F_{\mathrm{N_2}} = 1 - F_{\mathrm{O_2}} - F_{\mathrm{He}}$$
+$$F_{\mathrm{N_2}} = 1 - F_{\mathrm{O_2}} - F_{\mathrm{He}} - F_{\mathrm{H_2}}$$
 
 The calculator displays oxygen, nitrogen narcosis and gas density depth limits. Decompression planning is pending.
 
@@ -153,15 +153,23 @@ Dalton's law:
 
 $$P_{\mathrm{He}} = F_{\mathrm{He}}P$$
 
-When helium is edited, nitrogen is adjusted while oxygen remains fixed:
+When helium is edited, nitrogen normally adjusts while oxygen remains fixed. In hydrogen mode, helium can also displace hydrogen once nitrogen reaches zero. The nitrogen fraction is calculated as:
 
-$$F_{\mathrm{N_2}} = 1 - F_{\mathrm{O_2}} - F_{\mathrm{He}}$$
+$$F_{\mathrm{N_2}} = 1 - F_{\mathrm{O_2}} - F_{\mathrm{He}} - F_{\mathrm{H_2}}$$
 
 Changing helium alone leaves the oxygen-based depth limits unchanged when oxygen stays constant, but it affects the gas-density depth limit. Trimix and heliox presets use oxygen/helium percentages, with nitrogen making up the remainder in trimix.
 
 [DAN — Breathing gases](https://dan.org/alert-diver/article/breathing-gases/)
 
 [Wikipedia — Breathing gas](https://en.wikipedia.org/wiki/Breathing_gas)
+
+## Hydrogen
+
+Hydrogen (H₂) has been used experimentally for extremely deep dives. It reduces gas density but can have narcotic effects and creates serious ignition and explosion hazards when mixed with oxygen. The 0–4% oxygen input range is a calculator constraint and does not establish a safe mixture or safe blending procedure.
+
+ScubaGas estimates hydrogen mixture density using a reference density of 0.0888 g/L at 0°C and 1 bar (ideal gas approximation). Oxygen depth limits use the same partial-pressure model as other mixtures. In hydrogen mode, the narcosis model uses an adjustable experimental relative potency of hydrogen (default 0.20 relative to nitrogen). The overall envelope includes this estimated narcosis limit alongside oxygen partial-pressure and gas density limits. Hydreliox contains oxygen, helium and hydrogen. For other hydrogen mixtures, nitrogen is the remaining percentage. Increasing oxygen consumes nitrogen first, then helium. Increasing helium consumes nitrogen first, then hydrogen. Hydrogen exchanges directly with helium. Decreasing oxygen or helium increases nitrogen. The inputs are constrained so all four fractions total 100%.
+
+[Mitchell et al. — The first deep rebreather dive using hydrogen (2024)](https://pmc.ncbi.nlm.nih.gov/articles/PMC11065502/)
 
 ## Minimum operating depth
 
@@ -249,7 +257,7 @@ The ScubaGas default is 5.2 g/L. Research summarized by DAN recommends 5.2 g/L a
 
 ## Max END
 
-END means equivalent narcotic depth. This setting specifies an equivalent depth on air at sea level using EN13319, with a default of 30 m or 100 ft. Nitrogen alone is counted by default. Parameters also allows oxygen and nitrogen to be counted equally.
+END means equivalent narcotic depth. This setting specifies an equivalent depth on air at sea level using EN13319, with a default of 30 m or 100 ft. Nitrogen is the reference gas. Parameters allows oxygen to be counted equally with nitrogen and adjusts the relative potency of hydrogen.
 
 For example, a 30 m END corresponds to a nitrogen partial pressure of 3.16 bar in the nitrogen-only model. The same END under the combined nitrogen and oxygen model corresponds to 4.0 bar of those gases together.
 
@@ -259,13 +267,17 @@ For example, a 30 m END corresponds to a nitrogen partial pressure of 3.16 bar i
 
 ## Narcosis
 
-The narcosis depth limit estimates the deepest depth at which the mixture has the same narcotic gas partial pressure as air at the selected maximum END. By default the model counts nitrogen alone. With oxygen enabled in Parameters, oxygen and nitrogen are equally weighted, and helium is excluded in both models.
+The narcosis depth limit estimates the deepest depth at which the mixture has the same narcotic gas partial pressure as air at the selected maximum END. Nitrogen has a relative narcotic potency of 1, helium is assigned 0, and oxygen is assigned 0 or 1 depending on Parameters. When hydrogen is present, the selected relative potency of hydrogen is also included.
 
 $$P_{\mathrm{narc,max}} = F_{\mathrm{narc,air}}\left(1+\frac{\mathrm{END}_{\mathrm{m}}}{10}\right)\,\mathrm{bar}$$
 
 $F_{\mathrm{narc,air}} = 0.79$ for nitrogen alone, or $1.0$ when oxygen is included.
 
-The selected water model and surface pressure convert that partial pressure limit into an operating depth:
+The weighted narcotic fraction is calculated as:
+
+$$F_{\mathrm{narc}}=F_{\mathrm{N_2}}+w_{\mathrm{O_2}}F_{\mathrm{O_2}}+w_{\mathrm{H_2}}F_{\mathrm{H_2}}$$
+
+The hydrogen weight defaults to 0.20, based on experimental human data and with substantial uncertainty because hydrogen can have different neuropsychological effects from nitrogen. The selected water model and surface pressure convert that partial pressure limit into an operating depth:
 
 $$d_{\max}=K\left(\frac{P_{\mathrm{narc,max}}}{F_{\mathrm{narc}}}-P_s\right)$$
 
@@ -277,6 +289,22 @@ The footer shows the END at the displayed working oxygen MOD using the selected 
 
 [DAN Europe — Depth, narcosis and training agencies](https://alertdiver.eu/en_US/articles/rapture-of-the-tech-depth-narcosis-and-training-agencies/)
 
+## Hydrogen narcosis
+
+The default relative narcotic potency of hydrogen is 0.20, with nitrogen defined as 1.00. This adjustable model assumes additive, pressure-linear narcotic effects for educational comparison.
+
+COMEX HYDRA IV (1984, report p. 52) estimated the relative potency of hydrogen at 0.21 from arithmetic performance and 0.15 from number similarity tests. HYDRA V (1986, section 6) reported an average of approximately 0.16 across three cognitive tests and cited an earlier estimate of 0.25. These were small experimental human studies; reported symptoms and subjective impairment varied. A 2015 review lists a higher estimate of 0.60 based on lipid solubility.
+
+Hydrogen can also cause perceptual disturbances and hallucinations. Its relative potency is uncertain and depends on exposure conditions. The weighted END estimate is an experimental approximation and has not been validated as a safe operating limit for hydrogen diving.
+
+[COMEX — HYDRA IV (1984)](https://hal.univ-brest.fr/hal-04510148)
+
+[COMEX — HYDRA V (1986)](https://hal.univ-brest.fr/hal-04512454)
+
+[Rostain and Balon — Neurochemical basis of inert gas narcosis (2006)](https://pubmed.ncbi.nlm.nih.gov/16869533/)
+
+[Clark — Inert gas narcosis and underwater activities (2015)](https://pmc.ncbi.nlm.nih.gov/articles/PMC4337274/)
+
 ## Gas density
 
 Gas density is mass per unit volume. Because gases compress as pressure increases, density increases with depth. Denser breathing gas increases the work of breathing and can contribute to carbon dioxide retention, which can impair performance underwater. Helium has a much lower reference density than nitrogen or oxygen.
@@ -286,10 +314,11 @@ The calculator defaults to dry gas reference values at 0°C and 1 bar from BS 85
 Oxygen: 1.4102 g/L
 Nitrogen: 1.2346 g/L
 Helium: 0.1764 g/L
+Hydrogen: 0.0888 g/L (ideal-gas approximation at the same conditions)
 
 The reference mixture density is the weighted sum of the component densities:
 
-$$\rho_1 = \rho_{\mathrm{O_2}}F_{\mathrm{O_2}} + \rho_{\mathrm{N_2}}F_{\mathrm{N_2}} + \rho_{\mathrm{He}}F_{\mathrm{He}}$$
+$$\rho_1 = \rho_{\mathrm{O_2}}F_{\mathrm{O_2}} + \rho_{\mathrm{N_2}}F_{\mathrm{N_2}} + \rho_{\mathrm{He}}F_{\mathrm{He}} + \rho_{\mathrm{H_2}}F_{\mathrm{H_2}}$$
 
 At ambient pressure P in bar, the constant-temperature estimate is:
 
@@ -308,3 +337,5 @@ The result rounds down to the nearest 0.1 m or ft. If the limit is below the est
 ## Overall envelope
 
 The overall envelope combines the applicable oxygen partial-pressure, gas density and narcosis limits in technical mode. Recreational mode uses the oxygen limit and recreational depth limit.
+
+In hydrogen mode, the envelope also includes an experimental hydrogen narcosis estimate using the relative potency selected in Parameters. The resulting range does not establish a safe diving depth.

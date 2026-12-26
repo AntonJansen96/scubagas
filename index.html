@@ -6,10 +6,10 @@
   <title>ScubaGas – Scuba Diving Gas Mixture Calculator</title>
   <meta name="description" content="Explore scuba diving gas mixtures, oxygen operating depths, gas density and equivalent narcotic depth with ScubaGas.">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="style.css?v=28">
   <script src="vendor/katex/katex.min.js" defer></script>
   <script src="vendor/katex/auto-render.min.js" defer></script>
-  <script src="app.js?v=18" defer></script>
+  <script src="app.js?v=38" defer></script>
 </head>
 <body>
   <main>
@@ -112,11 +112,12 @@
       </div>
       <section class="calculator" aria-label="Gas mixture calculator">
         <div class="visual">
-          <div class="tank" role="img" aria-label="Tank containing 21% oxygen, 79% nitrogen and 0% helium">
+          <div class="tank" role="img" aria-label="Tank containing 21% oxygen, 79% nitrogen and 0% helium, 0% hydrogen">
             <div class="valve"></div>
             <div class="cylinder">
               <div class="gas nitrogen"><span id="tank-nitrogen">79%</span></div>
               <div class="gas helium"><span id="tank-helium">0%</span></div>
+              <div class="gas hydrogen"><span id="tank-hydrogen">0%</span></div>
               <div class="gas oxygen"><span id="tank-oxygen">21%</span></div>
             </div>
             <div class="boot"></div>
@@ -126,6 +127,7 @@
             <span><i class="swatch oxygen"></i> Oxygen</span>
             <span><i class="swatch nitrogen"></i> Nitrogen</span>
             <span data-technical hidden><i class="swatch helium"></i> Helium</span>
+            <span data-hydrogen hidden><i class="swatch hydrogen"></i> Hydrogen</span>
           </div>
         </div>
         <div class="controls">
@@ -167,6 +169,18 @@
                 <div class="number-stepper">
                   <button type="button" data-step="up" aria-label="Increase helium" disabled></button>
                   <button type="button" data-step="down" aria-label="Decrease helium" disabled></button>
+                </div>
+              </div>
+            </div>
+            <div id="hydrogen-field" data-hydrogen hidden>
+              <div class="label-row"><label for="hydrogen">Hydrogen (H₂)</label><button type="button" class="info-button" data-info="Hydrogen" aria-label="Information about Hydrogen" aria-haspopup="dialog" aria-controls="information">i</button></div>
+              <div class="number-field">
+                <input id="hydrogen" type="text" inputmode="decimal" data-min="0" data-max="100" data-increment="1" value="0" disabled>
+                <span class="percent-suffix" aria-hidden="true">%</span>
+                <span class="fraction-suffix" aria-hidden="true" hidden>ppH₂</span>
+                <div class="number-stepper">
+                  <button type="button" data-step="up" aria-label="Increase hydrogen" disabled></button>
+                  <button type="button" data-step="down" aria-label="Decrease hydrogen" disabled></button>
                 </div>
               </div>
             </div>
@@ -272,11 +286,16 @@
           <label><input type="radio" name="water" value="fresh"> Fresh</label>
         </fieldset>
         <fieldset class="parameter-group" data-technical hidden>
+          <legend>Gas options</legend>
+          <label class="parameter-checkbox"><input type="checkbox" name="includeHydrogen"> Include H₂ (experimental)</label>
+        </fieldset>
+        <fieldset class="parameter-group" data-technical hidden>
           <legend>Reference gas densities</legend>
           <p>Defaults at 0°C and 1 bar (BS 8547).</p>
           <label for="parameter-oxygen-density">Oxygen (O₂)</label><div class="number-field"><input id="parameter-oxygen-density" name="oxygenDensity" type="text" inputmode="decimal" data-min="0.0001" value="1.4102" required><span>g/L</span></div>
           <label for="parameter-nitrogen-density">Nitrogen (N₂)</label><div class="number-field"><input id="parameter-nitrogen-density" name="nitrogenDensity" type="text" inputmode="decimal" data-min="0.0001" value="1.2346" required><span>g/L</span></div>
           <label for="parameter-helium-density">Helium (He)</label><div class="number-field"><input id="parameter-helium-density" name="heliumDensity" type="text" inputmode="decimal" data-min="0.0001" value="0.1764" required><span>g/L</span></div>
+          <label for="parameter-hydrogen-density">Hydrogen (H₂)</label><div class="number-field"><input id="parameter-hydrogen-density" name="hydrogenDensity" type="text" inputmode="decimal" data-min="0.0001" value="0.0888" required><span>g/L</span></div>
         </fieldset>
         <fieldset class="parameter-group" data-technical hidden>
           <legend>Oxygen limits</legend>
@@ -287,6 +306,7 @@
         </fieldset>
         <fieldset class="parameter-group" data-technical hidden>
           <legend>Narcosis model</legend>
+          <div class="label-row"><label for="parameter-hydrogen-potency">H₂ relative narcotic potency</label><button type="button" class="info-button" data-info="Hydrogen narcosis" aria-label="Information about Hydrogen narcosis" aria-haspopup="dialog" aria-controls="information">i</button></div><div class="number-field"><input id="parameter-hydrogen-potency" name="hydrogenPotency" type="text" inputmode="decimal" data-min="0" value="0.20" required><span>× N₂</span></div>
           <label class="parameter-checkbox"><input type="checkbox" name="oxygenNarcotic"> Include oxygen in END (equal weighting)</label>
         </fieldset>
         <div class="parameter-actions">
