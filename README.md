@@ -1,35 +1,101 @@
 # ScubaGas
 
-An educational tool for exploring scuba diving gas mixtures.
+[scubagas.com](https://scubagas.com/) is an educational, browser-based calculator for exploring recreational and technical scuba diving gas mixtures, their properties and estimated operating limits.
+
+The calculator is written in plain HTML, CSS and JavaScript. All calculations run locally in the browser. No account, cookies, analytics or tracking scripts are required.
 
 ## Run locally
 
-From this repository:
+From the repository root:
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open http://127.0.0.1:8000.
+Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). No installation or build step is required. The files can be served by any static web host. The public website is hosted on Cloudflare, with production deployed from the `main` branch.
 
-The site uses plain HTML, CSS and JavaScript. The same files can be deployed to any static web host and served under a custom domain.
+## Features
 
-Depths are oxygen-based estimates using 0.18–1.4 bar oxygen partial pressure and one of three pressure-to-depth conventions: EN13319 (default, 10 m per bar), salt water (approximately 9.9269 m per bar), or fresh water (approximately 10.2277 m per bar). Surface pressure is set to 1 bar at zero altitude. At nonzero altitudes, it uses the standard tropospheric atmosphere model converted to bar and capped at 1 bar (-500 to 11,000 m or equivalent in feet). Altitude input follows the selected unit system; the model uses metres internally. Minimum depths round up and maximum depths round down to the nearest 0.1 m or ft. Oxygen, nitrogen and helium fractions always total 100% for valid mixtures. The calculator is intended for education only.
+- Recreational and technical diving modes.
+- Metric and imperial depths, with gas composition entered as percentages or fractions.
+- Common air, nitrox, trimix and heliox presets, with a colour-coded tank visualization.
+- Altitude and water-type settings.
+- Oxygen partial-pressure, gas density and equivalent narcotic depth (END) estimates.
+- Combined operating envelope with limiting factors highlighted.
+- Experimental hydrogen support in technical mode.
+- Shareable calculator settings and built-in information dialogs with formulas and references.
 
 ## Dive modes
 
-Recreational mode offers air and common nitrox presets, limits oxygen to 18–40%, calculates nitrogen automatically, disables helium input, and hides the separate minimum operating depth result. Its overall envelope combines the oxygen-based depth limits with a 40 m metric or 130 ft imperial maximum depth. Technical mode also offers EAN50, EAN100, trimix and heliox presets, enables helium input with nitrogen calculated automatically, and displays an additional oxygen-based decompression MOD at or below 1.6 bar for mixtures containing more than 40% oxygen. Switching back to recreational mode replaces helium with nitrogen and adjusts oxygen to the 18–40% range if needed.
+### Recreational
 
-Technical mode also exposes gas density and equivalent narcotic depth (END) limits. The defaults are 5.2 g/L and 30 m or 100 ft. END follows the selected depth units and references air at sea level using EN13319. The narcosis operating depth uses the selected water model and surface pressure to match the narcotic gas partial pressure limit. The gas-density operating depth uses the BS 8547 reference densities at 0°C and 1 bar, scaled by absolute pressure and rounded down to the nearest 0.1 m or ft. Its footer reports density at the working oxygen MOD.
+Air, EAN32 and EAN36 presets are available. Oxygen is restricted to 18–40% and nitrogen is calculated automatically. Helium and hydrogen inputs are hidden. The operating envelope combines oxygen-based limits with a maximum recreational depth of 40 m or 130 ft. The separate minimum operating depth result is hidden.
 
-The Parameters dialog allows users to select the water type in either mode. Technical mode additionally allows users to change the reference component densities, minimum, working and decompression oxygen partial pressure thresholds, the oxygen fraction above which the decompression MOD is displayed, and whether oxygen is counted equally with nitrogen in END. Nitrogen alone is the default. Apply updates the selected parameters for the current page session; Reset defaults restores the original values in the dialog before applying. Recreational mode uses the standard gas calculation defaults and the selected water type.
+### Technical
 
-## Sharing settings
+Technical mode adds EAN50, EAN100, trimix and heliox presets and enables helium input. Nitrogen makes up the remainder of the mixture. The default oxygen partial-pressure thresholds are 0.18 bar minimum, 1.4 bar working maximum and 1.6 bar decompression maximum. The decompression MOD is displayed for mixtures above 40% oxygen by default.
 
-Copy the browser address to share the current valid mixture, modes, units, water type, altitude, gas limits and applied parameters. The settings are encoded in the URL fragment, processed locally, and restored when the link is opened. Default values are omitted. Decimal input uses periods consistently, with commas automatically converted to periods.
+The default maximum gas density is 5.2 g/L and maximum END is 30 m or 100 ft. The overall envelope combines the oxygen, density and narcosis constraints. Amber outlines identify the result cards that limit the range, including the minimum oxygen partial pressure for hypoxic mixtures and applicable decompression limits.
 
-## Information text
+### Experimental hydrogen
 
-Edit `information.txt` to change the content displayed by the information icons. Each topic begins with a `## Topic name` heading. Keep those headings unchanged. Blank lines separate paragraphs, and Write named source links on their own line as `[Source title](https://example.com)`. Save the file and click an information icon again to see the revised text.
+Enable **Include H₂ (experimental)** in Parameters. This loads a mixture of 3% oxygen, 59% helium and 38% hydrogen, with nitrogen initially zero. Oxygen is restricted to 0–4%, the common gas presets are disabled, and the inputs automatically balance all four gas fractions to 100%.
 
-Write inline mathematics between single dollar signs, for example `$P_s = 1$`. Place display equations between double dollar signs, for example `$$P = P_s + \frac{d}{K}$$`. KaTeX renders the LaTeX notation locally.
+Hydrogen density and relative narcotic potency are adjustable. The default reference density is 0.0888 g/L at 0°C and 1 bar. The experimental END model uses a default hydrogen potency of 0.20 relative to nitrogen, with references available in the information dialog. The oxygen, density and estimated END limits contribute to the operating envelope.
+
+The oxygen input restriction does not establish a safe hydrogen mixture or blending procedure. The hydrogen model is experimental and its estimates are not validated operating limits.
+
+## Calculation models
+
+Ambient pressure is calculated from surface pressure and depth using the selected water convention.
+
+| Water type | Depth per bar |
+| --- | ---: |
+| EN13319 (default) | 10 m |
+| Salt | approximately 9.9269 m |
+| Fresh | approximately 10.2277 m |
+
+Surface pressure is 1 bar at zero altitude. Elsewhere, the calculator uses the standard tropospheric atmosphere model, converted to bar and capped at 1 bar. Altitude is restricted to 0–11,000 m, or the equivalent in feet.
+
+Oxygen partial pressure follows Dalton's law. Minimum operating depths round up and maximum operating depths round down to the nearest 0.1 m or ft.
+
+The gas density estimate uses the fraction-weighted component reference densities at 0°C and 1 bar, scaled by absolute pressure.
+
+| Gas | Reference density (g/L) |
+| --- | ---: |
+| Oxygen | 1.4102 |
+| Nitrogen | 1.2346 |
+| Helium | 0.1764 |
+| Hydrogen | 0.0888 |
+
+The first three defaults follow BS 8547. Hydrogen uses an ideal-gas approximation.
+
+END is referenced to air at sea level using EN13319. Nitrogen has a relative narcotic potency of 1, helium 0, and oxygen 0 by default or 1 when included in the model. Hydrogen uses its configurable experimental potency when present.
+
+## Parameters and sharing
+
+Parameters contains water type in both modes. Technical mode additionally exposes hydrogen inclusion, reference gas densities, oxygen thresholds, decompression MOD display threshold, hydrogen narcotic potency and oxygen inclusion in END. Apply saves the selected parameters. Reset defaults restores the original values in the dialog before applying.
+
+Copy the browser address to share the valid mixture, dive mode, units, water type, altitude, gas limits and applied parameters. Settings are encoded in the URL fragment, processed locally and restored on opening the link. Default values are omitted. Decimal input uses periods, with commas automatically converted to periods.
+
+## Project structure
+
+| File | Purpose |
+| --- | --- |
+| `index.html` | Calculator interface, dialogs and metadata |
+| `style.css` | Responsive layout and visual styling |
+| `app.js` | Calculations, input handling, rendering and URL state |
+| `information.txt` | Explanations, formulas and source references |
+| `vendor/katex/` | Locally bundled KaTeX for rendering equations |
+
+To edit the information dialogs, change `information.txt`. Each topic starts with a `## Topic name` heading matching its information button. Blank lines separate paragraphs. Put named source links on their own line using `[Source title](https://example.com)`. Write inline LaTeX between single dollar signs and display equations between double dollar signs. Save the file and reopen the information dialog to see changes.
+
+## Author and feedback
+
+Created by [Anton Jansen](https://www.linkedin.com/in/antonjansen96), with AI assistance implementing the website. The concept, design, menu choices and underlying calculations are his own.
+
+Report feedback or suspected calculation errors through [GitHub issues](https://github.com/AntonJansen96/scubagas/issues).
+
+## Disclaimer
+
+ScubaGas is for educational purposes only. Its calculations use simplified models and user-selected parameters. Results do not establish that a dive is safe. Actual dive planning requires additional considerations, including decompression, gas reserves, equipment, training and environmental conditions.
