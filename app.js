@@ -1008,7 +1008,7 @@ const depthChartDialog = document.querySelector('#depth-chart-dialog');
 const depthChartPlot = document.querySelector('#depth-chart-plot');
 const depthChartSlider = document.querySelector('#depth-chart-slider');
 const depthChartLegend = document.querySelector('#depth-chart-legend');
-const depthChartBounds = { left: 48, right: 346, top: 24, bottom: 207 };
+const depthChartBounds = { left: 32, right: 339, top: 24, bottom: 216 };
 let activeDepthChart = null;
 
 function chartDepthTicks(maximum) {
@@ -1071,7 +1071,7 @@ function chartBackground(model, y) {
     <rect x="${left}" y="${top}" width="${width}" height="${bottom - top}" fill="url(#end-gradient)"/>`;
   }
   function band(from, to, type, label) {
-    const centered = model.kind === 'oxygen' && !(type === 'deco' && model.oxygenFraction > 0.5);
+    const centered = model.kind === 'oxygen' && !(type === 'deco' && model.oxygenFraction > 0.35);
     const x = centered ? (left + right) / 2 : left + 8;
     const anchor = centered ? 'middle' : 'start';
     return `<g class="zone-${type}">
@@ -1111,7 +1111,7 @@ function drawDepthChart(model, state, selectedDepth) {
   depthChartPlot.innerHTML = [
     '<title>' + model.label + ' versus depth</title>',
     chartBackground(model, y),
-    ...valueTicks.map((value) => '<line class="depth-chart-grid" x1="' + left + '" x2="' + right + '" y1="' + y(value) + '" y2="' + y(value) + '"/><text class="depth-chart-tick" x="' + (left - 7) + '" y="' + (y(value) + 4) + '" text-anchor="end">' + chartNumber(value, 1) + '</text>'),
+    ...valueTicks.map((value) => '<line class="depth-chart-grid" x1="' + left + '" x2="' + right + '" y1="' + y(value) + '" y2="' + y(value) + '"/><text class="depth-chart-tick" x="' + (left - 5) + '" y="' + (y(value) + 4) + '" text-anchor="end">' + chartNumber(value, 1) + '</text>'),
     ...depthTicks.map((depth) => '<line class="depth-chart-grid" x1="' + x(depth) + '" x2="' + x(depth) + '" y1="' + top + '" y2="' + bottom + '"/><text class="depth-chart-tick" x="' + x(depth) + '" y="' + (bottom + 17) + '" text-anchor="middle">' + chartNumber(depth, 1) + '</text>'),
     '<path class="depth-chart-axis" fill="none" d="M' + left + ' ' + top + 'V' + bottom + 'H' + right + '"/>',
     '<text class="depth-chart-axis-label" x="' + left + '" y="13">' + model.label + ' (' + model.unit + ')</text>',
