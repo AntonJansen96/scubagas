@@ -128,7 +128,15 @@ let waterType = document.querySelector('input[name="water"]:checked').value;
 let technical = false;
 const presets = document.querySelectorAll('.preset');
 
-const format = (value) => Number(value.toFixed(8)).toString();
+const format = (value) => Math.abs(value) < 1e-8 ? String(value) : Number(value.toFixed(8)).toString();
+
+// Shift the decimal point without rounding a small fraction to eight places.
+function convertGas(value, from, to) {
+  if (from === to || !Number.isFinite(value)) return value;
+  const [digits, exponent = 0] = String(value).split('e');
+  return Number(digits + 'e' + (Number(exponent) + (to === 100 ? 2 : -2)));
+}
+
 const shareNumber = (value) => Number(value.toPrecision(15));
 const shareDefaults = {
   mode: 'recreational', units: 'metric', input: 'percent',
@@ -144,9 +152,9 @@ function saveSharedState(valid) {
     mode: technical ? 'technical' : 'recreational',
     units: imperial ? 'imperial' : 'metric',
     input: scale === 100 ? 'percent' : 'fraction',
-    oxygen: shareNumber(numberValue(inputs.oxygen) / scale * 100),
-    helium: shareNumber(numberValue(inputs.helium) / scale * 100),
-    hydrogen: shareNumber(numberValue(inputs.hydrogen) / scale * 100),
+    oxygen: convertGas(numberValue(inputs.oxygen), scale, 100),
+    helium: convertGas(numberValue(inputs.helium), scale, 100),
+    hydrogen: convertGas(numberValue(inputs.hydrogen), scale, 100),
     altitude: shareNumber(Math.max(0, Math.min(11000, altitudeMeters))),
     end: numberValid(endInput) ? shareNumber(endMeters) : shareDefaults.end,
     density: numberValid(densityLimitInput) ? numberValue(densityLimitInput) : shareDefaults.density,
@@ -182,19 +190,18 @@ function restoreSharedState() {
   select('depth-units', units);
   select('input-units', inputUnits);
   const includeHydrogen = isTechnical && params.get('includeHydrogen') === 'true';
-  const oxygen = Math.min(includeHydrogen ? 4 : 100, number('oxygen', isTechnical ? 0 : 18, isTechnical ? 100 : 40));
-  const helium = isTechnical ? number('helium', 0, 100 - oxygen) : 0;
-  const hydrogen = includeHydrogen ? number('hydrogen', 0, 100 - oxygen - helium) : 0;
-  inputs.oxygen.value = String(shareNumber(oxygen / 100 * scale));
-  inputs.helium.value = String(shareNumber(helium / 100 * scale));
-  inputs.hydrogen.value = String(shareNumber(hydrogen / 100 * scale));
+  // Check the combined mixture in update(), including its floating-point tolerance.
+  // Never substitute a different gas when a shared amount exceeds the remainder.
+  for (const gas of ['oxygen', 'helium', 'hydrogen']) {
+    const enabled = gas === 'oxygen' || (gas === 'helium' ? isTechnical : includeHydrogen);
+    const value = enabled && params.has(gas) ? parseDecimal(params.get(gas)) : shareDefaults[gas];
+    inputs[gas].value = Number.isFinite(value) ? String(convertGas(value, 100, scale)) : '';
+  }
   altitudeMeters = number('altitude', 0, 11000);
   const sharedEnd = parseDecimal(params.get('end') ?? '');
   endUsesDefault = !Number.isFinite(sharedEnd) || sharedEnd < 0;
   endMeters = endUsesDefault ? (imperial ? 100 * metersPerFoot : 30) : sharedEnd;
-  const depthFactor = imperial ? metersPerFoot : 1;
-  altitudeInput.value = format(altitudeMeters / depthFactor);
-  endInput.value = format(endMeters / depthFactor);
+  displayDepthSettings();
   densityLimitInput.value = String(number('density', 0));
   waterType = choice('water', ['en13319', 'salt', 'fresh']);
   technicalParameters = Object.fromEntries(parameterNumbers.map((input) => [
@@ -232,14 +239,14 @@ function updateHydrogenControls() {
   presets.forEach((preset) => { preset.disabled = enabled; });
   document.querySelector('.hydrogen-notice').hidden = !enabled;
   if (!enabled) inputs.hydrogen.value = '0';
-  if (enabled && numberValue(inputs.oxygen) > Number(inputs.oxygen.dataset.max)) {
+  if (!restoringState && enabled && numberValue(inputs.oxygen) > Number(inputs.oxygen.dataset.max)) {
     inputs.oxygen.value = inputs.oxygen.dataset.max;
   }
 }
 
 endInput.addEventListener('input', () => {
   const value = numberValue(endInput);
-  endUsesDefault = value === (imperial ? 100 : 30);
+  endUsesDefault = false;
   endMeters = value * (imperial ? metersPerFoot : 1);
   render();
 });
@@ -259,6 +266,16 @@ function surfacePressure() {
   return Math.min(1, 1.01325 * Math.pow(1 - 0.0065 * altitudeMeters / 288.15, 5.25588));
 }
 
+// Correct floating-point noise around exact tenths before directional rounding.
+function roundDepth(depth, up = false) {
+  const tenths = depth * 10;
+  const tolerance = Math.min(0.25, 4 * Number.EPSILON * Math.max(1, Math.abs(tenths)));
+  // NaN signals a calculation outside the supported range. Null means no feasible depth.
+  if (!Number.isFinite(tenths) || Math.abs(tenths) > Number.MAX_SAFE_INTEGER) return NaN;
+  if (tenths < -tolerance) return null;
+  return Math.max(0, up ? Math.ceil(tenths - tolerance) : Math.floor(tenths + tolerance)) / 10;
+}
+
 function operatingDepths(fraction, pressure, parameters) {
   if (fraction <= 0 || pressure === null) return null;
   const percent = fraction * 100;
@@ -268,13 +285,6 @@ function operatingDepths(fraction, pressure, parameters) {
   const minimumDepth = (parameters.minPpo2 * 100 - surfaceOxygen) * depthFactor;
   const maximumDepth = (parameters.maxPpo2 * 100 - surfaceOxygen) * depthFactor;
   const decoLimit = (parameters.decoPpo2 * 100 - surfaceOxygen) * depthFactor;
-  // Correct floating-point noise around exact tenths before directional rounding.
-  const roundDepth = (depth, up = false) => {
-    const tenths = depth * 10;
-    const tolerance = 4 * Number.EPSILON * Math.max(1, Math.abs(tenths));
-    if (!Number.isFinite(tenths) || tenths < -tolerance) return null;
-    return Math.max(0, up ? Math.ceil(tenths - tolerance) : Math.floor(tenths + tolerance)) / 10;
-  };
   return {
     minimum: roundDepth(Math.max(0, minimumDepth), true),
     maximum: roundDepth(maximumDepth),
@@ -290,23 +300,27 @@ function gasDensityPerBar(oxygen, nitrogen, helium, hydrogen, parameters) {
 
 function densityOperatingDepth(densityPerBar, limit, surface) {
   if (surface === null || !Number.isFinite(limit) || limit < densityPerBar * surface) return null;
+  if (!Number.isFinite(densityPerBar) || densityPerBar <= 0) return NaN;
   const depth = depthPerBar() * (limit / densityPerBar - surface);
-  const roundedDepth = Math.floor(depth * 10) / 10;
-  return Number.isFinite(roundedDepth) ? roundedDepth : null;
+  return roundDepth(depth);
 }
 
 function narcosisOperatingDepth(narcoticFraction, airNarcoticFraction, end, surface) {
-  if (surface === null || !Number.isFinite(end) || end < 0) return null;
+  if (surface === null || Number.isNaN(end) || end < 0) return null;
+  if (!Number.isFinite(end / (imperial ? metersPerFoot : 1))) return NaN;
   // Reference END to air at sea level using EN13319.
   const narcoticLimit = airNarcoticFraction * (1 + end / 10);
   if (narcoticFraction === 0) return Infinity;
   const depth = depthPerBar() * (narcoticLimit / narcoticFraction - surface);
-  if (!Number.isFinite(depth) || depth < 0) return null;
-  return Math.floor(depth * 10) / 10;
+  return roundDepth(depth);
 }
 
 function equivalentNarcoticDepth(pressure, narcoticFraction, airNarcoticFraction) {
   return Math.max(0, 10 * (narcoticFraction * pressure / airNarcoticFraction - 1));
+}
+
+function depthText(depth) {
+  return depth >= 10000 ? '≈' + depth.toExponential(2).replace('e+', 'e') : depth.toFixed(1);
 }
 
 function safeEnvelope(depths, limits) {
@@ -320,7 +334,7 @@ function safeEnvelope(depths, limits) {
   const factors = Object.keys(depthsByFactor).filter((name) => depthsByFactor[name] === maximum);
   const factor = factors.join(' + ');
   return {
-    text: depths.minimum.toFixed(1) + ' – ' + maximum.toFixed(1) + (imperial ? ' ft' : ' m'),
+    text: depthText(depths.minimum) + ' – ' + depthText(maximum) + (imperial ? ' ft' : ' m'),
     maximum,
     factor: (depths.minimum > 0 ? 'min ppO₂ and ' : '') + factor,
     factors: depths.minimum > 0 ? ['min ppO₂', ...factors] : factors,
@@ -328,8 +342,16 @@ function safeEnvelope(depths, limits) {
 }
 
 function showDepth(output, depth, deco = false) {
-  output.textContent = depth === null ? '—' : depth.toFixed(1);
-  if (depth !== null) {
+  const button = output.closest('.result').querySelector('.result-chart-button');
+  const fullDepth = Number.isFinite(depth) && depth >= 10000 ? depth.toFixed(1) + (imperial ? ' ft' : ' m') : '';
+  if (!deco) button.removeAttribute('title');
+  if (fullDepth && (!deco || !decoDepth.hidden)) {
+    button.title = deco ? [button.title, fullDepth + ' deco'].filter(Boolean).join(' / ') : fullDepth;
+  }
+  output.textContent = Number.isNaN(depth) ? 'Out of range'
+    : depth === Infinity ? 'No limit' : depth === null ? '—' : depthText(depth);
+  output.classList.toggle('compact-depth', Boolean(fullDepth) || Number.isNaN(depth));
+  if (Number.isFinite(depth)) {
     const unit = document.createElement('span');
     unit.textContent = imperial ? ' ft' : ' m';
     output.append(unit);
@@ -344,9 +366,16 @@ function showDepth(output, depth, deco = false) {
 
 function updateSettingsSummary() {
   const summary = document.querySelector('.mobile-settings-summary');
-  const altitude = numberValid(altitudeInput) ? altitudeInput.value + (imperial ? ' ft' : ' m') : '—';
+  const altitude = numberValid(altitudeInput) ? compactSetting(altitudeInput) + (imperial ? ' ft' : ' m') : '—';
   summary.textContent = '(altitude ' + altitude + ')';
   summary.hidden = false;
+}
+
+function compactSetting(input) {
+  const value = numberValue(input);
+  if (input.value.length <= 7) return input.value;
+  const label = chartNumber(value, value >= 1000 ? 1 : 3);
+  return Number(label) === value ? label : '≈' + label;
 }
 
 function render() {
@@ -358,14 +387,16 @@ function render() {
   updateSettingsSummary();
   clearTimeout(hydrogenWarningTimer);
   Object.values(inputs).forEach((input) => {
+    input.classList.toggle('long-gas-value', input.value.length > 4 || input.value.includes('e'));
+    input.classList.toggle('extra-long-gas-value', input.value.length > 8);
     input.style.setProperty('--gas-value-length', Math.max(1, input.value.length));
   });
   const parameters = technical ? technicalParameters : defaultParameters;
   const values = Object.values(inputs).map((input) => numberValue(input));
   const valid = Object.values(inputs).every(numberValid)
     && Math.abs(values.reduce((sum, value) => sum + value, 0) - scale) < 1e-7;
-  const oxygenPercent = format(values[0] / scale * 100);
-  const heliumPercent = format(values[2] / scale * 100);
+  const oxygenPercent = format(convertGas(values[0], scale, 100));
+  const heliumPercent = format(convertGas(values[2], scale, 100));
   const hydrogenMode = hydrogenEnabled();
   const hasHydrogen = hydrogenMode && values[3] > 0;
   const isAir = !hasHydrogen && values[2] === 0 && Number(oxygenPercent) >= 20 && Number(oxygenPercent) <= 21;
@@ -379,6 +410,7 @@ function render() {
     : (values[1] === 0 ? 'heliox-group' : 'trimix-group');
   envelopeGasCode.textContent = valid ? gasCode : '';
   envelopeGasCode.className = 'gas-code ' + gasGroup;
+  envelopeGasCode.classList.toggle('long-gas-value', gasCode.length > 14 || gasCode.includes('e-'));
   envelopeGasCode.hidden = !valid;
   tank.style.visibility = valid ? '' : 'hidden';
 
@@ -399,28 +431,29 @@ function render() {
   minimumPpo2Label.textContent = 'ppO₂ ≥ ' + format(parameters.minPpo2) + ' bar';
   maximumPpo2Label.querySelector('.ppo2-limit').textContent = '≤ ' + format(parameters.maxPpo2) + ' bar';
   decoPpo2Label.querySelector('.ppo2-limit').textContent = '≤ ' + format(parameters.decoPpo2) + ' bar';
-  const depths = valid ? operatingDepths(values[0] / scale, pressure, parameters) : null;
+  const depths = valid ? operatingDepths(convertGas(values[0], scale, 1), pressure, parameters) : null;
+  decoDepth.hidden = !technical || !valid || values[0] / scale * 100 <= parameters.decoThreshold;
   showDepth(minimum, depths?.minimum ?? null);
   showDepth(maximum, depths?.maximum ?? null);
   showDepth(decoMaximum, depths?.decoMaximum ?? null, true);
   const narcoticFraction = (values[1] + (parameters.oxygenNarcotic ? values[0] : 0)) / scale
     + values[3] / scale * parameters.hydrogenPotency;
   const airNarcoticFraction = parameters.oxygenNarcotic ? 1 : 0.79;
-  const narcosisDepth = valid && numberValid(endInput)
+  const narcosisDepth = valid && pressure !== null
     ? narcosisOperatingDepth(narcoticFraction, airNarcoticFraction, endMeters, pressure)
     : null;
-  if (narcosisDepth === Infinity) {
-    narcosisMaximum.textContent = 'No limit';
-  } else {
-    showDepth(narcosisMaximum, narcosisDepth);
-  }
-  endLimitLabel.textContent = 'END ≤ ' + (numberValid(endInput) ? endInput.value + (imperial ? ' ft' : ' m') : '—');
+  showDepth(narcosisMaximum, narcosisDepth);
+  endLimitLabel.textContent = 'END ≤ ' + (numberValid(endInput) ? compactSetting(endInput) + (imperial ? ' ft' : ' m') : '—');
   const mixtureDensity = valid ? gasDensityPerBar(...values.map((value) => value / scale), parameters) : null;
   const densityLimit = numberValid(densityLimitInput) ? numberValue(densityLimitInput) : NaN;
   const densityDepth = mixtureDensity === null ? null : densityOperatingDepth(mixtureDensity, densityLimit, pressure);
   showDepth(densityMaximum, densityDepth);
-  densityLimitLabel.textContent = 'Density ≤ ' + (Number.isFinite(densityLimit) ? densityLimitInput.value + ' g/L' : '—');
-  depthChartState = valid && pressure !== null ? {
+  densityLimitLabel.textContent = Number.isNaN(densityDepth) ? compactSetting(densityLimitInput) + ' g/L'
+    : 'Density ≤ ' + (Number.isFinite(densityLimit) ? compactSetting(densityLimitInput) + ' g/L' : '—');
+  const outOfRange = Number.isNaN(depths?.minimum) || Number.isNaN(depths?.maximum)
+    || (!decoDepth.hidden && Number.isNaN(depths?.decoMaximum))
+    || (technical && (Number.isNaN(narcosisDepth) || Number.isNaN(densityDepth)));
+  depthChartState = valid && pressure !== null && !outOfRange ? {
     pressure, parameters, depths, narcoticFraction, airNarcoticFraction, mixtureDensity,
     oxygenFraction: values[0] / scale, fractions: values.map((value) => value / scale), hydrogenMode, endMeters: numberValid(endInput) ? endMeters : NaN,
     densityLimit, narcosisDepth, densityDepth, hasHydrogen, gasCode,
@@ -429,14 +462,13 @@ function render() {
   const envelopeLimitsValid = Number.isFinite(densityLimit) && numberValid(endInput) && Number.isFinite(endMeters);
   const recreationalDepthLimit = imperial ? 130 : 40;
   const technicalLimits = { 'max END': narcosisDepth, 'gas density': densityDepth };
-  const envelope = technical
+  const envelope = outOfRange ? { text: 'Out of range', factor: '', factors: [] } : technical
     ? (envelopeLimitsValid ? safeEnvelope(depths, technicalLimits) : { text: '—', factor: '', factors: [] })
     : safeEnvelope(depths, depths?.maximum === recreationalDepthLimit ? {} : { 'recreational depth limit': recreationalDepthLimit });
   safeEnvelopeOutput.textContent = envelope.text;
   const limitingFactors = new Set(envelope.factors);
   let limitingText = envelope.factor ? 'Limited by: ' + envelope.factor : '';
-  decoDepth.hidden = !technical || !valid || values[0] / scale * 100 <= parameters.decoThreshold;
-  if (!decoDepth.hidden && envelopeLimitsValid && depths?.decoMaximum != null && depths.minimum !== null && narcosisDepth !== null && densityDepth !== null) {
+  if (!outOfRange && !decoDepth.hidden && envelopeLimitsValid && depths?.decoMaximum != null && depths.minimum !== null && narcosisDepth !== null && densityDepth !== null) {
     const decoEnvelopeRange = safeEnvelope({ minimum: depths.minimum, maximum: depths.decoMaximum }, technicalLimits);
     if (decoEnvelopeRange.factor) {
       decoEnvelopeRange.factors.forEach((factor) => limitingFactors.add(factor));
@@ -445,7 +477,7 @@ function render() {
       }
       const decoEnvelope = document.createElement('span');
       decoEnvelope.className = 'deco-depth';
-      decoEnvelope.textContent = ' (' + decoEnvelopeRange.maximum.toFixed(1) + (imperial ? ' ft' : ' m') + ')';
+      decoEnvelope.textContent = ' (' + depthText(decoEnvelopeRange.maximum) + (imperial ? ' ft' : ' m') + ')';
       safeEnvelopeOutput.append(decoEnvelope);
     }
   }
@@ -474,10 +506,11 @@ function render() {
   const callouts = [];
   let layerStart = 0;
   ['nitrogen', 'helium', 'hydrogen', 'oxygen'].forEach((gas) => {
-    const percent = numberValue(inputs[gas]) / scale * 100;
+    const percent = convertGas(numberValue(inputs[gas]), scale, 100);
     const label = document.querySelector('#tank-' + gas);
     document.querySelector('.gas.' + gas).style.flexBasis = percent + '%';
     label.textContent = format(percent) + '%';
+    label.classList.toggle('long-gas-value', label.textContent.length > 10);
     const useCallout = percent > 0 && (gas === 'oxygen' ? percent <= 11 : percent < 9);
     label.hidden = percent === 0 || useCallout;
     if (useCallout) {
@@ -510,10 +543,11 @@ function update(event) {
   const input = event.target;
   if (input.disabled) return;
   const value = numberValue(input);
-  const remaining = scale - numberValue(inputs.oxygen) - numberValue(inputs.helium) - numberValue(inputs.hydrogen);
+  const remaining = 100 - convertGas(numberValue(inputs.oxygen), scale, 100)
+    - convertGas(numberValue(inputs.helium), scale, 100) - convertGas(numberValue(inputs.hydrogen), scale, 100);
   inputs.nitrogen.value = Number.isFinite(remaining) && remaining >= -1e-10
     && value >= Number(input.dataset.min) && value <= Number(input.dataset.max)
-    ? format(Math.max(0, remaining))
+    ? String(convertGas(Number(Math.max(0, remaining).toFixed(12)), 100, scale))
     : '';
   render();
 }
@@ -561,7 +595,7 @@ function updateHydrogenMixture(event) {
     remaining = maximum;
   }
 
-  const value = Number(format(Math.max(0, Math.min(maximum, requested))));
+  const value = Math.max(0, Math.min(maximum, requested));
   if (value !== requested) input.value = format(value);
   const available = Math.max(0, remaining - value);
   // Oxygen and helium consume nitrogen first. Hydrogen exchanges directly with helium.
@@ -578,7 +612,7 @@ inputs.oxygen.addEventListener('change', () => {
   if ((technical && !hydrogenEnabled()) || !Number.isFinite(numberValue(input))) return;
   const value = Math.max(Number(input.dataset.min), Math.min(Number(input.dataset.max), numberValue(input)));
   if (value !== numberValue(input)) {
-    input.value = format(value);
+    input.value = String(value);
     update({ target: input });
   }
 });
@@ -713,7 +747,7 @@ function openNumberSlider(input) {
   note.hidden = !note.textContent;
   sliderUnit.textContent = input.closest('.number-field').querySelector('span:not([hidden])')?.textContent ?? '';
   slider.min = format(min);
-  sliderValue.value = format(value);
+  sliderValue.value = String(value);
   sliderValue.setCustomValidity('');
   updateSliderRange(value);
   sliderDialog.showModal();
@@ -756,7 +790,7 @@ sliderForm.addEventListener('submit', (event) => {
   sliderValue.setCustomValidity(valid ? '' : exceedsHydrogenOxygenLimit ? hydrogenOxygenWarning : 'Enter a number within the allowed range.');
   if (!sliderForm.reportValidity()) return;
   if (!sliderTarget.disabled && value !== numberValue(sliderTarget)) {
-    sliderTarget.value = format(value);
+    sliderTarget.value = String(value);
     sliderTarget.dispatchEvent(new Event('input', { bubbles: true }));
   }
   sliderDialog.close();
@@ -807,43 +841,42 @@ document.querySelectorAll('input[name="input-units"]').forEach((input) => {
       gas.dataset.max = newScale;
       gas.dataset.increment = newScale === 100 ? 1 : 0.01;
       if (Number.isFinite(numberValue(gas))) {
-        gas.value = format(numberValue(gas) / scale * newScale);
+        gas.value = String(convertGas(numberValue(gas), scale, newScale));
       }
     });
     scale = newScale;
     updateGasBounds();
     document.querySelectorAll('.percent-suffix').forEach((suffix) => { suffix.hidden = scale !== 100; });
     document.querySelectorAll('.fraction-suffix').forEach((suffix) => { suffix.hidden = scale !== 1; });
-    if (hydrogenEnabled()) updateHydrogenMixture({ target: inputs.helium });
-    else render();
+    render();
   });
 });
 
+function displayDepthSettings() {
+  const factor = imperial ? metersPerFoot : 1;
+  // Keep the stored metres untouched. Only shorten long values in the settings fields.
+  const display = (value) => {
+    if (!Number.isFinite(value)) return '';
+    const text = format(value);
+    return text.length <= 10 ? text : String(Number(value.toPrecision(9)));
+  };
+  altitudeInput.value = display(altitudeMeters / factor);
+  endInput.value = display(endMeters / factor);
+}
+
 document.querySelectorAll('input[name="depth-units"]').forEach((input) => {
   input.addEventListener('change', () => {
-    const unitsChanged = imperial !== (input.value === 'imperial');
     imperial = input.value === 'imperial';
     const altitudeFactor = imperial ? metersPerFoot : 1;
     const defaultEnd = imperial ? 100 : shareDefaults.end;
     if (endUsesDefault) endMeters = defaultEnd * altitudeFactor;
-    if (unitsChanged && !restoringState) {
-      altitudeMeters = Math.round(altitudeMeters / altitudeFactor) * altitudeFactor;
-      if (!endUsesDefault) {
-        const convertedEnd = Math.round(endMeters / altitudeFactor);
-        endMeters = convertedEnd * altitudeFactor;
-        endUsesDefault = convertedEnd === defaultEnd;
-      }
-    }
     const unit = imperial ? 'ft' : 'm';
     altitudeInput.dataset.increment = imperial ? '300' : '100';
     altitudeUnitOutput.textContent = unit;
     endUnitOutput.textContent = unit;
-    endInput.value = Number.isFinite(endMeters)
-      ? format(endMeters / altitudeFactor)
-      : '';
     altitudeInput.dataset.min = '0';
     altitudeInput.dataset.max = format(11000 / altitudeFactor);
-    altitudeInput.value = Number.isFinite(altitudeMeters) ? format(altitudeMeters / altitudeFactor) : '';
+    displayDepthSettings();
     render();
   });
 });
@@ -1053,7 +1086,7 @@ function chartModel(kind, state) {
     kind, label: 'Density', unit: 'g/L', maximum,
     valueAt: (depth) => state.mixtureDensity * pressureAt(depth),
     peakPressure: maximum / state.mixtureDensity,
-    caution: 5.2, danger: 6.3,
+    caution: 5.2, danger: 6.2,
   };
 }
 
@@ -1214,6 +1247,11 @@ function openDepthChart(button) {
   }
   document.querySelector('#depth-chart-content').hidden = !drawn;
   document.querySelector('#depth-chart-empty').hidden = drawn;
+  if (drawn && button.title) {
+    const note = document.querySelector('#depth-chart-note');
+    note.textContent = ('Calculated depth: ' + button.title + '. ' + note.textContent).trim();
+    note.hidden = false;
+  }
   depthChartDialog.showModal();
   depthChartDialog.scrollTop = 0;
 }
