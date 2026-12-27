@@ -6,10 +6,10 @@
   <title>ScubaGas – Scuba Diving Gas Mixture Calculator</title>
   <meta name="description" content="Explore scuba diving gas mixtures, oxygen operating depths, gas density and equivalent narcotic depth with ScubaGas.">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="style.css?v=56">
+  <link rel="stylesheet" href="style.css?v=57">
   <script src="vendor/katex/katex.min.js" defer></script>
   <script src="vendor/katex/auto-render.min.js" defer></script>
-  <script src="app.js?v=51" defer></script>
+  <script src="app.js?v=52" defer></script>
 </head>
 <body>
   <main>
@@ -236,7 +236,7 @@
     <footer class="site-footer">
       <span class="site-copyright">© 2026 ScubaGas</span>
       <span class="footer-separator" aria-hidden="true">◦</span>
-      <span class="education-notice">For educational purposes only. Actual dive planning requires additional considerations.</span>
+      <span class="education-notice">For educational purposes only.<br class="mobile-only"> Actual dive planning requires additional considerations.</span>
       <span class="footer-separator" aria-hidden="true">◦</span>
       <nav aria-label="Site information">
         <button type="button" data-footer-dialog="about-dialog" aria-haspopup="dialog" aria-controls="about-dialog">About</button>
@@ -262,16 +262,15 @@
         <h2 id="mobile-site-title">Site information</h2>
         <button type="button" class="close-button" aria-label="Close site information">×</button>
       </div>
-      <p class="mobile-site-description">Educational tool for scuba diving gas mixtures</p>
+      <p class="mobile-site-description">Educational tool for scuba diving gas mixtures.</p>
     </dialog>
     <dialog class="site-dialog" id="about-dialog" aria-labelledby="about-title">
       <div class="information-heading">
         <h2 id="about-title">About</h2>
         <button type="button" class="close-button" aria-label="Close About">×</button>
       </div>
-      <p>ScubaGas is an educational tool for exploring recreational and technical scuba diving gas mixtures, their properties and estimated operating limits.</p>
-      <p>I got a little bored over Christmas and decided to build this website. I'd had the idea for a tool like this for quite some time, but without a web development background, I never got around to building it. Luckily, AI is now here to help 😉 Although AI helped me implement the website, the design, menu choices and underlying calculations are my own, and I spent a lot of time testing and perfecting the tool.</p>
-      <p>Created by <a href="https://www.linkedin.com/in/antonjansen96" target="_blank" rel="noopener noreferrer">Anton Jansen</a>. <a href="https://github.com/AntonJansen96/scubagas" target="_blank" rel="noopener noreferrer">Source code on GitHub.</a></p>
+      <p>I got a little bored over Christmas 2026 and decided to build ScubaGas: an educational tool for exploring recreational and technical scuba diving gas mixtures, their properties and estimated operating limits. I'd had the idea for a tool like this for quite some time, but without a web development background, I never got around to building it. With a little help from AI, I was finally able to bring the idea to life! I spent a lot of time tweaking the design, making decisions about what to include, writing the information pages, and testing and refining the tool. Hope you enjoy it!</p>
+      <p>Created by <a href="https://www.linkedin.com/in/antonjansen96" target="_blank" rel="noopener noreferrer">Anton Jansen</a>. Source code on <a href="https://github.com/AntonJansen96/scubagas" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
     </dialog>
     <dialog class="site-dialog" id="disclaimer-dialog" aria-labelledby="disclaimer-title">
       <div class="information-heading">
@@ -279,7 +278,7 @@
         <button type="button" class="close-button" aria-label="Close Disclaimer">×</button>
       </div>
       <p>ScubaGas is provided for educational purposes only. Its calculations are estimates based on simplified models and user-selected parameters. Results may contain errors and do not establish that a dive is safe.</p>
-      <p>Do not use this tool to plan or execute actual dives. Obtain appropriate training, independently verify gas mixtures and operating limits, and use suitable dive planning procedures and equipment.</p>
+      <p>Always obtain appropriate training, independently verify gas mixtures and operating limits, and use suitable dive planning procedures and equipment.</p>
     </dialog>
     <dialog class="site-dialog" id="privacy-dialog" aria-labelledby="privacy-title">
       <div class="information-heading">
@@ -295,15 +294,14 @@
         <h2 id="contact-title">Contact</h2>
         <button type="button" class="close-button" aria-label="Close Contact">×</button>
       </div>
-      <p>Questions, feedback or suspected calculation errors? Please open an issue on GitHub. Issues may be publicly visible.</p>
-      <p><a href="https://github.com/AntonJansen96/scubagas/issues" target="_blank" rel="noopener noreferrer">GitHub issues</a></p>
+      <p>Questions, feedback or suspected calculation errors? Please open an <a href="https://github.com/AntonJansen96/scubagas/issues" target="_blank" rel="noopener noreferrer">issue on GitHub</a>. Issues may be publicly visible.</p>
     </dialog>
     <dialog class="site-dialog" id="donate-dialog" aria-labelledby="donate-title">
       <div class="information-heading">
         <h2 id="donate-title">Donate</h2>
         <button type="button" class="close-button" aria-label="Close Donate">×</button>
       </div>
-      <p>If you find ScubaGas useful, you can support its development and hosting costs by donating to the following Ethereum address:</p>
+      <p>If you find ScubaGas useful, you can support its development and hosting costs by donating to the Ethereum address:</p>
       <button type="button" class="donation-address" id="donation-address" aria-label="Copy Ethereum donation address">
         <span>0x5553ba90D0784aF04bFBc0E97414D6109C4C3f4c</span>
         <span class="donation-copy-label" role="status">Copy address</span>

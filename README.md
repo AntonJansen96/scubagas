@@ -85,10 +85,10 @@ Copy the browser address to share the valid mixture, dive mode, units, water typ
 | `index.html` | Calculator interface, dialogs and metadata |
 | `style.css` | Responsive layout and visual styling |
 | `app.js` | Calculations, input handling, rendering and URL state |
-| `information.txt` | Explanations, formulas and source references |
+| `information.md` | Explanations, formulas and source references |
 | `vendor/katex/` | Locally bundled KaTeX for rendering equations |
 
-To edit the information dialogs, change `information.txt`. Each topic starts with a `## Topic name` heading matching its information button. Blank lines separate paragraphs. Put named source links on their own line using `[Source title](https://example.com)`. Write inline LaTeX between single dollar signs and display equations between double dollar signs. Save the file and reopen the information dialog to see changes.
+To edit the information dialogs, change `information.md`. Each topic starts with a `## Topic name` heading matching its information button. Blank lines separate paragraphs. Put named source links on their own line using `[Source title](https://example.com)`. Write inline LaTeX between single dollar signs and display equations between double dollar signs. Save the file and reopen the information dialog to see changes.
 
 ## Author and feedback
 

@@ -881,7 +881,7 @@ async function openInformation(button) {
   informationDialog.scrollTop = 0;
 
   try {
-    const response = await fetch('information.txt', { cache: 'no-store' });
+    const response = await fetch('information.md', { cache: 'no-store' });
     if (!response.ok) throw new Error('Information unavailable');
     const text = await response.text();
     const section = text.split(/^## /m).find((part) => part.split(/\r?\n/, 1)[0] === topic);
@@ -914,7 +914,7 @@ async function openInformation(button) {
     });
   } catch (error) {
     if (request === informationRequest && informationDialog.open) {
-      informationContent.textContent = 'Information could not be loaded. Check information.txt and try again.';
+      informationContent.textContent = 'Information could not be loaded. Check information.md and try again.';
     }
   }
 }
@@ -971,6 +971,11 @@ function arrangeMobileLayout() {
 }
 mobileLayout.addEventListener('change', arrangeMobileLayout);
 arrangeMobileLayout();
+
+const mobileEnvelope = document.querySelector('#mobile-envelope');
+new ResizeObserver(() => {
+  document.querySelector('main').style.setProperty('--mobile-envelope-height', mobileEnvelope.offsetHeight + 'px');
+}).observe(mobileEnvelope);
 
 document.querySelectorAll('[data-mobile-dialog]').forEach((button) => {
   const dialog = document.getElementById(button.dataset.mobileDialog);
