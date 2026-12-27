@@ -1085,15 +1085,9 @@ function appendInformationBlock(block, content) {
   content.append(paragraph);
 }
 
-async function openInformation(button) {
-  const topic = button.dataset.info;
-  const state = calculationState;
+async function loadInformation(topic, state, content, dialog) {
   const request = ++informationRequest;
-  informationTitle.textContent = topic;
-  informationDialog.classList.toggle('compact-calculation', ['Minimum operating depth', 'Maximum operating depth (MOD)', 'Narcosis', 'Gas density'].includes(topic));
-  informationContent.textContent = 'Loading information…';
-  informationDialog.showModal();
-  informationDialog.scrollTop = 0;
+  content.textContent = 'Loading information…';
 
   try {
     const response = await fetch('information.md', { cache: 'no-store' });
@@ -1101,13 +1095,13 @@ async function openInformation(button) {
     const text = await response.text();
     const section = text.split(/^## /m).find((part) => part.split(/\r?\n/, 1)[0] === topic);
     if (!section) throw new Error('Topic unavailable');
-    if (request !== informationRequest || !informationDialog.open) return;
+    if (request !== informationRequest || !dialog.open) return;
 
     const body = section.slice(topic.length).trim();
-    informationContent.replaceChildren();
+    content.replaceChildren();
     renderInformationTemplate(body, informationValues(state))
-      .split(/\r?\n\s*\r?\n/).forEach((block) => appendInformationBlock(block, informationContent));
-    renderMathInElement(informationContent, {
+      .split(/\r?\n\s*\r?\n/).forEach((block) => appendInformationBlock(block, content));
+    renderMathInElement(content, {
       delimiters: [
         { left: '$$', right: '$$', display: true },
         { left: '$', right: '$', display: false },
@@ -1115,14 +1109,27 @@ async function openInformation(button) {
       throwOnError: false,
     });
   } catch (error) {
-    if (request === informationRequest && informationDialog.open) {
-      informationContent.textContent = 'Information could not be loaded. Check information.md and try again.';
+    if (request === informationRequest && dialog.open) {
+      content.textContent = 'Information could not be loaded. Check information.md and try again.';
     }
   }
 }
 
+function openInformation(button) {
+  const topic = button.dataset.info;
+  informationTitle.textContent = topic;
+  informationDialog.classList.toggle('compact-calculation', ['Minimum operating depth', 'Maximum operating depth (MOD)', 'Narcosis', 'Gas density'].includes(topic));
+  informationDialog.showModal();
+  informationDialog.scrollTop = 0;
+  loadInformation(topic, calculationState, informationContent, informationDialog);
+}
+
 document.querySelectorAll('.info-button').forEach((button) => {
-  button.addEventListener('click', () => openInformation(button));
+  button.addEventListener('click', () => {
+    const chart = button.closest('.result')?.querySelector('.result-chart-button');
+    if (chart && !mobileLayout.matches) openDepthChart(chart);
+    else openInformation(button);
+  });
 });
 closeInformationButton.addEventListener('click', () => informationDialog.close());
 
@@ -1250,11 +1257,12 @@ function chartBackground(model, y) {
       <stop offset="${danger / maximum}" stop-color="#ffbb91"/>
       <stop offset="1" stop-color="#ef9494"/>
     </linearGradient></defs>
-    <rect x="${left}" y="${top}" width="${width}" height="${bottom - top}" fill="url(#end-gradient)"/>`;
+    <rect x="${left}" y="${top}" width="${width}" height="${bottom - top}" fill="url(#end-gradient)"/>
+    <g class="zone-danger"><text x="${left + 5}" y="${y(maximum * 55 / 70)}" text-anchor="start" dy=".35em">↑ Narcosis</text></g>`;
   }
   function band(from, to, type, label) {
     const centered = model.kind === 'oxygen' && !(type === 'deco' && model.oxygenFraction > 0.35);
-    const x = centered ? (left + right) / 2 : left + 8;
+    const x = centered ? (left + right) / 2 : left + (model.kind === 'density' ? 5 : 8);
     const anchor = centered ? 'middle' : 'start';
     return `<g class="zone-${type}">
       <rect x="${left}" y="${y(to)}" width="${width}" height="${y(from) - y(to)}"/>
@@ -1377,13 +1385,33 @@ function showChartComposition(state) {
   });
 }
 
+const depthChartInformation = document.querySelector('#depth-chart-information');
+let displayedChartButton = null;
+
+function arrangeDepthChartDialog() {
+  if (!displayedChartButton || !depthChartDialog.open) return;
+  const kind = displayedChartButton.dataset.depthChart;
+  const graphTitle = { oxygen: 'Oxygen partial pressure', narcosis: 'Equivalent narcotic depth', density: 'Gas density' }[kind];
+  const topic = displayedChartButton.closest('.result').querySelector('.info-button').dataset.info;
+  const combined = !mobileLayout.matches;
+  depthChartDialog.classList.toggle('combined-depth-chart', combined);
+  depthChartDialog.classList.toggle('compact-calculation', combined);
+  document.querySelector('#depth-chart-title').textContent = combined ? topic : graphTitle;
+  depthChartInformation.hidden = !combined;
+  if (combined) {
+    depthChartInformation.scrollTop = 0;
+    loadInformation(topic, calculationState, depthChartInformation, depthChartDialog);
+  }
+}
+
+mobileLayout.addEventListener('change', arrangeDepthChartDialog);
+
 function openDepthChart(button) {
   if (depthChartDialog.open) return;
   const kind = button.dataset.depthChart;
   const state = depthChartState;
-  const title = { oxygen: 'Oxygen partial pressure', narcosis: 'Equivalent narcotic depth', density: 'Gas density' }[kind];
-  document.querySelector('#depth-chart-title').textContent = title;
-  document.querySelector('#depth-chart-mixture').textContent = state?.gasCode || '';
+  displayedChartButton = button;
+  document.querySelector('#depth-chart-title').textContent = { oxygen: 'Oxygen partial pressure', narcosis: 'Equivalent narcotic depth', density: 'Gas density' }[kind];
   activeDepthChart = null;
   let drawn = false;
   if (state) {
@@ -1403,6 +1431,7 @@ function openDepthChart(button) {
   }
   depthChartDialog.showModal();
   depthChartDialog.scrollTop = 0;
+  arrangeDepthChartDialog();
 }
 
 document.querySelectorAll('.result-chart-button').forEach((button) => {

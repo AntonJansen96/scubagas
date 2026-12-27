@@ -152,22 +152,22 @@ h2 { font-size: 22px; margin: 0; letter-spacing: -0.03em; }
 #information { width: min(620px, calc(100% - 32px)); }
 .information-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
 .close-button { display: grid; place-items: center; width: 32px; height: 32px; background: #edf4f5; color: #17323c; border: 0; border-radius: 8px; font-size: 24px; cursor: pointer; }
-#information-content { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.65; }
-#information-content > :last-child { margin-bottom: 0; }
-#information-content h3 { font-size: 16px; margin: 20px 0 8px; }
-#information-content ul { margin: 8px 0 0; padding-left: 22px; white-space: normal; }
-#information-content li + li { margin-top: 5px; }
-#information-content .katex { font-size: 1.1em; white-space: normal; }
-#information-content .katex-display { overflow-x: auto; overflow-y: hidden; padding: 6px 0; margin: 0.6em 0; }
-#information-content .katex-display > .katex { text-align: left; }
-#information-content table { width: 100%; border-collapse: collapse; font-size: 14px; white-space: normal; text-align: left; }
-#information-content th, #information-content td { padding: 3px 6px; border-bottom: 1px solid #d5e4e6; vertical-align: middle; }
-#information-content th:first-child, #information-content td:first-child { padding-left: 0; }
-#information.compact-calculation #information-content { line-height: 1.4; }
-#information.compact-calculation #information-content p { margin: 5px 0; }
-#information.compact-calculation #information-content h3 { margin: 12px 0 5px; }
-#information.compact-calculation #information-content .katex-display { padding: 2px 0; margin: 2px 0; }
-#information.compact-calculation #information-content table { margin: 6px 0; }
+.information-content { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.65; }
+.information-content > :last-child { margin-bottom: 0; }
+.information-content h3 { font-size: 16px; margin: 20px 0 8px; }
+.information-content ul { margin: 8px 0 0; padding-left: 22px; white-space: normal; }
+.information-content li + li { margin-top: 5px; }
+.information-content .katex { font-size: 1.1em; white-space: normal; }
+.information-content .katex-display { overflow-x: auto; overflow-y: hidden; padding: 6px 0; margin: 0.6em 0; }
+.information-content .katex-display > .katex { text-align: left; }
+.information-content table { width: 100%; border-collapse: collapse; font-size: 14px; white-space: normal; text-align: left; }
+.information-content th, .information-content td { padding: 3px 6px; border-bottom: 1px solid #d5e4e6; vertical-align: middle; }
+.information-content th:first-child, .information-content td:first-child { padding-left: 0; }
+:is(#information, #depth-chart-dialog).compact-calculation .information-content { line-height: 1.4; }
+:is(#information, #depth-chart-dialog).compact-calculation .information-content p { margin: 5px 0; }
+:is(#information, #depth-chart-dialog).compact-calculation .information-content h3 { margin: 12px 0 5px; }
+:is(#information, #depth-chart-dialog).compact-calculation .information-content .katex-display { padding: 2px 0; margin: 2px 0; }
+:is(#information, #depth-chart-dialog).compact-calculation .information-content table { margin: 6px 0; }
 
 .number-field { display: flex; align-items: center; gap: 5px; width: 100%; margin-top: 8px; padding: 11px; border: 1px solid #c6d9dc; border-radius: 9px; background: #fff; }
 .number-field input { flex: 1; width: 0; min-width: 0; padding: 0; font: inherit; font-size: 22px; color: inherit; border: 0; background: transparent; appearance: textfield; }
@@ -241,9 +241,17 @@ a { color: #17668a; }
 .result-chart-button:active { background: #17323c0a; }
 .result-chart-button:focus-visible { outline: 2px solid #277b9c; outline-offset: 2px; }
 #depth-chart-dialog { width: min(560px, calc(100% - 32px)); padding: 18px; }
+@media (min-width: 1051px) {
+  #depth-chart-dialog.combined-depth-chart[open] { width: min(1120px, calc(100% - 32px)); padding: 22px; display: flex; flex-direction: column; overflow: hidden; }
+  #depth-chart-dialog.combined-depth-chart .information-heading { flex: none; margin-bottom: 12px; }
+  .combined-depth-chart .depth-chart-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; min-height: 0; }
+  .combined-depth-chart .depth-chart-column { min-height: 0; overflow-y: auto; }
+  .combined-depth-chart #depth-chart-information > h3:first-child { margin: 0 0 5px; font-size: 16px; font-weight: 650; line-height: 1.4; }
+  .combined-depth-chart #depth-chart-information { min-height: 0; overflow-y: auto; border-right: 1px solid #d5e4e6; padding: 0 20px 0 0; }
+  .combined-depth-chart #depth-chart-information > :first-child { margin-top: 0; }
+}
 #depth-chart-dialog .information-heading { align-items: center; }
 #depth-chart-dialog [hidden] { display: none; }
-#depth-chart-dialog .depth-chart-mixture { margin: 2px 0 4px; color: #4a6670; font-size: 13px; font-weight: 650; }
 .depth-chart-gas-values { display: flex; gap: 5px; margin: 3px 0 5px; }
 .depth-chart-gas-values > div { flex: 1 1 0; min-width: 0; padding: 4px 3px; background: #edf4f5; border-top: 3px solid var(--gas-color); border-radius: 6px; text-align: center; }
 .depth-chart-gas-values span { display: block; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
