@@ -962,6 +962,9 @@ function informationValues(state) {
     return depth.toFixed(1) + ' ' + unit;
   };
   const narcoticLimit = state.airNarcoticFraction * (1 + state.endMeters / 10);
+  const oxygenFraction = (preservePrecision = false) => Number.isInteger(state.oxygenFraction)
+    ? state.oxygenFraction.toFixed(2)
+    : n(state.oxygenFraction, preservePrecision);
 
   return {
     valid: true,
@@ -970,11 +973,11 @@ function informationValues(state) {
     surfacePressure: pressure.toFixed(2),
     modSurfacePressure: pressure.toFixed(2),
     modDepthPerBar: n(depthIncrement),
-    modOxygenFraction: n(state.oxygenFraction),
+    modOxygenFraction: oxygenFraction(),
     modMaxPpo2: n(parameters.maxPpo2),
     modDecoPpo2: n(parameters.decoPpo2),
     depthPerBar: n(depthIncrement),
-    oxygenFraction: precise(state.oxygenFraction),
+    oxygenFraction: oxygenFraction(true),
     nitrogenFraction: precise(fractions[1]),
     heliumFraction: precise(fractions[2]),
     hydrogenFraction: precise(fractions[3]),

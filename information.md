@@ -214,7 +214,7 @@ Enter a valid gas mixture and altitude to see the calculation.
 
 ### Explanation
 
-The minimum operating depth (MinOD) is the shallowest depth at which the selected minimum oxygen partial pressure is reached. Insufficient oxygen (hypoxia) can impair judgment and coordination and lead to sudden unconsciousness, potentially resulting in drowning. The default lower limit is 0.18 bar, adjustable in technical Parameters. This calculation is especially relevant to hypoxic mixtures and diving at altitude. A result of zero means the threshold is already reached at the surface.
+The minimum operating depth is the shallowest depth at which the selected minimum oxygen partial pressure is reached. Insufficient oxygen (hypoxia) can impair judgment and coordination and lead to sudden unconsciousness, potentially resulting in drowning. The default lower limit is 0.18 bar, adjustable in Parameters. This calculation is especially relevant to hypoxic mixtures and diving at altitude. A result of 0.0 m means the threshold is already reached at the surface.
 
 ### References & further reading
 
@@ -261,7 +261,7 @@ Enter a valid gas mixture and altitude to see the calculation.
 
 ### Explanation
 
-The maximum operating depth (MOD) is the deepest depth at which the selected oxygen partial-pressure limit is not exceeded. Hyperoxia can cause central nervous system (CNS) oxygen toxicity, with symptoms such as impaired vision, nausea and muscle twitching. Seizures may occur without warning, causing loss of consciousness and potentially drowning. The default working limit is 1.4 bar, with an additional decompression MOD based on 1.6 bar for resting decompression when oxygen exceeds 40% in technical mode. Both limits and the display threshold are adjustable in Parameters.
+The maximum operating depth (MOD) is the deepest depth at which the selected oxygen partial-pressure limit is not exceeded. Hyperoxia can cause central nervous system (CNS) oxygen toxicity, with symptoms such as impaired vision, nausea and muscle twitching. Seizures may occur without warning, causing loss of consciousness and potentially drowning. The default working limit is 1.4 bar, with an additional decompression MOD based on 1.6 bar for resting decompression (shown when oxygen exceeds 40% in tech mode). Both limits and the display threshold are adjustable in Parameters.
 
 ### References & further reading
 
