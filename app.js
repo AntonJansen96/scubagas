@@ -719,6 +719,10 @@ mobileLayout.addEventListener('change', (event) => {
   if (!event.matches && mixtureSliderDialog.open) mixtureSliderDialog.close('cancel');
 });
 
+function sliderDisplayValue(value) {
+  return sliderTarget === densityLimitInput && Number.isInteger(value) ? value.toFixed(1) : String(value);
+}
+
 function updateSliderRange(value) {
   const increment = Number(sliderTarget.dataset.increment);
   const defaultMaximum = sliderTarget === densityLimitInput ? 10 : imperial ? 330 : 100;
@@ -728,8 +732,8 @@ function updateSliderRange(value) {
   slider.max = format(maximum);
   slider.step = increment;
   slider.value = format(value);
-  document.querySelector('#number-slider-min').textContent = slider.min;
-  document.querySelector('#number-slider-max').textContent = slider.max;
+  document.querySelector('#number-slider-min').textContent = sliderDisplayValue(Number(slider.min));
+  document.querySelector('#number-slider-max').textContent = sliderDisplayValue(Number(slider.max));
 }
 
 function openNumberSlider(input) {
@@ -747,7 +751,7 @@ function openNumberSlider(input) {
   note.hidden = !note.textContent;
   sliderUnit.textContent = input.closest('.number-field').querySelector('span:not([hidden])')?.textContent ?? '';
   slider.min = format(min);
-  sliderValue.value = String(value);
+  sliderValue.value = sliderDisplayValue(value);
   sliderValue.setCustomValidity('');
   updateSliderRange(value);
   sliderDialog.showModal();
@@ -771,7 +775,7 @@ document.querySelectorAll('.number-field:has(.number-stepper)').forEach((field) 
   });
 });
 slider.addEventListener('input', () => {
-  sliderValue.value = slider.value;
+  sliderValue.value = sliderDisplayValue(Number(slider.value));
   sliderValue.setCustomValidity('');
 });
 sliderValue.addEventListener('input', () => {
@@ -789,8 +793,9 @@ sliderForm.addEventListener('submit', (event) => {
     && value > Number(inputs.oxygen.dataset.max);
   sliderValue.setCustomValidity(valid ? '' : exceedsHydrogenOxygenLimit ? hydrogenOxygenWarning : 'Enter a number within the allowed range.');
   if (!sliderForm.reportValidity()) return;
-  if (!sliderTarget.disabled && value !== numberValue(sliderTarget)) {
-    sliderTarget.value = String(value);
+  const displayValue = sliderDisplayValue(value);
+  if (!sliderTarget.disabled && (value !== numberValue(sliderTarget) || (sliderTarget === densityLimitInput && sliderTarget.value !== displayValue))) {
+    sliderTarget.value = displayValue;
     sliderTarget.dispatchEvent(new Event('input', { bubbles: true }));
   }
   sliderDialog.close();
