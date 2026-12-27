@@ -276,14 +276,15 @@ a { color: #17668a; }
 
 @media (min-width: 1051px) {
   main {
+    --desktop-layout-height: min(100vh, 840px);
     --desktop-spacing-start: 650px;
-    --desktop-spacing: clamp(0px, calc((100vh - var(--desktop-spacing-start)) * 0.06), 20px);
-    min-height: 100vh;
+    --desktop-spacing: clamp(0px, calc((var(--desktop-layout-height) - var(--desktop-spacing-start)) * 0.06), 20px);
+    min-height: var(--desktop-layout-height);
     display: flex;
     flex-direction: column;
     /* Reserve the height of the standard technical layout in both diving modes. */
     --desktop-baseline-height: calc(640px + var(--desktop-spacing) * 8);
-    --desktop-section-gap: max(4px, calc((100vh - var(--desktop-baseline-height)) / 4));
+    --desktop-section-gap: clamp(4px, calc((var(--desktop-layout-height) - var(--desktop-baseline-height)) / 4), 24px);
     padding-top: var(--desktop-section-gap);
     padding-bottom: min(20px, calc(4px + var(--desktop-spacing) * 4 / 3));
   }
@@ -298,7 +299,7 @@ a { color: #17668a; }
   .inputs, .results { row-gap: calc(6px + var(--desktop-spacing) / 2); }
   .results { margin-top: calc(6px + var(--desktop-spacing) * 5 / 6); }
   .workspace { margin-bottom: calc(5px + var(--desktop-spacing) * 3 / 4); }
-  .site-footer { margin-top: auto; padding-top: calc(4px + var(--desktop-spacing) / 2); }
+  .site-footer { margin-top: 0; padding-top: calc(4px + var(--desktop-spacing) / 2); }
 }
 
 @media (min-width: 1051px) and (max-width: 1150px) {
