@@ -1003,7 +1003,7 @@ document.querySelectorAll('[data-mobile-dialog]').forEach((button) => {
   dialog.querySelector('.close-button').addEventListener('click', () => dialog.close());
 });
 
-// The mobile result charts use the same pressure and gas properties as the result cards.
+// The result charts use the same pressure and gas properties as the result cards.
 const depthChartDialog = document.querySelector('#depth-chart-dialog');
 const depthChartPlot = document.querySelector('#depth-chart-plot');
 const depthChartSlider = document.querySelector('#depth-chart-slider');
@@ -1196,7 +1196,7 @@ function showChartComposition(state) {
 }
 
 function openDepthChart(button) {
-  if (!mobileLayout.matches || depthChartDialog.open) return;
+  if (depthChartDialog.open) return;
   const kind = button.dataset.depthChart;
   const state = depthChartState;
   const title = { oxygen: 'Oxygen partial pressure', narcosis: 'Equivalent narcotic depth', density: 'Gas density' }[kind];
@@ -1240,7 +1240,4 @@ depthChartPlot.addEventListener('pointerdown', (event) => {
 });
 depthChartPlot.addEventListener('pointermove', (event) => {
   if (depthChartPlot.hasPointerCapture(event.pointerId)) selectChartDepth(event);
-});
-mobileLayout.addEventListener('change', (event) => {
-  if (!event.matches && depthChartDialog.open) depthChartDialog.close();
 });

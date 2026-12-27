@@ -6,10 +6,10 @@
   <title>ScubaGas – Scuba Diving Gas Mixture Calculator</title>
   <meta name="description" content="Explore scuba diving gas mixtures, oxygen operating depths, gas density and equivalent narcotic depth with ScubaGas.">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="style.css?v=103">
+  <link rel="stylesheet" href="style.css?v=105">
   <script src="vendor/katex/katex.min.js" defer></script>
   <script src="vendor/katex/auto-render.min.js" defer></script>
-  <script src="app.js?v=95" defer></script>
+  <script src="app.js?v=96" defer></script>
 </head>
 <body>
   <main>
@@ -207,13 +207,13 @@
           <div class="results" aria-live="polite">
             <div class="result" data-technical hidden>
               <h3><span class="desktop-result-label">Min operating depth (O₂)</span><span class="mobile-only">Min depth (O₂)</span> <button type="button" class="info-button" data-info="Minimum operating depth" aria-label="Information about Minimum operating depth" aria-haspopup="dialog" aria-controls="information">i</button></h3>
-              <button type="button" class="mobile-only result-chart-button" data-depth-chart="oxygen" data-chart-result="minimum" aria-label="Show oxygen partial pressure by depth" aria-haspopup="dialog" aria-controls="depth-chart-dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M7 15l4-5 4 3 5-7"/></svg></button>
+              <button type="button" class="result-chart-button" data-depth-chart="oxygen" data-chart-result="minimum" aria-label="Show oxygen partial pressure by depth" aria-haspopup="dialog" aria-controls="depth-chart-dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M7 15l4-5 4 3 5-7"/></svg></button>
               <output id="minimum">0.0<span> m</span></output>
               <small id="minimum-ppo2-label">ppO₂ ≥ 0.18 bar</small>
             </div>
             <div class="result">
               <h3><span class="desktop-result-label">Max operating depth (MOD) (O₂)</span><span class="mobile-only mobile-mod-title">MOD (O₂)</span><span class="mobile-deco-title">MOD (O₂) / <span class="deco-depth">deco</span></span> <button type="button" class="info-button" data-info="Maximum operating depth (MOD)" aria-label="Information about Maximum operating depth (MOD)" aria-haspopup="dialog" aria-controls="information">i</button></h3>
-              <button type="button" class="mobile-only result-chart-button" data-depth-chart="oxygen" data-chart-result="maximum" aria-label="Show oxygen partial pressure by depth" aria-haspopup="dialog" aria-controls="depth-chart-dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M7 15l4-5 4 3 5-7"/></svg></button>
+              <button type="button" class="result-chart-button" data-depth-chart="oxygen" data-chart-result="maximum" aria-label="Show oxygen partial pressure by depth" aria-haspopup="dialog" aria-controls="depth-chart-dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M7 15l4-5 4 3 5-7"/></svg></button>
               <div class="maximum-values">
                 <div class="working-depth">
                   <output id="maximum">56.6<span> m</span></output>
@@ -227,13 +227,13 @@
             </div>
             <div class="result" data-technical hidden>
               <h3><span class="desktop-result-label">Narcosis limit</span><span class="mobile-only">Narcosis limit</span> <button type="button" class="info-button" data-info="Narcosis" aria-label="Information about Narcosis" aria-haspopup="dialog" aria-controls="information">i</button></h3>
-              <button type="button" class="mobile-only result-chart-button" data-depth-chart="narcosis" data-chart-result="narcosis-maximum" aria-label="Show equivalent narcotic depth by depth" aria-haspopup="dialog" aria-controls="depth-chart-dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M7 15l4-5 4 3 5-7"/></svg></button>
+              <button type="button" class="result-chart-button" data-depth-chart="narcosis" data-chart-result="narcosis-maximum" aria-label="Show equivalent narcotic depth by depth" aria-haspopup="dialog" aria-controls="depth-chart-dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M7 15l4-5 4 3 5-7"/></svg></button>
               <output id="narcosis-maximum">—</output>
               <small id="end-limit-label">END ≤ —</small>
             </div>
             <div class="result" data-technical hidden>
               <h3><span class="desktop-result-label">Gas density limit</span><span class="mobile-only">Gas density limit</span> <button type="button" class="info-button" data-info="Gas density" aria-label="Information about Gas density" aria-haspopup="dialog" aria-controls="information">i</button></h3>
-              <button type="button" class="mobile-only result-chart-button" data-depth-chart="density" data-chart-result="density-maximum" aria-label="Show gas density by depth" aria-haspopup="dialog" aria-controls="depth-chart-dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M7 15l4-5 4 3 5-7"/></svg></button>
+              <button type="button" class="result-chart-button" data-depth-chart="density" data-chart-result="density-maximum" aria-label="Show gas density by depth" aria-haspopup="dialog" aria-controls="depth-chart-dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M7 15l4-5 4 3 5-7"/></svg></button>
               <output id="density-maximum">—</output>
               <small id="density-limit-label">Density ≤ —</small>
             </div>
