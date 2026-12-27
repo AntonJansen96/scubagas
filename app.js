@@ -488,7 +488,8 @@ function render() {
   });
   // Space adjacent small-gas labels so their badges never overlap.
   for (let index = 1; index < callouts.length; index++) {
-    callouts[index].position = Math.max(callouts[index].position, callouts[index - 1].position + 8);
+    const gap = callouts[index].gas === 'oxygen' ? 9.6 : 8;
+    callouts[index].position = Math.max(callouts[index].position, callouts[index - 1].position + gap);
   }
   const shift = Math.max(0, (callouts.at(-1)?.position ?? 0) - 94);
   tankCallouts.replaceChildren();

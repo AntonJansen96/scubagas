@@ -14,7 +14,7 @@
 body { margin: 0; }
 main { max-width: 1100px; padding: 12px 24px 20px; margin: auto; }
 header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 20px; align-items: center; margin-bottom: 14px; }
-.toolbar { display: flex; flex-wrap: nowrap; gap: 12px; justify-content: flex-end; align-items: center; transform: translateY(7px); }
+.toolbar { display: flex; flex-wrap: nowrap; gap: 12px; justify-content: flex-end; align-items: center; transform: translateY(9px); }
 .toolbar .units { background: #dce9ec; }
 h1 { margin: 0; font-size: clamp(36px, 5vw, 50px); letter-spacing: -0.07em; line-height: 1; }
 .workspace { display: grid; grid-template-columns: 196px minmax(0, 1fr); align-items: start; gap: 20px; }
@@ -84,7 +84,7 @@ h1 { margin: 0; font-size: clamp(36px, 5vw, 50px); letter-spacing: -0.07em; line
 .settings .number-field span { font-size: 14px; }
 .altitude-setting small { display: block; margin-top: 8px; color: #4a6670; font-size: 14px; }
 .altitude-setting small.error { color: #a12c2c; }
-header p { color: #4a6670; margin: 0; font-size: 16px; line-height: 1.35; text-align: center; transform: translateY(7px); }
+header p { color: #4a6670; margin: 0; font-size: 16px; line-height: 1.35; text-align: center; transform: translateY(9px); }
 
 .calculator {
   display: grid;
@@ -98,6 +98,7 @@ header p { color: #4a6670; margin: 0; font-size: 16px; line-height: 1.35; text-a
 
 @media (min-width: 1051px) {
   .workspace:has(.technical-settings:not([hidden])) .calculator { align-self: stretch; }
+  #tank-oxygen { transform: translateY(-4px); }
   .results > .result:not(.safe-envelope) h3 { font-size: clamp(13px, calc(5.55cqi + 1px), 16px); }
 }
 
@@ -119,7 +120,7 @@ header p { color: #4a6670; margin: 0; font-size: 16px; line-height: 1.35; text-a
 .gas.oxygen { flex-basis: 21%; }
 .tank-callouts { position: absolute; top: 32px; left: 100%; height: 252px; z-index: 2; }
 .tank-callout { position: absolute; left: 0; transform: translateY(-50%); padding: 2px 1px; border-radius: 4px; font-size: 12px; line-height: 1.2; font-weight: 750; white-space: nowrap; }
-.tank-callout.oxygen { left: -4px; font-size: 13px; }
+.tank-callout.oxygen { left: -4px; font-size: 13px; transform: translateY(calc(-50% - 4px)); }
 .tank-callout::before { content: ""; position: absolute; right: 100%; top: 50%; width: 2px; height: 1px; background: currentColor; }
 .boot { width: 120px; height: 18px; margin-top: -13px; border-radius: 0 0 16px 16px; background: #38515b; z-index: 1; }
 .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; font-size: 13px; }
@@ -224,7 +225,7 @@ a { color: #17668a; }
 /* Interactive depth charts for desktop and mobile result cards. */
 .result:has(.result-chart-button) h3 .info-button { z-index: 1; }
 .result-chart-button { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: pointer; }
-.result-chart-button svg { position: absolute; right: 10px; bottom: 8px; width: 20px; height: 20px; color: #52717c; }
+.result-chart-button svg { position: absolute; right: 5px; bottom: 8px; width: 20px; height: 20px; color: #52717c; }
 .result-chart-button:active { background: #17323c0a; }
 .result-chart-button:focus-visible { outline: 2px solid #277b9c; outline-offset: 2px; }
 #depth-chart-dialog { width: min(560px, calc(100% - 32px)); padding: 18px; }
