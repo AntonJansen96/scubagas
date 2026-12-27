@@ -35,11 +35,11 @@ Air, EAN32 and EAN36 presets are available. Oxygen is restricted to 18–40% and
 
 Technical mode adds EAN50, EAN100, trimix and heliox presets and enables helium input. Nitrogen makes up the remainder of the mixture. The default oxygen partial-pressure thresholds are 0.18 bar minimum, 1.4 bar working maximum and 1.6 bar decompression maximum. The decompression MOD is displayed for mixtures above 40% oxygen by default.
 
-The default maximum gas density is 5.2 g/L and maximum END is 30 m or 100 ft. The overall envelope combines the oxygen, density and narcosis constraints. Amber outlines identify the result cards that limit the range, including the minimum oxygen partial pressure for hypoxic mixtures and applicable decompression limits.
+The default maximum gas density is 5.2 g/L and maximum END is 30 m or 100 ft. The overall envelope combines the oxygen, density and narcosis constraints. Dark teal outlines identify the result cards that limit the range, including the minimum oxygen partial pressure for hypoxic mixtures and applicable decompression limits.
 
 ### Experimental hydrogen
 
-Enable **Include H₂ (experimental)** in Parameters. This loads a mixture of 3% oxygen, 59% helium and 38% hydrogen, with nitrogen initially zero. Oxygen is restricted to 0–4%, the common gas presets are disabled, and the inputs automatically balance all four gas fractions to 100%.
+Enable **Include H₂** in Parameters. This loads a mixture of 3% oxygen, 59% helium and 38% hydrogen, with nitrogen initially zero. Oxygen is restricted to 0–4%, the common gas presets are disabled, and the inputs automatically balance all four gas fractions to 100%.
 
 Hydrogen density and relative narcotic potency are adjustable. The default reference density is 0.0888 g/L at 0°C and 1 bar. The experimental END model uses a default hydrogen potency of 0.20 relative to nitrogen, with references available in the information dialog. The oxygen, density and estimated END limits contribute to the operating envelope.
 
@@ -74,7 +74,7 @@ END is referenced to air at sea level using EN13319. Nitrogen has a relative nar
 
 ## Parameters and sharing
 
-Parameters contains water type in both modes. Technical mode additionally exposes hydrogen inclusion, reference gas densities, oxygen thresholds, decompression MOD display threshold, hydrogen narcotic potency and oxygen inclusion in END. Apply saves the selected parameters. Reset defaults restores the original values in the dialog before applying.
+On mobile, recreational Settings includes altitude and water type directly. Technical Settings includes altitude, maximum gas density, maximum END and a Parameters dialog. On desktop, water type is available in Parameters in both modes. Technical Parameters additionally exposes hydrogen inclusion, reference gas densities, oxygen thresholds, decompression MOD display threshold, hydrogen narcotic potency and oxygen inclusion in END. Apply saves the selected parameters. Defaults restores the original values in the current dialog.
 
 Copy the browser address to share the valid mixture, dive mode, units, water type, altitude, gas limits and applied parameters. Settings are encoded in the URL fragment, processed locally and restored on opening the link. Default values are omitted. Decimal input uses periods, with commas automatically converted to periods.
 
@@ -92,7 +92,7 @@ To edit the information dialogs, change `information.md`. Each topic starts with
 
 ## Author and feedback
 
-Created by [Anton Jansen](https://www.linkedin.com/in/antonjansen96), with AI assistance implementing the website. The concept, design, menu choices and underlying calculations are his own.
+Created by [Anton Jansen](https://www.linkedin.com/in/antonjansen96), with AI assistance implementing the website. He developed the concept, refined the design and information pages, and tested the calculator.
 
 Report feedback or suspected calculation errors through [GitHub issues](https://github.com/AntonJansen96/scubagas/issues).
 

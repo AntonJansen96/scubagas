@@ -19,10 +19,10 @@ const surfacePressureOutput = document.querySelector('#surface-pressure');
 const endInput = document.querySelector('#max-end');
 const endUnitOutput = document.querySelector('#end-unit');
 const narcosisMaximum = document.querySelector('#narcosis-maximum');
-const endAtModOutput = document.querySelector('#end-at-mod');
+const endLimitLabel = document.querySelector('#end-limit-label');
 const densityLimitInput = document.querySelector('#max-gas-density');
 const densityMaximum = document.querySelector('#density-maximum');
-const densityAtModOutput = document.querySelector('#density-at-mod');
+const densityLimitLabel = document.querySelector('#density-limit-label');
 const safeEnvelopeOutput = document.querySelector('#safe-envelope');
 const envelopeLimit = document.querySelector('#envelope-limit');
 const envelopeGasCode = document.querySelector('#envelope-gas-code');
@@ -338,27 +338,18 @@ function showDepth(output, depth, deco = false) {
 }
 
 function updateSettingsSummary() {
-  const settings = [];
-  if (altitudeMeters !== 0 && numberValid(altitudeInput)) settings.push('Altitude ' + altitudeInput.value + (imperial ? ' ft' : ' m'));
-  if (waterType !== shareDefaults.water) settings.push(waterType === 'salt' ? 'Salt water' : 'Fresh water');
-  if (technical) {
-    if (!endUsesDefault && numberValid(endInput)) settings.push('END ' + endInput.value + (imperial ? ' ft' : ' m'));
-    if (numberValid(densityLimitInput) && numberValue(densityLimitInput) !== shareDefaults.density) settings.push('Density ' + densityLimitInput.value + ' g/L');
-    const changed = (name) => technicalParameters[name] !== defaultParameters[name];
-    for (const [name, label] of [['minPpo2', 'Min ppO₂'], ['maxPpo2', 'Working ppO₂'], ['decoPpo2', 'Deco ppO₂']]) {
-      if (changed(name)) settings.push(label + ' ' + format(technicalParameters[name]) + ' bar');
-    }
-    if (changed('decoThreshold')) settings.push('Deco above ' + format(technicalParameters.decoThreshold) + '% O₂');
-    if (changed('oxygenNarcotic')) settings.push('O₂ in END');
-    if (['oxygenDensity', 'nitrogenDensity', 'heliumDensity', ...(hydrogenEnabled() ? ['hydrogenDensity'] : [])].some(changed)) settings.push('Custom gas densities');
-    if (hydrogenEnabled() && changed('hydrogenPotency')) settings.push('H₂ potency ' + format(technicalParameters.hydrogenPotency));
-  }
   const summary = document.querySelector('.mobile-settings-summary');
-  summary.textContent = settings.join(' · ');
-  summary.hidden = !settings.length;
+  const altitude = numberValid(altitudeInput) ? altitudeInput.value + (imperial ? ' ft' : ' m') : '—';
+  summary.textContent = '(altitude ' + altitude + ')';
+  summary.hidden = false;
 }
 
 function render() {
+  const recreationalWater = document.querySelector('.recreational-water');
+  recreationalWater.hidden = technical;
+  recreationalWater.querySelectorAll('input').forEach((input) => {
+    input.checked = input.value === waterType;
+  });
   updateSettingsSummary();
   clearTimeout(hydrogenWarningTimer);
   Object.values(inputs).forEach((input) => {
@@ -418,22 +409,12 @@ function render() {
   } else {
     showDepth(narcosisMaximum, narcosisDepth);
   }
-  const pressureAtMod = depths?.maximum == null ? null : pressure + depths.maximum / depthPerBar();
-  const endAtModMeters = pressureAtMod === null ? null : Math.max(0, 10 * (narcoticFraction * pressureAtMod / airNarcoticFraction - 1));
-  const endStatus = Number.isFinite(endAtModMeters) && numberValid(endInput) && Number.isFinite(endMeters)
-    ? (endAtModMeters <= endMeters ? ' ✅' : ' ⚠️')
-    : '';
-  const endAtMod = Number.isFinite(endAtModMeters) ? (endAtModMeters / (imperial ? metersPerFoot : 1)).toFixed(1) : '—';
-  endAtModOutput.textContent = (hasHydrogen ? 'Est. ' : '') + endAtMod + (imperial ? ' ft' : ' m') + ' END at MOD' + endStatus;
+  endLimitLabel.textContent = 'END ≤ ' + (numberValid(endInput) ? endInput.value + (imperial ? ' ft' : ' m') : '—');
   const mixtureDensity = valid ? gasDensityPerBar(...values.map((value) => value / scale), parameters) : null;
   const densityLimit = numberValid(densityLimitInput) ? numberValue(densityLimitInput) : NaN;
   const densityDepth = mixtureDensity === null ? null : densityOperatingDepth(mixtureDensity, densityLimit, pressure);
   showDepth(densityMaximum, densityDepth);
-  const densityAtMod = pressureAtMod === null ? null : mixtureDensity * pressureAtMod;
-  const densityStatus = Number.isFinite(densityAtMod) && Number.isFinite(densityLimit)
-    ? (densityAtMod <= densityLimit ? ' ✅' : ' ⚠️')
-    : '';
-  densityAtModOutput.textContent = (Number.isFinite(densityAtMod) ? densityAtMod.toFixed(2) : '—') + ' g/L at MOD' + densityStatus;
+  densityLimitLabel.textContent = 'Density ≤ ' + (Number.isFinite(densityLimit) ? densityLimitInput.value + ' g/L' : '—');
   const envelopeLimitsValid = Number.isFinite(densityLimit) && numberValid(endInput) && Number.isFinite(endMeters);
   const recreationalDepthLimit = imperial ? 130 : 40;
   const technicalLimits = { 'max END': narcosisDepth, 'gas density': densityDepth };
@@ -718,8 +699,6 @@ function openNumberSlider(input) {
   note.textContent = input === inputs.oxygen ? 'Changing oxygen adjusts nitrogen.'
     : input === inputs.helium ? 'Changing helium adjusts nitrogen.'
     : input === inputs.hydrogen ? 'Changing hydrogen adjusts helium.' : '';
-  if (hydrogenEnabled() && input === inputs.oxygen) note.textContent += ' Helium is reduced if needed.';
-  if (hydrogenEnabled() && input === inputs.helium) note.textContent += ' Hydrogen is reduced if needed.';
   note.hidden = !note.textContent;
   sliderUnit.textContent = input.closest('.number-field').querySelector('span:not([hidden])')?.textContent ?? '';
   slider.min = format(min);
@@ -780,6 +759,26 @@ altitudeInput.addEventListener('input', () => {
   altitudeMeters = numberValue(altitudeInput) * (imperial ? metersPerFoot : 1);
   render();
 });
+document.querySelectorAll('input[name="recreational-water"]').forEach((input) => {
+  input.addEventListener('change', () => {
+    waterType = input.value;
+    render();
+  });
+});
+document.querySelector('#settings-defaults').addEventListener('click', () => {
+  altitudeMeters = shareDefaults.altitude;
+  altitudeInput.value = String(altitudeMeters);
+  if (technical) {
+    densityLimitInput.value = String(shareDefaults.density);
+    endUsesDefault = true;
+    endMeters = imperial ? 100 * metersPerFoot : shareDefaults.end;
+    endInput.value = String(imperial ? 100 : shareDefaults.end);
+  } else {
+    waterType = shareDefaults.water;
+  }
+  render();
+});
+
 altitudeInput.addEventListener('change', () => {
   const value = numberValue(altitudeInput);
   if (!Number.isFinite(value)) return;
@@ -811,9 +810,19 @@ document.querySelectorAll('input[name="input-units"]').forEach((input) => {
 
 document.querySelectorAll('input[name="depth-units"]').forEach((input) => {
   input.addEventListener('change', () => {
+    const unitsChanged = imperial !== (input.value === 'imperial');
     imperial = input.value === 'imperial';
-    if (endUsesDefault) endMeters = imperial ? 100 * metersPerFoot : 30;
     const altitudeFactor = imperial ? metersPerFoot : 1;
+    const defaultEnd = imperial ? 100 : shareDefaults.end;
+    if (endUsesDefault) endMeters = defaultEnd * altitudeFactor;
+    if (unitsChanged && !restoringState) {
+      altitudeMeters = Math.round(altitudeMeters / altitudeFactor) * altitudeFactor;
+      if (!endUsesDefault) {
+        const convertedEnd = Math.round(endMeters / altitudeFactor);
+        endMeters = convertedEnd * altitudeFactor;
+        endUsesDefault = convertedEnd === defaultEnd;
+      }
+    }
     const unit = imperial ? 'ft' : 'm';
     altitudeInput.dataset.increment = imperial ? '300' : '100';
     altitudeUnitOutput.textContent = unit;
