@@ -237,7 +237,7 @@ a { color: #17668a; }
 /* Interactive depth charts for desktop and mobile result cards. */
 .result:has(.result-chart-button) h3 .info-button { z-index: 1; }
 .result-chart-button { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: pointer; }
-.result-chart-button svg { position: absolute; right: 5px; bottom: 8px; width: 20px; height: 20px; color: #52717c; }
+.result-chart-button svg { display: none; position: absolute; right: 5px; bottom: 8px; width: 20px; height: 20px; color: #52717c; }
 .result-chart-button:active { background: #17323c0a; }
 .result-chart-button:focus-visible { outline: 2px solid #277b9c; outline-offset: 2px; }
 #depth-chart-dialog { width: min(560px, calc(100% - 32px)); padding: 18px; }
@@ -431,7 +431,7 @@ a { color: #17668a; }
   .result[hidden] { display: none; }
   .result h3 { font-size: 15px; white-space: normal; margin: 0 0 6px; padding-right: 20px; }
   .result h3 .info-button { top: 8px; right: 8px; z-index: 1; }
-  .result-chart-button svg { right: 34px; top: 9px; bottom: auto; }
+  .result-chart-button svg { display: block; right: 34px; top: 9px; bottom: auto; }
   .result:has(.result-chart-button) h3 { padding-right: 43px; }
   .result:has(.result-chart-button) h3 .info-button::after { left: -4px; }
   .result output { font-size: clamp(24px, 6vw, 32px); line-height: 1.1; overflow-wrap: anywhere; }
