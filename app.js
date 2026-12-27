@@ -26,6 +26,7 @@ const densityLimitLabel = document.querySelector('#density-limit-label');
 const safeEnvelopeOutput = document.querySelector('#safe-envelope');
 const envelopeLimit = document.querySelector('#envelope-limit');
 const envelopeGasCode = document.querySelector('#envelope-gas-code');
+let depthChartState = null;
 const parametersDialog = document.querySelector('#parameters-dialog');
 const parametersForm = document.querySelector('#parameters-form');
 const parameterNumbers = Array.from(parametersForm.querySelectorAll('input[inputmode="decimal"]'));
@@ -304,6 +305,10 @@ function narcosisOperatingDepth(narcoticFraction, airNarcoticFraction, end, surf
   return Math.floor(depth * 10) / 10;
 }
 
+function equivalentNarcoticDepth(pressure, narcoticFraction, airNarcoticFraction) {
+  return Math.max(0, 10 * (narcoticFraction * pressure / airNarcoticFraction - 1));
+}
+
 function safeEnvelope(depths, limits) {
   if (depths === null) return { text: '—', factor: '', factors: [] };
   const depthsByFactor = { 'O₂ MOD': depths.maximum, ...limits };
@@ -415,6 +420,12 @@ function render() {
   const densityDepth = mixtureDensity === null ? null : densityOperatingDepth(mixtureDensity, densityLimit, pressure);
   showDepth(densityMaximum, densityDepth);
   densityLimitLabel.textContent = 'Density ≤ ' + (Number.isFinite(densityLimit) ? densityLimitInput.value + ' g/L' : '—');
+  depthChartState = valid && pressure !== null ? {
+    pressure, parameters, depths, narcoticFraction, airNarcoticFraction, mixtureDensity,
+    oxygenFraction: values[0] / scale, fractions: values.map((value) => value / scale), hydrogenMode, endMeters: numberValid(endInput) ? endMeters : NaN,
+    densityLimit, narcosisDepth, densityDepth, hasHydrogen, gasCode,
+    depthIncrement: depthPerBar(), imperial, technical,
+  } : null;
   const envelopeLimitsValid = Number.isFinite(densityLimit) && numberValid(endInput) && Number.isFinite(endMeters);
   const recreationalDepthLimit = imperial ? 130 : 40;
   const technicalLimits = { 'max END': narcosisDepth, 'gas density': densityDepth };
@@ -990,4 +1001,246 @@ document.querySelectorAll('[data-mobile-dialog]').forEach((button) => {
   const dialog = document.getElementById(button.dataset.mobileDialog);
   button.addEventListener('click', () => dialog.showModal());
   dialog.querySelector('.close-button').addEventListener('click', () => dialog.close());
+});
+
+// The mobile result charts use the same pressure and gas properties as the result cards.
+const depthChartDialog = document.querySelector('#depth-chart-dialog');
+const depthChartPlot = document.querySelector('#depth-chart-plot');
+const depthChartSlider = document.querySelector('#depth-chart-slider');
+const depthChartLegend = document.querySelector('#depth-chart-legend');
+const depthChartBounds = { left: 48, right: 346, top: 24, bottom: 207 };
+let activeDepthChart = null;
+
+function chartDepthTicks(maximum) {
+  const scale = 10 ** Math.floor(Math.log10(maximum / 4));
+  const step = [1, 2, 2.5, 5, 10].find((multiple) => multiple * scale >= maximum / 4) * scale;
+  const ticks = Array.from({ length: Math.ceil(maximum / step) }, (_, index) => index * step);
+  if (maximum - ticks.at(-1) < step / 2) ticks.pop();
+  return [...ticks, maximum];
+}
+
+function chartNumber(value, decimals = 2) {
+  if (Math.abs(value) >= 1e5 || (value !== 0 && Math.abs(value) < 0.001)) return value.toExponential(1);
+  return Number(value.toFixed(decimals)).toString();
+}
+
+function chartModel(kind, state) {
+  const unit = state.imperial ? 'ft' : 'm';
+  const unitFactor = state.imperial ? metersPerFoot : 1;
+  const pressureAt = (depth) => state.pressure + depth / state.depthIncrement;
+  if (kind === 'oxygen') {
+    return {
+      kind, label: 'ppO₂', unit: 'bar', maximum: 2,
+      oxygenFraction: state.oxygenFraction,
+      valueAt: (depth) => state.oxygenFraction * pressureAt(depth),
+      peakPressure: 2 / state.oxygenFraction,
+      minimum: 0.18, caution: 1.4, danger: 1.6,
+    };
+  }
+  if (kind === 'narcosis') {
+    const caution = state.imperial ? 100 : 30;
+    const maximumMeters = 70;
+    return {
+      kind, label: 'END', unit, maximum: maximumMeters / unitFactor,
+      valueAt: (depth) => equivalentNarcoticDepth(pressureAt(depth), state.narcoticFraction, state.airNarcoticFraction) / unitFactor,
+      peakPressure: (1 + maximumMeters / 10) * state.airNarcoticFraction / state.narcoticFraction,
+      caution, danger: 50 / unitFactor,
+      note: state.hasHydrogen ? 'Estimated END using the selected hydrogen narcotic potency.' : '',
+    };
+  }
+  const maximum = Math.max(8, state.mixtureDensity * state.pressure * 1.25);
+  return {
+    kind, label: 'Density', unit: 'g/L', maximum,
+    valueAt: (depth) => state.mixtureDensity * pressureAt(depth),
+    peakPressure: maximum / state.mixtureDensity,
+    caution: 5.2, danger: 6.3,
+  };
+}
+
+function chartBackground(model, y) {
+  const { left, right, top, bottom } = depthChartBounds;
+  const { minimum, caution, danger, maximum } = model;
+  const width = right - left;
+  if (model.kind === 'narcosis') {
+    return `<defs><linearGradient id="end-gradient" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="${caution / maximum}" stop-color="#fff"/>
+      <stop offset="${(caution + danger) / (2 * maximum)}" stop-color="#ffe2ae"/>
+      <stop offset="${danger / maximum}" stop-color="#ffbb91"/>
+      <stop offset="1" stop-color="#ef9494"/>
+    </linearGradient></defs>
+    <rect x="${left}" y="${top}" width="${width}" height="${bottom - top}" fill="url(#end-gradient)"/>`;
+  }
+  function band(from, to, type, label) {
+    const centered = model.kind === 'oxygen' && !(type === 'deco' && model.oxygenFraction > 0.5);
+    const x = centered ? (left + right) / 2 : left + 8;
+    const anchor = centered ? 'middle' : 'start';
+    return `<g class="zone-${type}">
+      <rect x="${left}" y="${y(to)}" width="${width}" height="${y(from) - y(to)}"/>
+      <text x="${x}" y="${y((from + to) / 2)}" text-anchor="${anchor}" dy=".35em">${label}</text>
+    </g>`;
+  }
+  if (model.kind === 'oxygen') {
+    return band(0, minimum, 'danger', 'Hypoxia')
+      + band(caution, danger, 'deco', 'Deco only')
+      + band(danger, maximum, 'danger', 'Hyperoxia');
+  }
+  return band(caution, danger, 'caution', '↑ Work of breathing')
+    + band(danger, maximum, 'danger', '↑ CO₂ retention');
+}
+
+function drawDepthChart(model, state, selectedDepth) {
+  const { left, right, top, bottom } = depthChartBounds;
+  const depthUnit = state.imperial ? 'ft' : 'm';
+  const unitFactor = state.imperial ? metersPerFoot : 1;
+  const { minimum, caution, danger, maximum } = model;
+  const peakDepth = state.depthIncrement * (model.peakPressure - state.pressure);
+  const maxDepth = Number.isFinite(peakDepth) ? peakDepth : (state.technical ? 100 : 40) / unitFactor;
+  if (maxDepth <= 0 || !Number.isFinite(model.valueAt(maxDepth))) return false;
+  const depthTicks = chartDepthTicks(maxDepth);
+  const valueTicks = model.kind === 'narcosis'
+    ? [...Array.from({ length: Math.ceil(maximum / (state.imperial ? 50 : 10)) }, (_, index) => index * (state.imperial ? 50 : 10)), maximum]
+    : Array.from({ length: 5 }, (_, index) => maximum * index / 4);
+  const x = (depth) => left + depth / maxDepth * (right - left);
+  const y = (value) => bottom - value / maximum * (bottom - top);
+  const points = Array.from({ length: 81 }, (_, index) => {
+    const depth = maxDepth * index / 80;
+    return x(depth).toFixed(2) + ',' + y(model.valueAt(depth)).toFixed(2);
+  }).join(' ');
+
+  depthChartPlot.setAttribute('aria-label', model.label + ' (' + model.unit + ') versus depth (' + depthUnit + ')');
+  depthChartPlot.innerHTML = [
+    '<title>' + model.label + ' versus depth</title>',
+    chartBackground(model, y),
+    ...valueTicks.map((value) => '<line class="depth-chart-grid" x1="' + left + '" x2="' + right + '" y1="' + y(value) + '" y2="' + y(value) + '"/><text class="depth-chart-tick" x="' + (left - 7) + '" y="' + (y(value) + 4) + '" text-anchor="end">' + chartNumber(value, 1) + '</text>'),
+    ...depthTicks.map((depth) => '<line class="depth-chart-grid" x1="' + x(depth) + '" x2="' + x(depth) + '" y1="' + top + '" y2="' + bottom + '"/><text class="depth-chart-tick" x="' + x(depth) + '" y="' + (bottom + 17) + '" text-anchor="middle">' + chartNumber(depth, 1) + '</text>'),
+    '<path class="depth-chart-axis" fill="none" d="M' + left + ' ' + top + 'V' + bottom + 'H' + right + '"/>',
+    '<text class="depth-chart-axis-label" x="' + left + '" y="13">' + model.label + ' (' + model.unit + ')</text>',
+    '<text class="depth-chart-axis-label" x="' + ((left + right) / 2) + '" y="246" text-anchor="middle">Depth (' + depthUnit + ')</text>',
+    '<polyline class="depth-chart-curve" points="' + points + '"/>',
+    '<line id="depth-chart-guide" class="depth-chart-crosshair" y1="' + top + '" y2="' + bottom + '"/>',
+    '<circle id="depth-chart-marker" r="5" fill="#277b9c" stroke="#fff" stroke-width="2"/>',
+  ].join('');
+  for (const zone of depthChartPlot.querySelectorAll('g')) {
+    const label = zone.querySelector('text');
+    label.setAttribute('class', zone.getAttribute('class') + ' zone-label');
+    label.classList.toggle('oxygen-zone-label', model.kind === 'oxygen');
+    depthChartPlot.append(label);
+  }
+  const references = {
+    oxygen: 'Hypoxia < ' + minimum + ' · Deco only ' + caution + '–' + danger + ' · Hyperoxia > ' + danger + ' bar',
+    narcosis: 'Shading increases with END from ' + caution + ' ' + model.unit + '.',
+    density: 'Density references ' + caution + ' and ' + danger + ' g/L. Risk increases gradually.',
+  };
+  depthChartLegend.textContent = references[model.kind];
+  depthChartLegend.hidden = !references[model.kind];
+  document.querySelector('#depth-chart-value-label').textContent = model.label;
+  const note = document.querySelector('#depth-chart-note');
+  note.textContent = model.note || '';
+  note.hidden = !model.note;
+  activeDepthChart = { model, depthUnit, maximum: maxDepth, x, y };
+  depthChartSlider.max = String(maxDepth);
+  depthChartSlider.value = String(Number.isFinite(selectedDepth) ? Math.min(selectedDepth, maxDepth) : 0);
+  updateDepthChartSelection();
+  return true;
+}
+
+function updateDepthChartSelection() {
+  if (!activeDepthChart) return;
+  const { model, depthUnit, x, y } = activeDepthChart;
+  const depth = Number(depthChartSlider.value);
+  const value = model.valueAt(depth);
+  const position = x(depth);
+  const height = y(value);
+  const guide = document.querySelector('#depth-chart-guide');
+  guide.setAttribute('x1', position);
+  guide.setAttribute('x2', position);
+  guide.setAttribute('y1', height);
+  const marker = document.querySelector('#depth-chart-marker');
+  marker.setAttribute('cx', position);
+  marker.setAttribute('cy', height);
+  const depthText = chartNumber(depth, 1) + ' ' + depthUnit;
+  document.querySelector('#depth-chart-depth').textContent = depthText;
+  const valueOutput = document.querySelector('#depth-chart-value');
+  valueOutput.textContent = chartNumber(value, model.unit === 'bar' || model.unit === 'g/L' ? 2 : 1) + ' ' + model.unit;
+  const measured = Number(value.toPrecision(12));
+  const danger = measured < (model.minimum ?? 0) || measured > Number(model.danger.toPrecision(12));
+  const elevated = !danger && measured > model.caution;
+  valueOutput.classList.toggle('chart-deco', elevated && model.kind === 'oxygen');
+  valueOutput.classList.toggle('chart-warning', elevated && model.kind === 'narcosis');
+  valueOutput.classList.toggle('chart-orange', elevated && model.kind === 'density');
+  valueOutput.classList.toggle('chart-danger', danger);
+  depthChartSlider.setAttribute('aria-valuetext', depthText);
+}
+
+function showChartComposition(state) {
+  const boxes = document.querySelector('#depth-chart-gas-values');
+  boxes.replaceChildren();
+  const gasNames = ['Oxygen', 'Nitrogen', 'Helium', 'Hydrogen'];
+  state.fractions.forEach((fraction, index) => {
+    if (index === 2 && !state.technical || index === 3 && !state.hydrogenMode) return;
+    const name = gasNames[index];
+    const gas = name.toLowerCase();
+    const percentage = format(fraction * 100);
+    const box = document.createElement('div');
+    box.style.setProperty('--gas-color', 'var(--' + gas + ')');
+    const label = document.createElement('span');
+    label.textContent = name;
+    const value = document.createElement('strong');
+    value.textContent = percentage;
+    const suffix = document.createElement('small');
+    suffix.textContent = '%';
+    value.append(suffix);
+    box.append(label, value);
+    boxes.append(box);
+  });
+}
+
+function openDepthChart(button) {
+  if (!mobileLayout.matches || depthChartDialog.open) return;
+  const kind = button.dataset.depthChart;
+  const state = depthChartState;
+  const title = { oxygen: 'Oxygen partial pressure', narcosis: 'Equivalent narcotic depth', density: 'Gas density' }[kind];
+  document.querySelector('#depth-chart-title').textContent = title;
+  document.querySelector('#depth-chart-mixture').textContent = state?.gasCode || '';
+  activeDepthChart = null;
+  let drawn = false;
+  if (state) {
+    showChartComposition(state);
+    const selected = {
+      minimum: state.depths?.minimum, maximum: state.depths?.maximum,
+      'narcosis-maximum': state.narcosisDepth, 'density-maximum': state.densityDepth,
+    }[button.dataset.chartResult];
+    drawn = drawDepthChart(chartModel(kind, state), state, selected);
+  }
+  document.querySelector('#depth-chart-content').hidden = !drawn;
+  document.querySelector('#depth-chart-empty').hidden = drawn;
+  depthChartDialog.showModal();
+  depthChartDialog.scrollTop = 0;
+}
+
+document.querySelectorAll('.result-chart-button').forEach((button) => {
+  button.addEventListener('click', () => openDepthChart(button));
+});
+depthChartDialog.querySelector('.close-button').addEventListener('click', () => depthChartDialog.close());
+depthChartSlider.addEventListener('input', updateDepthChartSelection);
+function selectChartDepth(event) {
+  if (!activeDepthChart) return;
+  const matrix = depthChartPlot.getScreenCTM();
+  if (!matrix) return;
+  const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+  const fraction = Math.max(0, Math.min(1, (point.x - depthChartBounds.left) / (depthChartBounds.right - depthChartBounds.left)));
+  depthChartSlider.value = String(fraction * activeDepthChart.maximum);
+  updateDepthChartSelection();
+}
+depthChartPlot.addEventListener('pointerdown', (event) => {
+  if (event.button !== 0) return;
+  if (event.pointerType === 'mouse') event.preventDefault();
+  depthChartPlot.setPointerCapture(event.pointerId);
+  selectChartDepth(event);
+});
+depthChartPlot.addEventListener('pointermove', (event) => {
+  if (depthChartPlot.hasPointerCapture(event.pointerId)) selectChartDepth(event);
+});
+mobileLayout.addEventListener('change', (event) => {
+  if (!event.matches && depthChartDialog.open) depthChartDialog.close();
 });

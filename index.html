@@ -6,10 +6,10 @@
   <title>ScubaGas – Scuba Diving Gas Mixture Calculator</title>
   <meta name="description" content="Explore scuba diving gas mixtures, oxygen operating depths, gas density and equivalent narcotic depth with ScubaGas.">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="style.css?v=58">
+  <link rel="stylesheet" href="style.css?v=95">
   <script src="vendor/katex/katex.min.js" defer></script>
   <script src="vendor/katex/auto-render.min.js" defer></script>
-  <script src="app.js?v=53" defer></script>
+  <script src="app.js?v=93" defer></script>
 </head>
 <body>
   <main>
@@ -207,11 +207,13 @@
           <div class="results" aria-live="polite">
             <div class="result" data-technical hidden>
               <h3><span class="desktop-result-label">Min operating depth (O₂)</span><span class="mobile-only">Min depth (O₂)</span> <button type="button" class="info-button" data-info="Minimum operating depth" aria-label="Information about Minimum operating depth" aria-haspopup="dialog" aria-controls="information">i</button></h3>
+              <button type="button" class="mobile-only result-chart-button" data-depth-chart="oxygen" data-chart-result="minimum" aria-label="Show oxygen partial pressure by depth" aria-haspopup="dialog" aria-controls="depth-chart-dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M7 15l4-5 4 3 5-7"/></svg></button>
               <output id="minimum">0.0<span> m</span></output>
               <small id="minimum-ppo2-label">ppO₂ ≥ 0.18 bar</small>
             </div>
             <div class="result">
               <h3><span class="desktop-result-label">Max operating depth (MOD) (O₂)</span><span class="mobile-only mobile-mod-title">MOD (O₂)</span><span class="mobile-deco-title">MOD (O₂) / <span class="deco-depth">deco</span></span> <button type="button" class="info-button" data-info="Maximum operating depth (MOD)" aria-label="Information about Maximum operating depth (MOD)" aria-haspopup="dialog" aria-controls="information">i</button></h3>
+              <button type="button" class="mobile-only result-chart-button" data-depth-chart="oxygen" data-chart-result="maximum" aria-label="Show oxygen partial pressure by depth" aria-haspopup="dialog" aria-controls="depth-chart-dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M7 15l4-5 4 3 5-7"/></svg></button>
               <div class="maximum-values">
                 <div class="working-depth">
                   <output id="maximum">56.6<span> m</span></output>
@@ -225,11 +227,13 @@
             </div>
             <div class="result" data-technical hidden>
               <h3><span class="desktop-result-label">Narcosis limit</span><span class="mobile-only">Narcosis limit</span> <button type="button" class="info-button" data-info="Narcosis" aria-label="Information about Narcosis" aria-haspopup="dialog" aria-controls="information">i</button></h3>
+              <button type="button" class="mobile-only result-chart-button" data-depth-chart="narcosis" data-chart-result="narcosis-maximum" aria-label="Show equivalent narcotic depth by depth" aria-haspopup="dialog" aria-controls="depth-chart-dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M7 15l4-5 4 3 5-7"/></svg></button>
               <output id="narcosis-maximum">—</output>
               <small id="end-limit-label">END ≤ —</small>
             </div>
             <div class="result" data-technical hidden>
               <h3><span class="desktop-result-label">Gas density limit</span><span class="mobile-only">Gas density limit</span> <button type="button" class="info-button" data-info="Gas density" aria-label="Information about Gas density" aria-haspopup="dialog" aria-controls="information">i</button></h3>
+              <button type="button" class="mobile-only result-chart-button" data-depth-chart="density" data-chart-result="density-maximum" aria-label="Show gas density by depth" aria-haspopup="dialog" aria-controls="depth-chart-dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M7 15l4-5 4 3 5-7"/></svg></button>
               <output id="density-maximum">—</output>
               <small id="density-limit-label">Density ≤ —</small>
             </div>
@@ -404,6 +408,25 @@
         <div class="slider-limits"><span id="number-slider-min"></span><span id="number-slider-max"></span></div>
         <div class="parameter-actions"><button type="submit" class="parameter-apply">Apply</button></div>
       </form>
+    </dialog>
+    <dialog class="site-dialog" id="depth-chart-dialog" aria-labelledby="depth-chart-title">
+      <div class="information-heading">
+        <h2 id="depth-chart-title"></h2>
+        <button type="button" class="close-button" aria-label="Close depth chart">×</button>
+      </div>
+      <p class="depth-chart-mixture" id="depth-chart-mixture"></p>
+      <div id="depth-chart-content">
+        <div class="depth-chart-gas-values" id="depth-chart-gas-values" aria-label="Gas composition"></div>
+        <svg id="depth-chart-plot" viewBox="0 0 360 252" role="img"></svg>
+        <div class="depth-chart-legend" id="depth-chart-legend"></div>
+        <div class="depth-chart-readout">
+          <div><label for="depth-chart-slider">Depth</label><output id="depth-chart-depth" for="depth-chart-slider"></output></div>
+          <div><span id="depth-chart-value-label"></span><output id="depth-chart-value" for="depth-chart-slider"></output></div>
+        </div>
+        <input type="range" id="depth-chart-slider" aria-label="Explore depth" min="0" step="any">
+        <p class="depth-chart-note" id="depth-chart-note" hidden></p>
+      </div>
+      <p id="depth-chart-empty" hidden>Enter a valid gas mixture and settings to display this chart.</p>
     </dialog>
     <dialog id="information" aria-labelledby="information-title">
       <div class="information-heading">

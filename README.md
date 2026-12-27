@@ -22,6 +22,7 @@ Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). No installation or build 
 - Altitude and water-type settings.
 - Oxygen partial-pressure, gas density and equivalent narcotic depth (END) estimates.
 - Combined operating envelope with limiting factors highlighted.
+- Interactive mobile graphs for oxygen partial pressure, END and gas density versus depth.
 - Experimental hydrogen support in technical mode.
 - Shareable calculator settings and built-in information dialogs with formulas and references.
 
@@ -71,6 +72,8 @@ The gas density estimate uses the fraction-weighted component reference densitie
 The first three defaults follow BS 8547. Hydrogen uses an ideal-gas approximation.
 
 END is referenced to air at sea level using EN13319. Nitrogen has a relative narcotic potency of 1, helium 0, and oxygen 0 by default or 1 when included in the model. Hydrogen uses its configurable experimental potency when present.
+
+On mobile, tapping an operating limit card opens an interactive depth graph. Drag the marker or use the slider to explore the mixture at different depths. The graph background uses fixed physiological reference ranges independently of the selected calculator limits.
 
 ## Parameters and sharing
 
