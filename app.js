@@ -453,7 +453,6 @@ function render() {
   Object.entries(factorOutputs).forEach(([factor, output]) => {
     output.closest('.result').classList.toggle('limiting-result', technical && limitingFactors.has(factor));
   });
-  envelopeLimit.classList.toggle('mobile-technical-limit', technical);
   envelopeLimit.hidden = !limitingText;
   envelopeLimit.textContent = limitingText;
   saveSharedState(valid);
