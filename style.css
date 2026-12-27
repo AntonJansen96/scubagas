@@ -260,7 +260,8 @@ a { color: #17668a; }
   .presets:has(.trimix-group:not([hidden])) :is(.trimix-group, .heliox-group) .preset { font-size: 13px; }
   .presets:has(.trimix-group:not([hidden])) .preset-group h3 .info-button { width: 18px; height: 18px; }
   .presets:has(.hydrogen-notice:not([hidden])) .preset-groups { display: none; }
-  .mobile-settings-button { margin-left: auto; min-height: 34px; padding: 6px 10px; border: 1px solid #c6d9dc; border-radius: 9px; background: #fff; color: #17323c; font: 650 13px system-ui, sans-serif; cursor: pointer; }
+  .mobile-settings-button { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; margin-left: auto; min-height: 34px; padding: 6px 10px; border: 1px solid #c6d9dc; border-radius: 9px; background: #fff; color: #17323c; font: 650 13px system-ui, sans-serif; cursor: pointer; }
+  .mobile-settings-button svg { width: 15px; height: 15px; flex: none; color: #52717c; }
   .mobile-settings-button:focus-visible, .mobile-site-info:focus-visible { outline: 2px solid #277b9c; outline-offset: 2px; }
   .workspace { min-height: 0; display: block; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; }
   .calculator { min-height: 100%; display: flex; flex-direction: column; gap: 10px; overflow: visible; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
