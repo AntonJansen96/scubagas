@@ -355,7 +355,7 @@ a { color: #17668a; }
   .mobile-envelope .safe-envelope small { text-align: left; margin: 0; color: #d2e5e9; }
   .mobile-envelope .safe-envelope .info-button { color: #e4f1f3; border-color: #9ab8c0; top: 12px; right: 14px; }
   .mobile-envelope .safe-envelope .deco-depth { color: #a6e2bf; font: inherit; white-space: normal; }
-  :is(#mobile-site-dialog, #about-dialog, #disclaimer-dialog, #privacy-dialog, #contact-dialog, #donate-dialog, #information, #depth-chart-dialog) { inset: 0 0 var(--mobile-envelope-height, 0px); max-height: calc(100% - var(--mobile-envelope-height, 0px) - 32px); }
+  :is(#mobile-settings-dialog, #parameters-dialog, #mobile-site-dialog, #about-dialog, #disclaimer-dialog, #privacy-dialog, #contact-dialog, #donate-dialog, #information, #depth-chart-dialog) { inset: 0 0 var(--mobile-envelope-height, 0px); max-height: calc(100% - var(--mobile-envelope-height, 0px) - 32px); }
   #depth-chart-dialog .information-heading { align-items: center; }
   #depth-chart-dialog [hidden] { display: none; }
   #depth-chart-dialog .depth-chart-mixture { margin: 4px 0 8px; color: #4a6670; font-size: 13px; font-weight: 650; }
