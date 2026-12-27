@@ -914,8 +914,11 @@ document.querySelectorAll('input[name="dive-mode"]').forEach((input) => {
     });
     if (!technical) {
       inputs.helium.value = '0';
-      if (Number.isFinite(numberValue(inputs.oxygen))) {
-        inputs.oxygen.value = format(Math.max(Number(inputs.oxygen.dataset.min), Math.min(Number(inputs.oxygen.dataset.max), numberValue(inputs.oxygen))));
+      const oxygen = numberValue(inputs.oxygen);
+      if (Number.isFinite(oxygen)) {
+        inputs.oxygen.value = format(oxygen < Number(inputs.oxygen.dataset.min)
+          ? convertGas(shareDefaults.oxygen, 100, scale)
+          : Math.min(Number(inputs.oxygen.dataset.max), oxygen));
       }
     }
     update({ target: inputs.oxygen });
