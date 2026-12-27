@@ -179,6 +179,7 @@ h2 { font-size: 22px; margin: 0; letter-spacing: -0.03em; }
 .number-field:has(input:disabled) { background: #edf1f2; color: #78878c; border-color: #d7dfe1; }
 .number-field:has(input:disabled) span { color: #78878c; }
 @media (min-width: 1051px) {
+  .inputs .fraction-suffix sub { line-height: 0; }
   .inputs > div:has(#nitrogen) label { color: inherit; }
   .inputs .number-field:has(#nitrogen) { background: #fff; color: inherit; border-color: #c6d9dc; }
   .inputs .number-field:has(#nitrogen) span { color: #4a6670; }
@@ -261,10 +262,34 @@ a { color: #17668a; }
 #depth-chart-dialog .depth-chart-note { margin: 6px 0 0; color: #4a6670; font-size: 12px; }
 
 @media (min-width: 1051px) {
-  header, .presets { margin-bottom: 12px; }
-  .settings, .visual, .controls { padding-block: 20px; }
-  .control-heading { margin-bottom: 20px; }
-  .site-footer { margin-top: 14px; padding-top: 10px; }
+  main {
+    --desktop-spacing-start: 650px;
+    --desktop-spacing: clamp(0px, calc((100vh - var(--desktop-spacing-start)) * 0.06), 20px);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    /* Reserve the height of the standard technical layout in both diving modes. */
+    --desktop-baseline-height: calc(640px + var(--desktop-spacing) * 8);
+    --desktop-section-gap: max(4px, calc((100vh - var(--desktop-baseline-height)) / 4));
+    padding-top: var(--desktop-section-gap);
+    padding-bottom: min(20px, calc(4px + var(--desktop-spacing) * 4 / 3));
+  }
+  main:has(#hydrogen-field:not([hidden])) {
+    --desktop-spacing-start: 740px;
+    --desktop-baseline-height: calc(728px + var(--desktop-spacing) * 8);
+  }
+  header, .presets { margin-bottom: var(--desktop-section-gap); }
+  .presets { padding-block: calc(5px + var(--desktop-spacing) / 2); }
+  .settings, .visual, .controls { padding-block: calc(8px + var(--desktop-spacing)); }
+  .control-heading { margin-bottom: calc(8px + var(--desktop-spacing)); }
+  .inputs, .results { row-gap: calc(6px + var(--desktop-spacing) / 2); }
+  .results { margin-top: calc(6px + var(--desktop-spacing) * 5 / 6); }
+  .workspace { margin-bottom: calc(5px + var(--desktop-spacing) * 3 / 4); }
+  .site-footer { margin-top: auto; padding-top: calc(4px + var(--desktop-spacing) / 2); }
+}
+
+@media (min-width: 1051px) and (max-width: 1150px) {
+  main { --desktop-baseline-height: calc(668px + var(--desktop-spacing) * 8); }
 }
 
 /* Mobile dashboard and touch controls. */
