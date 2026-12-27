@@ -6,7 +6,9 @@ As ambient pressure increases, both oxygen and nitrogen partial pressures rise. 
 
 The Air preset is equivalent to EAN21 in the calculator.
 
-[DAN — Breathing gases](https://dan.org/alert-diver/article/breathing-gases/)
+### References & further reading
+
+- [DAN — Breathing gases](https://dan.org/alert-diver/article/breathing-gases/)
 
 ## Nitrox
 
@@ -16,9 +18,10 @@ EAN32 contains 32% oxygen and 68% nitrogen; EAN36 contains 36% oxygen and 64% ni
 
 Technical mode also includes EAN50 and EAN100 as decompression gas presets. EAN100 represents pure oxygen.
 
-[DAN — Nitrox](https://dan.org/alert-diver/article/nitrox/)
+### References & further reading
 
-[Wikipedia — Nitrox](https://en.wikipedia.org/wiki/Nitrox)
+- [DAN — Nitrox](https://dan.org/alert-diver/article/nitrox/)
+- [Wikipedia — Nitrox](https://en.wikipedia.org/wiki/Nitrox)
 
 ## Trimix
 
@@ -26,9 +29,10 @@ Trimix contains oxygen, nitrogen and helium. The two numbers in its designation 
 
 Helium can reduce the narcotic effects and breathing gas density associated with nitrogen at depth. The oxygen fraction determines the oxygen-based minimum and maximum operating depths. Hypoxic trimix may require a separate breathing gas at shallow depths, and helium also changes decompression requirements.
 
-[DAN — Breathing gases](https://dan.org/alert-diver/article/breathing-gases/)
+### References & further reading
 
-[Wikipedia — Trimix](https://en.wikipedia.org/wiki/Trimix_%28breathing_gas%29)
+- [DAN — Breathing gases](https://dan.org/alert-diver/article/breathing-gases/)
+- [Wikipedia — Trimix](https://en.wikipedia.org/wiki/Trimix_%28breathing_gas%29)
 
 ## Heliox
 
@@ -36,9 +40,10 @@ Heliox contains helium and oxygen. It is used in specialized deep diving, includ
 
 In ScubaGas, heliox 21/79 means 21% oxygen and 79% helium. The nitrogen-based narcosis model has no depth limit for heliox. Oxygen exposure, gas density and decompression requirements still apply, and including oxygen in the END model changes the narcosis result.
 
-[DAN — Saturation diving](https://dan.org/alert-diver/article/saturation-diving/)
+### References & further reading
 
-[Wikipedia — Heliox](https://en.wikipedia.org/wiki/Heliox)
+- [DAN — Saturation diving](https://dan.org/alert-diver/article/saturation-diving/)
+- [Wikipedia — Heliox](https://en.wikipedia.org/wiki/Heliox)
 
 ## Water type
 
@@ -70,11 +75,11 @@ $K$ = depth per bar in the same units as d
 
 The calculator approximates sea-level pressure as $P_s = 1\,\mathrm{bar}$ (standard atmospheric pressure is 1.01325 bar). Actual water density varies with salinity and temperature.
 
-[DAN — Establishing a baseline](https://dan.org/alert-diver/article/establishing-a-baseline/)
+### References & further reading
 
-[Wikipedia — Depth gauge](https://en.wikipedia.org/wiki/Depth_gauge)
-
-[Shearwater Perdix — Water type and depth readings](https://shearwater.com/pages/perdix-support)
+- [DAN — Establishing a baseline](https://dan.org/alert-diver/article/establishing-a-baseline/)
+- [Wikipedia — Depth gauge](https://en.wikipedia.org/wiki/Depth_gauge)
+- [Shearwater Perdix — Water type and depth readings](https://shearwater.com/pages/perdix-support)
 
 ## Altitude
 
@@ -96,9 +101,10 @@ $$h_{\mathrm{m}} = 0.3048h_{\mathrm{ft}}$$
 
 The surface pressure display is rounded to two decimals. The operating-depth calculations use the unrounded pressure. Real surface pressure depends on weather and local conditions. Altitude also affects decompression requirements.
 
-[Wikipedia — Barometric formula](https://en.wikipedia.org/wiki/Barometric_formula)
+### References & further reading
 
-[DAN — Diving at altitude](https://dan.org/alert-diver/article/diving-at-altitude/)
+- [Wikipedia — Barometric formula](https://en.wikipedia.org/wiki/Barometric_formula)
+- [DAN — Diving at altitude](https://dan.org/alert-diver/article/diving-at-altitude/)
 
 ## Oxygen
 
@@ -127,7 +133,9 @@ $$F_{\mathrm{N_2}} = 1 - F_{\mathrm{O_2}} - F_{\mathrm{He}} - F_{\mathrm{H_2}}$$
 
 The tank visualization represents each gas as a fraction of the tank height.
 
-[DAN — Nitrox and common enriched-air mixes](https://dan.org/alert-diver/article/nitrox/)
+### References & further reading
+
+- [DAN — Nitrox and common enriched-air mixes](https://dan.org/alert-diver/article/nitrox/)
 
 ## Nitrogen
 
@@ -143,7 +151,9 @@ $$F_{\mathrm{N_2}} = 1 - F_{\mathrm{O_2}} - F_{\mathrm{He}} - F_{\mathrm{H_2}}$$
 
 The calculator displays oxygen, nitrogen narcosis and gas density depth limits. Decompression planning is pending.
 
-[DAN — Breathing gases](https://dan.org/alert-diver/article/breathing-gases/)
+### References & further reading
+
+- [DAN — Breathing gases](https://dan.org/alert-diver/article/breathing-gases/)
 
 ## Helium
 
@@ -159,9 +169,10 @@ $$F_{\mathrm{N_2}} = 1 - F_{\mathrm{O_2}} - F_{\mathrm{He}} - F_{\mathrm{H_2}}$$
 
 Changing helium alone leaves the oxygen-based depth limits unchanged when oxygen stays constant, but it affects the gas-density depth limit. Trimix and heliox presets use oxygen/helium percentages, with nitrogen making up the remainder in trimix.
 
-[DAN — Breathing gases](https://dan.org/alert-diver/article/breathing-gases/)
+### References & further reading
 
-[Wikipedia — Breathing gas](https://en.wikipedia.org/wiki/Breathing_gas)
+- [DAN — Breathing gases](https://dan.org/alert-diver/article/breathing-gases/)
+- [Wikipedia — Breathing gas](https://en.wikipedia.org/wiki/Breathing_gas)
 
 ## Hydrogen
 
@@ -169,83 +180,93 @@ Hydrogen (H₂) has been used experimentally for extremely deep dives. It reduce
 
 ScubaGas estimates hydrogen mixture density using a reference density of 0.0888 g/L at 0°C and 1 bar (ideal gas approximation). Oxygen depth limits use the same partial-pressure model as other mixtures. In hydrogen mode, the narcosis model uses an adjustable experimental relative potency of hydrogen (default 0.20 relative to nitrogen). The overall envelope includes this estimated narcosis limit alongside oxygen partial-pressure and gas density limits. Hydreliox contains oxygen, helium and hydrogen. For other hydrogen mixtures, nitrogen is the remaining percentage. Increasing oxygen consumes nitrogen first, then helium. Increasing helium consumes nitrogen first, then hydrogen. Hydrogen exchanges directly with helium. Decreasing oxygen or helium increases nitrogen. The inputs are constrained so all four fractions total 100%.
 
-[Mitchell et al. — The first deep rebreather dive using hydrogen (2024)](https://pmc.ncbi.nlm.nih.gov/articles/PMC11065502/)
+### References & further reading
+
+- [Mitchell et al. — The first deep rebreather dive using hydrogen (2024)](https://pmc.ncbi.nlm.nih.gov/articles/PMC11065502/)
 
 ## Minimum operating depth
 
-The minimum operating depth (MinOD) is the shallowest depth at which the estimated oxygen partial pressure reaches the selected lower threshold.
+### Calculation
 
-The default educational threshold is $P_{\mathrm{O_2,min}} = 0.18\,\mathrm{bar}$. Technical mode allows this threshold to be changed in Parameters.
+$$d_{\min}=\max\left(0,K\left(p_{\text{O}_2}^{\text{min}}/F_{\mathrm{O_2}}-p_s\right)\right)$$
 
-The result is particularly relevant to hypoxic gases and altitude diving, where the oxygen partial pressure near the surface may be too low. A result of zero means the selected oxygen threshold is already reached at the surface.
+<!-- if valid -->
+<!-- if oxygenPresent -->
+<!-- if minDepthFinite -->
+$$d_{\min}=\max\left(0,{{depthPerBar}}\left({{minPpo2}}/{{modOxygenFraction}}-{{surfacePressure}}\right)\right)=\text{{{minDepth}}}$$
+<!-- else -->
+Result: {{minDepth}}
+<!-- endif -->
 
-Starting with Dalton's law and the pressure-depth relation:
+| Symbol | Value | Comment |
+| --- | --- | --- |
+| $K$ | $ {{depthPerBar}} $ {{unit}}/bar | Depends on water type |
+| $p_{\text{O}_2}^{\text{min}}$ | $ {{minPpo2}} $ bar | Min ppO₂ |
+| $F_{\mathrm{O_2}}$ | $ {{modOxygenFraction}} $ | Oxygen fraction |
+| $p_s$ | $ {{surfacePressure}} $ bar | Surface pressure |
 
-$$P_{\mathrm{O_2}} = F_{\mathrm{O_2}}P$$
-$$P = P_s + \frac{d}{K}$$
+<!-- else -->
+Result: — (the oxygen fraction is zero).
+<!-- endif -->
+<!-- else -->
+Enter a valid gas mixture and altitude to see the calculation.
+<!-- endif -->
 
-Solving for depth at the minimum oxygen partial pressure:
+### Explanation
 
-$$d_{\min} = \max\left(0, K\left(\frac{P_{\mathrm{O_2,min}}}{F_{\mathrm{O_2}}} - P_s\right)\right)$$
+The minimum operating depth (MinOD) is the shallowest depth at which the selected minimum oxygen partial pressure is reached. Insufficient oxygen (hypoxia) can impair judgment and coordination and lead to sudden unconsciousness, potentially resulting in drowning. The default lower limit is 0.18 bar, adjustable in technical Parameters. This calculation is especially relevant to hypoxic mixtures and diving at altitude. A result of zero means the threshold is already reached at the surface.
 
-$F_{\mathrm{O_2}}$ = oxygen fraction
-$P_s$ = atmospheric pressure at the water surface (bar)
-$K$ = depth per bar (m/bar or ft/bar)
+### References & further reading
 
-The result is rounded upward to the nearest 0.1 m or ft using the ceiling function:
-
-$$d_{\min,\mathrm{display}} = \frac{\lceil 10d_{\min}\rceil}{10}$$
-
-If the oxygen fraction is zero, no oxygen-based operating depth exists.
-
-This is an educational oxygen calculation. Hypoxic mixtures require specialized training and gas planning.
-
-[DAN, Breathing Gases](https://dan.org/alert-diver/article/breathing-gases/)
+- [DAN — Breathing gases](https://dan.org/alert-diver/article/breathing-gases/)
 
 ## Maximum operating depth (MOD)
 
-The maximum operating depth (MOD) is the deepest depth at which the estimated oxygen partial pressure does not exceed the selected upper threshold.
+### Calculation
 
-The default is $P_{\mathrm{O_2,max}} = 1.4\,\mathrm{bar}$, a commonly used working-phase oxygen partial pressure limit. Technical mode additionally shows a decompression MOD for mixtures with more than 40% oxygen by default, using an inclusive upper limit of $1.6\,\mathrm{bar}$ for resting decompression. Both oxygen limits and the display threshold can be changed in Parameters. This is a practical display convention for typical dedicated decompression mixtures; specialized mixtures can be used in other contexts.
+$$d_{\max}=K\left(p_{\text{O}_2}^{\text{max}}/F_{\mathrm{O_2}}-p_s\right)$$
 
-Starting with:
+<!-- if valid -->
+<!-- if oxygenPresent -->
+<!-- if modFinite -->
+$$d_{\max}={{modDepthPerBar}}\left({{modMaxPpo2}}/{{modOxygenFraction}}-{{modSurfacePressure}}\right)=\text{{{mod}}}$$
+<!-- else -->
+Result: {{mod}}
+<!-- endif -->
 
-$$P_{\mathrm{O_2}} = F_{\mathrm{O_2}}P$$
-$$P = P_s + \frac{d}{K}$$
+<!-- if showDeco -->
+<!-- if decoModFinite -->
+$$d_{\mathrm{deco}}={{modDepthPerBar}}\left({{modDecoPpo2}}/{{modOxygenFraction}}-{{modSurfacePressure}}\right)=\text{{{decoMod}}}$$
+<!-- else -->
+Decompression MOD: {{decoMod}}
+<!-- endif -->
+<!-- endif -->
 
-Solving for depth:
+| Symbol | Value | Comment |
+| --- | --- | --- |
+| $K$ | $ {{modDepthPerBar}} $ {{unit}}/bar | Depends on water type |
+| $p_{\text{O}_2}^{\text{max}}$ | $ {{modMaxPpo2}} $ bar | Max working ppO₂ |
+| $F_{\mathrm{O_2}}$ | $ {{modOxygenFraction}} $ | Oxygen fraction |
+| $p_s$ | $ {{modSurfacePressure}} $ bar | Surface pressure |
+<!-- if showDeco -->
+| $p_{\text{O}_2}^{\text{deco}}$ | $ {{modDecoPpo2}} $ bar | Max deco ppO₂ |
+<!-- endif -->
 
-$$d_{\max} = K\left(\frac{P_{\mathrm{O_2,max}}}{F_{\mathrm{O_2}}} - P_s\right)$$
+<!-- else -->
+Result: — (the oxygen fraction is zero).
+<!-- endif -->
+<!-- else -->
+Enter a valid gas mixture and altitude to see the calculation.
+<!-- endif -->
 
-$F_{\mathrm{O_2}}$ = oxygen fraction
-$P_s$ = atmospheric pressure at the water surface (bar)
-$K$ = depth per bar (m/bar or ft/bar)
+### Explanation
 
-The result is rounded downward to the nearest 0.1 m or ft using the floor function:
+The maximum operating depth (MOD) is the deepest depth at which the selected oxygen partial-pressure limit is not exceeded. Hyperoxia can cause central nervous system (CNS) oxygen toxicity, with symptoms such as impaired vision, nausea and muscle twitching. Seizures may occur without warning, causing loss of consciousness and potentially drowning. The default working limit is 1.4 bar, with an additional decompression MOD based on 1.6 bar for resting decompression when oxygen exceeds 40% in technical mode. Both limits and the display threshold are adjustable in Parameters.
 
-$$d_{\max,\mathrm{display}} = \frac{\lfloor 10d_{\max}\rfloor}{10}$$
+### References & further reading
 
-The decompression depth uses the same equation with the selected decompression threshold:
-
-$$d_{\mathrm{deco}} = K\left(\frac{P_{\mathrm{O_2,deco}}}{F_{\mathrm{O_2}}}-P_s\right)$$
-
-The decompression depth is rounded down to the nearest 0.1 m or ft, preserving exact tenths:
-
-$$d_{\mathrm{deco,display}} = \frac{\lfloor 10d_{\mathrm{deco}}\rfloor}{10}$$
-
-If the oxygen fraction is zero or an upper threshold is already exceeded at the surface, no depth satisfies the corresponding oxygen limit.
-
-Example: 32% oxygen at sea level using EN13319 and the default working limit:
-
-$$d_{\max} = 10\left(\frac{1.4}{0.32} - 1\right)$$
-$$= 33.75\,\mathrm{m}$$
-Displayed MOD: $33.7\,\mathrm{m}$
-
-Educational use only. Actual diving limits also depend on oxygen exposure time, nitrogen narcosis, gas density, decompression requirements, training and other factors.
-
-[DAN, Breathing Gases](https://dan.org/alert-diver/article/breathing-gases/)
-
-[DAN — Nitrox](https://dan.org/alert-diver/article/nitrox/)
+- [DAN — Oxygen toxicity](https://dan.org/health-medicine/health-resources/diseases-conditions/oxygen-toxicity/)
+- [DAN — Stick to your maximum operating depth](https://dan.org/alert-diver/article/stick-to-your-maximum-operating-depth/)
 
 ## Max gas density
 
@@ -253,7 +274,9 @@ Select the gas density limit in grams per litre (g/L). The gas-density depth lim
 
 The ScubaGas default is 5.2 g/L. Research summarized by DAN recommends 5.2 g/L as a preferred maximum and 6.2 g/L as an absolute maximum. The setting is adjustable to illustrate how different limits affect the calculated depth.
 
-[DAN — Performance under pressure](https://dan.org/alert-diver/article/performance-under-pressure/)
+### References & further reading
+
+- [DAN — Performance under pressure](https://dan.org/alert-diver/article/performance-under-pressure/)
 
 ## Max END
 
@@ -261,81 +284,143 @@ END means equivalent narcotic depth. This setting specifies an equivalent depth 
 
 For example, a 30 m END corresponds to a nitrogen partial pressure of 3.16 bar in the nitrogen-only model. The same END under the combined nitrogen and oxygen model corresponds to 4.0 bar of those gases together.
 
-[Wikipedia — Equivalent narcotic depth](https://en.wikipedia.org/wiki/Equivalent_narcotic_depth)
+### References & further reading
 
-[DAN Europe — Depth, narcosis and training agencies](https://alertdiver.eu/en_US/articles/rapture-of-the-tech-depth-narcosis-and-training-agencies/)
+- [Wikipedia — Equivalent narcotic depth](https://en.wikipedia.org/wiki/Equivalent_narcotic_depth)
+- [DAN Europe — Depth, narcosis and training agencies](https://alertdiver.eu/en_US/articles/rapture-of-the-tech-depth-narcosis-and-training-agencies/)
 
 ## Narcosis
 
-The narcosis depth limit estimates the deepest depth at which the mixture has the same narcotic gas partial pressure as air at the selected maximum END. Nitrogen has a relative narcotic potency of 1, helium is assigned 0, and oxygen is assigned 0 or 1 depending on Parameters. When hydrogen is present, the selected relative potency of hydrogen is also included.
+### Calculation
 
-$$P_{\mathrm{narc,max}} = F_{\mathrm{narc,air}}\left(1+\frac{\mathrm{END}_{\mathrm{m}}}{10}\right)\,\mathrm{bar}$$
+$$d_{\max}=K\left(p_{\text{narc}}^{\text{max}}/F_{\text{narc}}-p_s\right)$$
 
-$F_{\mathrm{narc,air}} = 0.79$ for nitrogen alone, or $1.0$ when oxygen is included.
+<!-- if valid -->
+<!-- if endValid -->
+<!-- if narcosisDepthFinite -->
+$$d_{\max}={{depthPerBar}}\left({{narcoticLimit}}/{{narcoticFraction}}-{{surfacePressure}}\right)=\text{{{narcosisDepth}}}$$
+<!-- else -->
+Result: {{narcosisDepth}}
+<!-- endif -->
 
-The weighted narcotic fraction is calculated as:
+$$p_{\text{narc}}^{\text{max}}={{airNarcoticFraction}}\left(1+{{endMeters}}/10\right)={{narcoticLimit}}\,\mathrm{bar}$$
 
-$$F_{\mathrm{narc}}=F_{\mathrm{N_2}}+w_{\mathrm{O_2}}F_{\mathrm{O_2}}+w_{\mathrm{H_2}}F_{\mathrm{H_2}}$$
+<!-- if hydrogenMode -->
+$$F_{\text{narc}}={{nitrogenFraction}}+{{oxygenWeight}}\times{{oxygenFraction}}+{{hydrogenWeight}}\times{{hydrogenFraction}}={{narcoticFraction}}$$
+<!-- else -->
+$$F_{\text{narc}}={{nitrogenFraction}}+{{oxygenWeight}}\times{{oxygenFraction}}={{narcoticFraction}}$$
+<!-- endif -->
 
-The hydrogen weight defaults to 0.20, based on experimental human data and with substantial uncertainty because hydrogen can have different neuropsychological effects from nitrogen. The selected water model and surface pressure convert that partial pressure limit into an operating depth:
+| Symbol | Value | Comment |
+| --- | --- | --- |
+| $K$ | $ {{depthPerBar}} $ {{unit}}/bar | Depends on water type |
+| $p_{\text{narc}}^{\text{max}}$ | $ {{narcoticLimit}} $ bar | Narcotic pressure at max END |
+| $F_{\text{narc}}$ | $ {{narcoticFraction}} $ | Weighted narcotic fraction |
+| $p_s$ | $ {{surfacePressure}} $ bar | Surface pressure |
+| $\mathrm{END}_{\mathrm{m}}$ | $ {{endMeters}} $ m | Max END in metres |
+| $F_{\text{air}}$ | $ {{airNarcoticFraction}} $ | Narcotic fraction of air |
+| $F_{\mathrm{N_2}}$ | $ {{nitrogenFraction}} $ | Nitrogen fraction |
+| $F_{\mathrm{O_2}}$ | $ {{oxygenFraction}} $ | Oxygen fraction |
+| $w_{\mathrm{O_2}}$ | $ {{oxygenWeight}} $ | Oxygen narcotic potency |
+<!-- if hydrogenMode -->
+| $F_{\mathrm{H_2}}$ | $ {{hydrogenFraction}} $ | Hydrogen fraction |
+| $w_{\mathrm{H_2}}$ | $ {{hydrogenWeight}} $ | Hydrogen narcotic potency |
+<!-- endif -->
 
-$$d_{\max}=K\left(\frac{P_{\mathrm{narc,max}}}{F_{\mathrm{narc}}}-P_s\right)$$
+<!-- else -->
+Enter a valid maximum END to see the calculation.
+<!-- endif -->
+<!-- else -->
+Enter a valid gas mixture and altitude to see the calculation.
+<!-- endif -->
 
-Mixtures without any gas counted as narcotic have no narcosis-based depth limit under the selected model. Narcosis can affect attention, judgment and coordination. Individual responses vary, and diving agencies differ in how they account for the potential narcotic effect of oxygen.
+### Explanation
 
-The footer shows the END at the displayed working oxygen MOD using the selected narcosis model, with equivalent depths below the surface displayed as zero. The status symbol compares the unrounded END against the selected maximum END.
+The narcosis limit estimates the depth at which the weighted narcotic gas partial pressure equals that of air at the selected equivalent narcotic depth (END). Narcosis can impair attention, judgment and coordination, with effects varying between individuals. Nitrogen has a relative narcotic potency of 1, helium 0 and oxygen 0 or 1, depending on Parameters. Hydrogen uses an adjustable experimental potency of 0.20 by default, with substantial uncertainty. A mixture without any gas counted as narcotic has no narcosis limit under the selected model.
 
-[Wikipedia — Equivalent narcotic depth](https://en.wikipedia.org/wiki/Equivalent_narcotic_depth)
+### References & further reading
 
-[DAN Europe — Depth, narcosis and training agencies](https://alertdiver.eu/en_US/articles/rapture-of-the-tech-depth-narcosis-and-training-agencies/)
+- [Wikipedia — Equivalent narcotic depth](https://en.wikipedia.org/wiki/Equivalent_narcotic_depth)
+- [DAN Europe — Depth, narcosis and training agencies](https://alertdiver.eu/en_US/articles/rapture-of-the-tech-depth-narcosis-and-training-agencies/)
 
 ## Hydrogen narcosis
 
-The default relative narcotic potency of hydrogen is 0.20, with nitrogen defined as 1.00. This adjustable model assumes additive, pressure-linear narcotic effects for educational comparison.
+The default relative narcotic potency of hydrogen is 0.20, with nitrogen defined as 1.00. This adjustable model assumes additive, pressure-linear narcotic effects.
 
 COMEX HYDRA IV (1984, report p. 52) estimated the relative potency of hydrogen at 0.21 from arithmetic performance and 0.15 from number similarity tests. HYDRA V (1986, section 6) reported an average of approximately 0.16 across three cognitive tests and cited an earlier estimate of 0.25. These were small experimental human studies; reported symptoms and subjective impairment varied. A 2015 review lists a higher estimate of 0.60 based on lipid solubility.
 
 Hydrogen can also cause perceptual disturbances and hallucinations. Its relative potency is uncertain and depends on exposure conditions. The weighted END estimate is an experimental approximation and has not been validated as a safe operating limit for hydrogen diving.
 
-[COMEX — HYDRA IV (1984)](https://hal.univ-brest.fr/hal-04510148)
+### References & further reading
 
-[COMEX — HYDRA V (1986)](https://hal.univ-brest.fr/hal-04512454)
-
-[Rostain and Balon — Neurochemical basis of inert gas narcosis (2006)](https://pubmed.ncbi.nlm.nih.gov/16869533/)
-
-[Clark — Inert gas narcosis and underwater activities (2015)](https://pmc.ncbi.nlm.nih.gov/articles/PMC4337274/)
+- [COMEX — HYDRA IV (1984)](https://hal.univ-brest.fr/hal-04510148)
+- [COMEX — HYDRA V (1986)](https://hal.univ-brest.fr/hal-04512454)
+- [Rostain and Balon — Neurochemical basis of inert gas narcosis (2006)](https://pubmed.ncbi.nlm.nih.gov/16869533/)
+- [Clark — Inert gas narcosis and underwater activities (2015)](https://pmc.ncbi.nlm.nih.gov/articles/PMC4337274/)
 
 ## Gas density
 
-Gas density is mass per unit volume. Because gases compress as pressure increases, density increases with depth. Denser breathing gas increases the work of breathing and can contribute to carbon dioxide retention, which can impair performance underwater. Helium has a much lower reference density than nitrogen or oxygen.
+### Calculation
 
-The calculator defaults to dry gas reference values at 0°C and 1 bar from BS 8547, as used in the BSAC gas density tables. In technical mode the reference densities can be changed in Parameters.
+$$d_{\max}=K\left(\rho_{\max}/\rho_1\cdot 1\,\mathrm{bar}-p_s\right)$$
 
-Oxygen: 1.4102 g/L
-Nitrogen: 1.2346 g/L
-Helium: 0.1764 g/L
-Hydrogen: 0.0888 g/L (ideal-gas approximation at the same conditions)
+<!-- if valid -->
+<!-- if densityValid -->
+<!-- if densityDepthFinite -->
+$$d_{\max}={{depthPerBar}}\left({{densityLimit}}/{{mixtureDensity}}-{{surfacePressure}}\right)=\text{{{densityDepth}}}$$
+<!-- else -->
+Result: {{densityDepth}}
+<!-- endif -->
 
-The reference mixture density is the weighted sum of the component densities:
+$$\rho_1=\sum_i F_i\rho_i$$
 
-$$\rho_1 = \rho_{\mathrm{O_2}}F_{\mathrm{O_2}} + \rho_{\mathrm{N_2}}F_{\mathrm{N_2}} + \rho_{\mathrm{He}}F_{\mathrm{He}} + \rho_{\mathrm{H_2}}F_{\mathrm{H_2}}$$
+<!-- if hydrogenMode -->
+$$\rho_1=\begin{aligned}[t] &{{oxygenFraction}}\cdot{{oxygenDensity}}+{{nitrogenFraction}}\cdot{{nitrogenDensity}}\\ &+{{heliumFraction}}\cdot{{heliumDensity}}+{{hydrogenFraction}}\cdot{{hydrogenDensity}}\\ &={{mixtureDensity}}\,\mathrm{g/L}\end{aligned}$$
+<!-- else -->
+<!-- if technical -->
+$$\rho_1=\begin{aligned}[t] &{{oxygenFraction}}\cdot{{oxygenDensity}}+{{nitrogenFraction}}\cdot{{nitrogenDensity}}\\ &+{{heliumFraction}}\cdot{{heliumDensity}}={{mixtureDensity}}\,\mathrm{g/L}\end{aligned}$$
+<!-- else -->
+$$\rho_1={{oxygenFraction}}\cdot{{oxygenDensity}}+{{nitrogenFraction}}\cdot{{nitrogenDensity}}={{mixtureDensity}}\,\mathrm{g/L}$$
+<!-- endif -->
+<!-- endif -->
 
-At ambient pressure P in bar, the constant-temperature estimate is:
+| Symbol | Value | Comment |
+| --- | --- | --- |
+| $K$ | $ {{depthPerBar}} $ {{unit}}/bar | Depends on water type |
+| $\rho_{\max}$ | $ {{densityLimit}} $ g/L | Max gas density |
+| $\rho_1$ | $ {{mixtureDensity}} $ g/L | Mixture density at 1 bar |
+| $p_s$ | $ {{surfacePressure}} $ bar | Surface pressure |
+| $F_{\mathrm{O_2}}$ | $ {{oxygenFraction}} $ | Oxygen fraction |
+| $\rho_{\mathrm{O_2}}$ | $ {{oxygenDensity}} $ g/L | Oxygen reference density |
+| $F_{\mathrm{N_2}}$ | $ {{nitrogenFraction}} $ | Nitrogen fraction |
+| $\rho_{\mathrm{N_2}}$ | $ {{nitrogenDensity}} $ g/L | Nitrogen reference density |
+<!-- if technical -->
+| $F_{\mathrm{He}}$ | $ {{heliumFraction}} $ | Helium fraction |
+| $\rho_{\mathrm{He}}$ | $ {{heliumDensity}} $ g/L | Helium reference density |
+<!-- endif -->
+<!-- if hydrogenMode -->
+| $F_{\mathrm{H_2}}$ | $ {{hydrogenFraction}} $ | Hydrogen fraction |
+| $\rho_{\mathrm{H_2}}$ | $ {{hydrogenDensity}} $ g/L | Hydrogen reference density |
+<!-- endif -->
 
-$$\rho = \rho_1\frac{P}{1\,\mathrm{bar}}$$
+<!-- else -->
+Enter a valid maximum gas density to see the calculation.
+<!-- endif -->
+<!-- else -->
+Enter a valid gas mixture and altitude to see the calculation.
+<!-- endif -->
 
-Given the selected density limit, the maximum depth is:
+### Explanation
 
-$$d_{\max} = K\left(\frac{\rho_{\max}}{\rho_1}\cdot 1\,\mathrm{bar} - P_s\right)$$
+Gas density is mass per unit volume. As depth and pressure increase, denser breathing gas increases the work of breathing and can promote CO₂ retention (hypercapnia), impairing performance underwater. Helium reduces mixture density. The calculator estimates density assuming constant temperature and proportional scaling with absolute pressure, using reference densities for dry gases at 0°C and 1 bar from BS 8547 and an ideal-gas approximation for hydrogen. These reference densities and the maximum density limit are adjustable in technical mode.
 
-The result rounds down to the nearest 0.1 m or ft. If the limit is below the estimated surface density, no depth satisfies it. The footer shows the estimated density at the displayed working oxygen MOD using the selected working ppO₂ limit. The estimate assumes constant temperature and proportional density scaling with pressure. Actual breathing gas density and work of breathing depend on additional factors.
+### References & further reading
 
-[BSAC — Open circuit gas density table](https://www.bsac.com/document/bsac-gas-density-table-open-circuit-max-14-bar/oc-gas-density-chart-1.4-bar-po2-v05.pdf)
-
-[DAN — Performance under pressure](https://dan.org/alert-diver/article/performance-under-pressure/)
+- [BSAC — Open circuit gas density table](https://www.bsac.com/document/bsac-gas-density-table-open-circuit-max-14-bar/oc-gas-density-chart-1.4-bar-po2-v05.pdf)
+- [DAN — Performance under pressure](https://dan.org/alert-diver/article/performance-under-pressure/)
 
 ## Overall envelope
 
 The overall envelope combines the applicable oxygen partial-pressure, gas density and narcosis limits in technical mode. Recreational mode uses the oxygen limit and recreational depth limit.
 
-In hydrogen mode, the envelope also includes an experimental hydrogen narcosis estimate using the relative potency selected in Parameters. The resulting range does not establish a safe diving depth.
+In hydrogen mode, the envelope also includes an experimental hydrogen narcosis estimate using the relative potency selected in Parameters.

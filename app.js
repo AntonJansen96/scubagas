@@ -27,6 +27,7 @@ const safeEnvelopeOutput = document.querySelector('#safe-envelope');
 const envelopeLimit = document.querySelector('#envelope-limit');
 const envelopeGasCode = document.querySelector('#envelope-gas-code');
 let depthChartState = null;
+let calculationState = null;
 const parametersDialog = document.querySelector('#parameters-dialog');
 const parametersForm = document.querySelector('#parameters-form');
 const parameterNumbers = Array.from(parametersForm.querySelectorAll('input[inputmode="decimal"]'));
@@ -453,12 +454,13 @@ function render() {
   const outOfRange = Number.isNaN(depths?.minimum) || Number.isNaN(depths?.maximum)
     || (!decoDepth.hidden && Number.isNaN(depths?.decoMaximum))
     || (technical && (Number.isNaN(narcosisDepth) || Number.isNaN(densityDepth)));
-  depthChartState = valid && pressure !== null && !outOfRange ? {
+  calculationState = valid && pressure !== null ? {
     pressure, parameters, depths, narcoticFraction, airNarcoticFraction, mixtureDensity,
-    oxygenFraction: values[0] / scale, fractions: values.map((value) => value / scale), hydrogenMode, endMeters: numberValid(endInput) ? endMeters : NaN,
+    oxygenFraction: convertGas(values[0], scale, 1), fractions: values.map((value) => value / scale), hydrogenMode, endMeters: numberValid(endInput) ? endMeters : NaN,
     densityLimit, narcosisDepth, densityDepth, hasHydrogen, gasCode,
-    depthIncrement: depthPerBar(), imperial, technical,
+    depthIncrement: depthPerBar(), imperial, technical, showDeco: !decoDepth.hidden,
   } : null;
+  depthChartState = outOfRange ? null : calculationState;
   const envelopeLimitsValid = Number.isFinite(densityLimit) && numberValid(endInput) && Number.isFinite(endMeters);
   const recreationalDepthLimit = imperial ? 130 : 40;
   const technicalLimits = { 'max END': narcosisDepth, 'gas density': densityDepth };
@@ -930,10 +932,159 @@ const informationContent = document.querySelector('#information-content');
 const closeInformationButton = informationDialog.querySelector('.close-button');
 let informationRequest = 0;
 
+// Format numeric substitutions compactly, retaining nonzero values in scientific notation.
+function calculationNumber(value, preservePrecision = false) {
+  if (Number.isInteger(value) && Math.abs(value) < 1e21) return String(value);
+  const rounded = value.toFixed(2);
+  if (preservePrecision && Number(rounded) !== value && Math.abs(value) >= 1e-6 && Math.abs(value) < 1e21) {
+    return String(Number(value.toPrecision(10)));
+  }
+  if (Number(rounded) !== 0 && Math.abs(value) < 1e21) return rounded;
+  const [mantissa, exponent] = value.toExponential(2).split('e');
+  return exponent === undefined ? mantissa : String.raw`\left(${mantissa}\times 10^{${Number(exponent)}}\right)`;
+}
+
+// Supply values from the same calculation state used by the result cards.
+function informationValues(state) {
+  if (!state) return { valid: false };
+
+  const { parameters, pressure, depthIncrement, depths, fractions } = state;
+  const unit = state.imperial ? 'ft' : 'm';
+  const n = calculationNumber;
+  const precise = (value) => n(value, true);
+  const depthResult = (depth) => {
+    if (depth === Infinity) return 'No limit';
+    if (Number.isNaN(depth)) return 'Out of range';
+    if (depth == null) return '—';
+    return depth.toFixed(1) + ' ' + unit;
+  };
+  const narcoticLimit = state.airNarcoticFraction * (1 + state.endMeters / 10);
+
+  return {
+    valid: true,
+    gas: state.gasCode,
+    unit,
+    surfacePressure: pressure.toFixed(2),
+    modSurfacePressure: pressure.toFixed(2),
+    modDepthPerBar: n(depthIncrement),
+    modOxygenFraction: n(state.oxygenFraction),
+    modMaxPpo2: n(parameters.maxPpo2),
+    modDecoPpo2: n(parameters.decoPpo2),
+    depthPerBar: n(depthIncrement),
+    oxygenFraction: precise(state.oxygenFraction),
+    nitrogenFraction: precise(fractions[1]),
+    heliumFraction: precise(fractions[2]),
+    hydrogenFraction: precise(fractions[3]),
+    minPpo2: n(parameters.minPpo2),
+    maxPpo2: n(parameters.maxPpo2),
+    decoPpo2: n(parameters.decoPpo2),
+    minDepth: depthResult(depths?.minimum),
+    minDepthFinite: Number.isFinite(depths?.minimum),
+    mod: depthResult(depths?.maximum),
+    modFinite: Number.isFinite(depths?.maximum),
+    decoMod: depthResult(depths?.decoMaximum),
+    decoModFinite: Number.isFinite(depths?.decoMaximum),
+    oxygenPresent: state.oxygenFraction > 0,
+    showDeco: state.showDeco,
+    technical: state.technical,
+    hydrogenMode: state.hydrogenMode,
+    oxygenWeight: parameters.oxygenNarcotic ? 1 : 0,
+    hydrogenWeight: precise(parameters.hydrogenPotency),
+    narcoticFraction: precise(state.narcoticFraction),
+    airNarcoticFraction: n(state.airNarcoticFraction),
+    narcoticGasPresent: state.narcoticFraction > 0,
+    endMeters: n(state.endMeters),
+    endValid: Number.isFinite(state.endMeters) && state.endMeters >= 0,
+    narcoticLimit: precise(narcoticLimit),
+    narcosisDepth: depthResult(state.narcosisDepth),
+    narcosisDepthFinite: Number.isFinite(state.narcosisDepth),
+    oxygenDensity: precise(parameters.oxygenDensity),
+    nitrogenDensity: precise(parameters.nitrogenDensity),
+    heliumDensity: precise(parameters.heliumDensity),
+    hydrogenDensity: precise(parameters.hydrogenDensity),
+    mixtureDensity: precise(state.mixtureDensity),
+    densityLimit: n(state.densityLimit),
+    densityValid: Number.isFinite(state.densityLimit),
+    mixtureDensityValid: Number.isFinite(state.mixtureDensity) && state.mixtureDensity > 0,
+    densityDepth: depthResult(state.densityDepth),
+    densityDepthFinite: Number.isFinite(state.densityDepth),
+  };
+}
+
+// Markdown comments control optional sections; placeholders insert calculation values.
+function renderInformationTemplate(body, values) {
+  const conditions = [];
+  const lines = body.split(/\r?\n/).filter((line) => {
+    const directive = line.trim().match(/^<!-- (if (\w+)|else|endif) -->$/);
+    if (!directive) return conditions.every(Boolean);
+
+    if (directive[2]) conditions.push(Boolean(values[directive[2]]));
+    else if (directive[1] === 'else') conditions[conditions.length - 1] = !conditions[conditions.length - 1];
+    else conditions.pop();
+    return false;
+  });
+  return lines.join('\n').replace(/\{\{(\w+)\}\}/g, (placeholder, key) =>
+    Object.hasOwn(values, key) ? String(values[key]) : placeholder).trim();
+}
+
+function appendInformationBlock(block, content) {
+  if (block.startsWith('### ')) {
+    const heading = document.createElement('h3');
+    heading.textContent = block.slice(4);
+    content.append(heading);
+    return;
+  }
+  if (block.startsWith('| ')) {
+    const table = document.createElement('table');
+    const rows = block.split(/\r?\n/).map((line) => line.trim().slice(1, -1).split('|').map((cell) => cell.trim()));
+    const header = table.createTHead().insertRow();
+    rows[0].forEach((value) => {
+      const cell = document.createElement('th');
+      cell.scope = 'col';
+      cell.textContent = value;
+      header.append(cell);
+    });
+    const body = table.createTBody();
+    rows.slice(2).forEach((values) => {
+      const row = body.insertRow();
+      values.forEach((value) => {
+        row.insertCell().textContent = value;
+      });
+    });
+    content.append(table);
+    return;
+  }
+  if (block.startsWith('- ')) {
+    const list = document.createElement('ul');
+    block.split(/\r?\n/).forEach((line) => {
+      const item = document.createElement('li');
+      const reference = line.match(/^- \[([^\]]+)\]\((https?:\/\/[^\s]+)\)$/);
+      if (reference) {
+        const link = document.createElement('a');
+        link.href = reference[2];
+        link.textContent = reference[1];
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        item.append(link);
+      } else {
+        item.textContent = line.slice(2);
+      }
+      list.append(item);
+    });
+    content.append(list);
+    return;
+  }
+  const paragraph = document.createElement('p');
+  paragraph.textContent = block;
+  content.append(paragraph);
+}
+
 async function openInformation(button) {
   const topic = button.dataset.info;
+  const state = calculationState;
   const request = ++informationRequest;
   informationTitle.textContent = topic;
+  informationDialog.classList.toggle('compact-calculation', ['Minimum operating depth', 'Maximum operating depth (MOD)', 'Narcosis', 'Gas density'].includes(topic));
   informationContent.textContent = 'Loading information…';
   informationDialog.showModal();
   informationDialog.scrollTop = 0;
@@ -948,21 +1099,8 @@ async function openInformation(button) {
 
     const body = section.slice(topic.length).trim();
     informationContent.replaceChildren();
-    body.split(/\r?\n\s*\r?\n/).forEach((block) => {
-      const paragraph = document.createElement('p');
-      const reference = block.match(/^\[([^\]]+)\]\((https?:\/\/[^\s]+)\)$/);
-      if (reference) {
-        const link = document.createElement('a');
-        link.href = reference[2];
-        link.textContent = reference[1];
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        paragraph.append(link);
-      } else {
-        paragraph.textContent = block;
-      }
-      informationContent.append(paragraph);
-    });
+    renderInformationTemplate(body, informationValues(state))
+      .split(/\r?\n\s*\r?\n/).forEach((block) => appendInformationBlock(block, informationContent));
     renderMathInElement(informationContent, {
       delimiters: [
         { left: '$$', right: '$$', display: true },

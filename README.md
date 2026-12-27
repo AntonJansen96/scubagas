@@ -91,7 +91,7 @@ Copy the browser address to share the valid mixture, dive mode, units, water typ
 | `information.md` | Explanations, formulas and source references |
 | `vendor/katex/` | Locally bundled KaTeX for rendering equations |
 
-To edit the information dialogs, change `information.md`. Each topic starts with a `## Topic name` heading matching its information button. Blank lines separate paragraphs. Put named source links on their own line using `[Source title](https://example.com)`. Write inline LaTeX between single dollar signs and display equations between double dollar signs. Save the file and reopen the information dialog to see changes.
+To edit the information dialogs, change `information.md`. Each topic starts with a `## Topic name` heading matching its information button. Blank lines separate paragraphs. Use `### References & further reading` for the references subheading, followed by a list of links using `- [Source title](https://example.com)`. The four operating limit topics contain editable worked equations. Placeholders such as `{{maxPpo2}}`, `{{oxygenFraction}}` and `{{mod}}` insert live calculator values. Keep the placeholder names intact. Optional sections use `<!-- if showDeco -->` and `<!-- endif -->`, with an optional `<!-- else -->` for alternative text. The available placeholders and conditions are defined in the `informationValues()` function in `app.js`. Write inline LaTeX between single dollar signs and display equations between double dollar signs. Save the file and reopen the information dialog to see changes.
 
 ## Author and feedback
 
