@@ -1081,7 +1081,15 @@ function appendInformationBlock(block, content) {
     return;
   }
   const paragraph = document.createElement('p');
-  paragraph.textContent = block;
+  block.split(/\*\*([^*]+)\*\*/).forEach((part, index) => {
+    if (index % 2 === 0) {
+      paragraph.append(part);
+    } else {
+      const strong = document.createElement('strong');
+      strong.textContent = part;
+      paragraph.append(strong);
+    }
+  });
   content.append(paragraph);
 }
 
