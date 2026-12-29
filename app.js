@@ -819,9 +819,10 @@ document.querySelectorAll('.number-field:has(.number-stepper)').forEach((field) 
     else if (!input.disabled && input.closest('.inputs') && !event.target.closest('button, input')) input.focus();
   });
   input.addEventListener('keydown', (event) => {
-    if (mobileLayout.matches && event.key === 'Enter') {
+    if (event.key === 'Enter') {
       event.preventDefault();
-      openNumberSlider(input);
+      if (mobileLayout.matches) openNumberSlider(input);
+      else input.blur();
     }
   });
 });
