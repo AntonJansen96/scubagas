@@ -6,7 +6,7 @@ As you dive deeper and ambient pressure increases, the partial pressures of both
 
 ### References & further reading
 
-- [DAN — Breathing gases](https://dan.org/alert-diver/article/breathing-gases/)
+- [Wikipedia — Breathing gas](https://en.wikipedia.org/wiki/Breathing_gas#For_diving_and_other_hyperbaric_use)
 - [Richard Harris — Choose Your Poison, Part 1: Air (video)](https://www.youtube.com/watch?v=zcT9nB84pCk)
 
 ## Nitrox
@@ -17,7 +17,7 @@ Reducing the nitrogen fraction can reduce decompression stress and extend no-dec
 
 ### References & further reading
 
-- [DAN — Nitrox](https://dan.org/alert-diver/article/nitrox/)
+- [Wikipedia — Breathing gas](https://en.wikipedia.org/wiki/Breathing_gas#For_diving_and_other_hyperbaric_use)
 - [Wikipedia — Nitrox](https://en.wikipedia.org/wiki/Nitrox)
 - [Richard Harris — Choose Your Poison, Part 2: Nitrox (video)](https://www.youtube.com/watch?v=od2__3IK9JA)
 
@@ -25,12 +25,15 @@ Reducing the nitrogen fraction can reduce decompression stress and extend no-dec
 
 Trimix contains oxygen, nitrogen and helium. The two numbers in its designation specify the oxygen and helium percentages, with nitrogen making up the rest. For example, trimix 21/35 contains 21% oxygen, 35% helium and 44% nitrogen.
 
-Helium can reduce the narcotic effects and breathing gas density associated with nitrogen at depth. The oxygen fraction determines the oxygen-based minimum and maximum operating depths. Hypoxic trimix may require a separate breathing gas at shallow depths, and helium also changes decompression requirements.
+Displacing nitrogen with helium reduces the narcotic effect and breathing gas density associated with nitrogen at depth. The oxygen fraction determines the oxygen-based minimum and maximum operating depths. Hypoxic trimix may require a separate breathing gas at shallow depths, and helium also changes decompression requirements. On very deep trimix dives (typically below 150 m), breathing helium-rich gas at high pressure can contribute to high-pressure neurological syndrome (HPNS). This condition is still poorly understood and can cause tremors, nausea and impaired coordination. Its severity is also influenced by the rate of descent, making it an additional consideration for very deep technical dives.
+
+Helium conducts heat much more readily than nitrogen. On deep dives, breathing helium-rich mixtures can increase respiratory heat loss. Its high thermal conductivity also makes trimix a poor choice for drysuit inflation.
 
 ### References & further reading
 
-- [DAN — Breathing gases](https://dan.org/alert-diver/article/breathing-gases/)
+- [Wikipedia — Breathing gas](https://en.wikipedia.org/wiki/Breathing_gas#For_diving_and_other_hyperbaric_use)
 - [Wikipedia — Trimix](https://en.wikipedia.org/wiki/Trimix_%28breathing_gas%29)
+- [StatPearls — High-pressure neurological syndrome](https://www.ncbi.nlm.nih.gov/books/NBK513359/)
 - [Richard Harris — Choose Your Poison, Part 3: Trimix (video)](https://www.youtube.com/watch?v=96RRN6tZs-0)
 
 ## Heliox
@@ -41,7 +44,7 @@ In ScubaGas, heliox 21/79 means 21% oxygen and 79% helium. The nitrogen-based na
 
 ### References & further reading
 
-- [DAN — Saturation diving](https://dan.org/alert-diver/article/saturation-diving/)
+- [Wikipedia — Breathing gas](https://en.wikipedia.org/wiki/Breathing_gas#For_diving_and_other_hyperbaric_use)
 - [Wikipedia — Heliox](https://en.wikipedia.org/wiki/Heliox)
 
 ## Water type
@@ -76,7 +79,6 @@ The calculator approximates sea-level pressure as $P_s = 1\,\mathrm{bar}$ (stand
 
 ### References & further reading
 
-- [DAN — Establishing a baseline](https://dan.org/alert-diver/article/establishing-a-baseline/)
 - [Wikipedia — Depth gauge](https://en.wikipedia.org/wiki/Depth_gauge)
 - [Shearwater Perdix — Water type and depth readings](https://shearwater.com/pages/perdix-support)
 
@@ -103,7 +105,6 @@ The surface pressure display is rounded to two decimals. The operating-depth cal
 ### References & further reading
 
 - [Wikipedia — Barometric formula](https://en.wikipedia.org/wiki/Barometric_formula)
-- [DAN — Diving at altitude](https://dan.org/alert-diver/article/diving-at-altitude/)
 
 ## Oxygen
 
@@ -113,27 +114,19 @@ Perhaps surprisingly, the physiological effects of inhaled oxygen depend primari
 
 ### References & further reading
 
-- [DAN — Oxygen toxicity](https://dan.org/health-medicine/health-resources/diseases-conditions/oxygen-toxicity/)
 - [MSD Manual — Gas toxicity during diving](https://www.msdmanuals.com/home/injuries-and-poisoning/diving-and-compressed-air-injuries/gas-toxicity-during-diving)
 - [Edge and Wilmshurst — The pathophysiologies of diving diseases (2021)](https://pubmed.ncbi.nlm.nih.gov/34447581/)
 
 ## Nitrogen
 
-Nitrogen (N₂) is an inert component of many breathing mixtures. Its partial pressure increases with ambient pressure. Elevated nitrogen partial pressure can impair judgment and coordination through nitrogen narcosis. Nitrogen also dissolves into tissues during diving and must be released during ascent, contributing to decompression requirements.
+Nitrogen (N₂) is an inert component of many breathing mixtures. Its partial pressure increases with ambient pressure. Elevated nitrogen partial pressure can cause nitrogen narcosis (also known as the Martini effect or raptures of the deep), resulting in impaired judgment, coordination and concentration, with effects similar to alcohol intoxication. Nitrogen also dissolves into tissues during diving and must be released during ascent, contributing to decompression requirements.
 
-Dalton's law:
-
-$$P_{\mathrm{N_2}} = F_{\mathrm{N_2}}P$$
-
-Nitrogen is calculated automatically from oxygen, helium and hydrogen. In recreational mode, helium and hydrogen are zero:
-
-$$F_{\mathrm{N_2}} = 1 - F_{\mathrm{O_2}} - F_{\mathrm{He}} - F_{\mathrm{H_2}}$$
-
-The calculator displays oxygen, nitrogen narcosis and gas density depth limits. Decompression planning is pending.
+The precise mechanism of nitrogen narcosis is still poorly understood. One theory suggests that nitrogen dissolves into the lipid membranes of neurons, altering their physical properties and interfering with nerve signalling. Interactions with proteins, including ion channels and neurotransmitter receptors, may also play a role.
 
 ### References & further reading
 
-- [DAN — Breathing gases](https://dan.org/alert-diver/article/breathing-gases/)
+- [Wikipedia — Breathing gas](https://en.wikipedia.org/wiki/Breathing_gas#For_diving_and_other_hyperbaric_use)
+- [Clark — Inert gas narcosis and underwater activities (2015)](https://pmc.ncbi.nlm.nih.gov/articles/PMC4337274/)
 
 ## Helium
 
@@ -151,8 +144,7 @@ Changing helium alone leaves the oxygen-based depth limits unchanged when oxygen
 
 ### References & further reading
 
-- [DAN — Breathing gases](https://dan.org/alert-diver/article/breathing-gases/)
-- [Wikipedia — Breathing gas](https://en.wikipedia.org/wiki/Breathing_gas)
+- [Wikipedia — Breathing gas](https://en.wikipedia.org/wiki/Breathing_gas#For_diving_and_other_hyperbaric_use)
 
 ## Hydrogen
 
@@ -199,7 +191,7 @@ The minimum operating depth is the shallowest depth at which the minimum oxygen 
 
 ### References & further reading
 
-- [DAN — Breathing gases](https://dan.org/alert-diver/article/breathing-gases/)
+- [Wikipedia — Breathing gas](https://en.wikipedia.org/wiki/Breathing_gas#For_diving_and_other_hyperbaric_use)
 
 ## Maximum operating depth (MOD)
 
@@ -246,18 +238,17 @@ The maximum operating depth (MOD) is the deepest depth at which the oxygen parti
 
 ### References & further reading
 
-- [DAN — Oxygen toxicity](https://dan.org/health-medicine/health-resources/diseases-conditions/oxygen-toxicity/)
-- [DAN — Stick to your maximum operating depth](https://dan.org/alert-diver/article/stick-to-your-maximum-operating-depth/)
+- [Wikipedia — Breathing gas](https://en.wikipedia.org/wiki/Breathing_gas#For_diving_and_other_hyperbaric_use)
 
 ## Max gas density
 
 Select the gas density limit in grams per litre (g/L). The gas-density depth limit is the estimated depth where the selected mixture reaches this density. Higher density increases the effort needed to breathe and can promote carbon dioxide retention.
 
-The ScubaGas default is 5.2 g/L. Research summarized by DAN recommends 5.2 g/L as a preferred maximum and 6.2 g/L as an absolute maximum. The setting is adjustable to illustrate how different limits affect the calculated depth.
+The ScubaGas default is 5.2 g/L. Anthony and Mitchell (2016) proposed 5.2 g/L as a preferred maximum and 6.2 g/L as an upper limit for rebreather dive planning. The setting is adjustable to illustrate how different limits affect the calculated depth.
 
 ### References & further reading
 
-- [DAN — Performance under pressure](https://dan.org/alert-diver/article/performance-under-pressure/)
+- [Anthony and Mitchell — Respiratory physiology of rebreather diving (2016)](https://www.omao.noaa.gov/sites/default/files/documents/Rebreathers%20and%20Scientific%20Diving%20Proceedings%202016.pdf#page=77)
 
 ## Max END
 
@@ -268,7 +259,6 @@ For example, a 30 m END corresponds to a nitrogen partial pressure of 3.16 bar i
 ### References & further reading
 
 - [Wikipedia — Equivalent narcotic depth](https://en.wikipedia.org/wiki/Equivalent_narcotic_depth)
-- [DAN Europe — Depth, narcosis and training agencies](https://alertdiver.eu/en_US/articles/rapture-of-the-tech-depth-narcosis-and-training-agencies/)
 
 ## Narcosis
 
@@ -322,7 +312,6 @@ The narcosis limit estimates the depth at which the weighted narcotic gas partia
 ### References & further reading
 
 - [Wikipedia — Equivalent narcotic depth](https://en.wikipedia.org/wiki/Equivalent_narcotic_depth)
-- [DAN Europe — Depth, narcosis and training agencies](https://alertdiver.eu/en_US/articles/rapture-of-the-tech-depth-narcosis-and-training-agencies/)
 
 ## Hydrogen narcosis
 
@@ -399,10 +388,36 @@ Gas density is mass per unit volume. As depth and pressure increase, denser brea
 ### References & further reading
 
 - [BSAC — Open circuit gas density table](https://www.bsac.com/document/bsac-gas-density-table-open-circuit-max-14-bar/oc-gas-density-chart-1.4-bar-po2-v05.pdf)
-- [DAN — Performance under pressure](https://dan.org/alert-diver/article/performance-under-pressure/)
+- [Anthony and Mitchell — Respiratory physiology of rebreather diving (2016)](https://www.omao.noaa.gov/sites/default/files/documents/Rebreathers%20and%20Scientific%20Diving%20Proceedings%202016.pdf#page=77)
 
 ## Overall envelope
 
 The overall envelope combines the applicable oxygen partial-pressure, gas density and narcosis limits in technical mode. Recreational mode uses the oxygen limit and recreational depth limit.
 
+The combined graph overlays oxygen partial pressure, equivalent narcotic depth and gas density on a common depth axis. Each curve has its own fixed vertical scale (0–2 bar, 0–70 m END or equivalent in feet, and 0–8 g/L). Coloured dashed lines mark the corresponding selected limits. The shaded vertical range is the intersection of the applicable constraints, including any additional decompression range.
+
 In hydrogen mode, the envelope also includes an experimental hydrogen narcosis estimate using the relative potency selected in Parameters.
+
+## Dalton’s law
+
+### Partial pressures
+
+Dalton’s law states that the total pressure of an ideal gas mixture is the sum of the individual gas partial pressures.
+
+$$p_i=F_i\,p_{\mathrm{amb}}$$
+
+$$p_{\mathrm{amb}}=\sum_i p_i$$
+
+Here, $p_i$ is the partial pressure of gas $i$, $F_i$ its fraction in the mixture and $p_{\mathrm{amb}}$ the absolute ambient pressure. Pressures are expressed in bar.
+
+### Pressure and depth
+
+For a fixed gas mixture, partial pressures rise proportionally with ambient pressure as depth increases.
+
+$$p_{\mathrm{amb}}=p_s+d/K$$
+
+Here, $p_s$ is surface pressure, $d$ is depth and $K$ is the depth increment per bar.
+
+### References & further reading
+
+- [Wikipedia — Dalton’s law](https://en.wikipedia.org/wiki/Dalton%27s_law)
