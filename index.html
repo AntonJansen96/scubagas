@@ -6,17 +6,17 @@
   <title>ScubaGas – Scuba Diving Gas Mixture Calculator</title>
   <meta name="description" content="Explore scuba diving gas mixtures, oxygen operating depths, gas density and equivalent narcotic depth with ScubaGas.">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="style.css?v=135">
+  <link rel="stylesheet" href="style.css?v=159">
   <script src="vendor/katex/katex.min.js" defer></script>
   <script src="vendor/katex/auto-render.min.js" defer></script>
-  <script src="app.js?v=117" defer></script>
+  <script src="app.js?v=138" defer></script>
 </head>
 <body>
   <main>
     <header>
-      <h1>ScubaGas</h1>
+      <h1><a href="/" aria-label="ScubaGas reset calculator">ScubaGas</a></h1>
       <button type="button" class="mobile-only mobile-site-info" data-mobile-dialog="mobile-site-dialog" aria-haspopup="dialog" aria-controls="mobile-site-dialog">Site info</button>
-      <p class="desktop-subtitle">ScubaGas is an educational tool for scuba diving gas mixtures</p>
+      <p class="desktop-subtitle">Interactive gas mixture calculator for scuba diving</p>
       <div class="toolbar">
         <fieldset class="units">
           <legend>Dive mode</legend>
@@ -34,7 +34,6 @@
     </header>
     <section class="presets" aria-labelledby="presets-title">
       <h2 id="presets-title">Common gas mixtures</h2>
-      <p class="mobile-only hydrogen-notice" hidden>Hydrogen mode · adjust mixture below</p>
       <div class="preset-groups">
         <div class="preset-group air-group">
           <h3>Air <button type="button" class="info-button" data-info="Air" aria-label="Information about Air" aria-haspopup="dialog" aria-controls="information">i</button></h3>
@@ -114,6 +113,7 @@
                 </div>
               </div>
             </div>
+            <label class="hydrogen-toggle">Include hydrogen <input type="checkbox" id="hydrogen-toggle"></label>
           </div>
         </aside>
         <form method="dialog" class="mobile-only parameter-actions mobile-settings-actions">
@@ -124,16 +124,19 @@
       </div>
       <section class="calculator" aria-label="Gas mixture calculator">
         <div class="visual">
-          <div class="tank" role="img" aria-label="Tank containing 21% oxygen, 79% nitrogen and 0% helium, 0% hydrogen">
-            <div class="valve"></div>
-            <div class="cylinder">
-              <div class="gas nitrogen"><span id="tank-nitrogen">79%</span></div>
-              <div class="gas helium"><span id="tank-helium">0%</span></div>
-              <div class="gas hydrogen"><span id="tank-hydrogen">0%</span></div>
-              <div class="gas oxygen"><span id="tank-oxygen">21%</span></div>
+          <div class="tank-interactive">
+            <div class="tank" role="img" aria-label="Tank containing 21% oxygen, 79% nitrogen and 0% helium, 0% hydrogen">
+              <div class="valve"></div>
+              <div class="cylinder">
+                <div class="gas nitrogen"><span id="tank-nitrogen">79%</span></div>
+                <div class="gas helium"><span id="tank-helium">0%</span></div>
+                <div class="gas hydrogen"><span id="tank-hydrogen">0%</span></div>
+                <div class="gas oxygen"><span id="tank-oxygen">21%</span></div>
+              </div>
+              <div class="boot"></div>
+              <div class="tank-callouts" aria-hidden="true"></div>
             </div>
-            <div class="boot"></div>
-            <div class="tank-callouts" aria-hidden="true"></div>
+            <button type="button" class="tank-chart-button" data-depth-chart="dalton" aria-label="Explore gas partial pressures by depth" aria-haspopup="dialog" aria-controls="depth-chart-dialog"><span class="tank-info-icon" aria-hidden="true">i</span></button>
           </div>
           <button type="button" class="mobile-only mixture-bar-button" aria-label="Adjust gas mixture" aria-haspopup="dialog" aria-controls="mixture-slider-dialog" title="Adjust gas mixture"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5 4 4M4 20l5-1L20 8a2.8 2.8 0 0 0-4-4L5 15z"/></svg></button>
           <div class="legend">
@@ -157,7 +160,7 @@
             <div>
               <div class="label-row"><label for="oxygen"><span class="desktop-gas-label">Oxygen (O₂)</span><span class="mobile-only">Oxygen</span></label><button type="button" class="info-button" data-info="Oxygen" aria-label="Information about Oxygen" aria-haspopup="dialog" aria-controls="information">i</button></div>
               <div class="number-field">
-                <input id="oxygen" type="text" inputmode="decimal" data-min="18" data-max="40" data-increment="1" value="21">
+                <input id="oxygen" type="text" inputmode="decimal" data-min="18" data-max="40" data-increment="0.1" value="21">
                 <span class="percent-suffix" aria-hidden="true">%</span>
                 <span class="fraction-suffix" aria-hidden="true" hidden>ppO₂</span>
                 <div class="number-stepper">
@@ -169,7 +172,7 @@
             <div>
               <div class="label-row"><label for="nitrogen"><span class="desktop-gas-label">Nitrogen (N₂)</span><span class="mobile-only">Nitrogen</span></label><button type="button" class="info-button" data-info="Nitrogen" aria-label="Information about Nitrogen" aria-haspopup="dialog" aria-controls="information">i</button></div>
               <div class="number-field">
-                <input id="nitrogen" type="text" inputmode="decimal" data-min="60" data-max="82" data-increment="1" value="79" disabled>
+                <input id="nitrogen" type="text" inputmode="decimal" data-min="60" data-max="82" data-increment="0.1" value="79" disabled>
                 <span class="percent-suffix" aria-hidden="true">%</span>
                 <span class="fraction-suffix" aria-hidden="true" hidden>ppN₂</span>
               </div>
@@ -177,7 +180,7 @@
             <div id="helium-field" data-technical hidden>
               <div class="label-row"><label for="helium"><span class="desktop-gas-label">Helium (He)</span><span class="mobile-only">Helium</span></label><button type="button" class="info-button" data-info="Helium" aria-label="Information about Helium" aria-haspopup="dialog" aria-controls="information">i</button></div>
               <div class="number-field">
-                <input id="helium" type="text" inputmode="decimal" data-min="0" data-max="100" data-increment="1" value="0" disabled>
+                <input id="helium" type="text" inputmode="decimal" data-min="0" data-max="100" data-increment="0.1" value="0" disabled>
                 <span class="percent-suffix" aria-hidden="true">%</span>
                 <span class="fraction-suffix" aria-hidden="true" hidden>pp<sub>He</sub></span>
                 <div class="number-stepper">
@@ -189,7 +192,7 @@
             <div id="hydrogen-field" data-hydrogen hidden>
               <div class="label-row"><label for="hydrogen"><span class="desktop-gas-label">Hydrogen (H₂)</span><span class="mobile-only">Hydrogen</span></label><button type="button" class="info-button" data-info="Hydrogen" aria-label="Information about Hydrogen" aria-haspopup="dialog" aria-controls="information">i</button></div>
               <div class="number-field">
-                <input id="hydrogen" type="text" inputmode="decimal" data-min="0" data-max="100" data-increment="1" value="0" disabled>
+                <input id="hydrogen" type="text" inputmode="decimal" data-min="0" data-max="100" data-increment="0.1" value="0" disabled>
                 <span class="percent-suffix" aria-hidden="true">%</span>
                 <span class="fraction-suffix" aria-hidden="true" hidden>ppH₂</span>
                 <div class="number-stepper">
@@ -239,6 +242,7 @@
             </div>
             <div class="result safe-envelope">
               <h3 id="safe-envelope-title"><span id="envelope-gas-code" class="gas-code air-group">Air</span> overall envelope <button type="button" class="info-button" data-info="Overall envelope" aria-label="Information about Overall envelope" aria-haspopup="dialog" aria-controls="information">i</button></h3>
+              <button type="button" class="result-chart-button" data-depth-chart="envelope" aria-label="Show combined operating envelope graph" aria-haspopup="dialog" aria-controls="depth-chart-dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M7 15l4-5 4 3 5-7"/></svg></button>
               <output id="safe-envelope">—</output>
               <small id="envelope-limit" hidden></small>
             </div>
@@ -249,7 +253,7 @@
     <footer class="site-footer">
       <span class="site-copyright">© 2026 ScubaGas</span>
       <span class="footer-separator" aria-hidden="true">◦</span>
-      <span class="education-notice">For educational purposes only.<br class="mobile-only"> Actual dive planning requires additional considerations.</span>
+      <span class="education-notice">Always independently verify calculations before diving.</span>
       <span class="footer-separator" aria-hidden="true">◦</span>
       <nav aria-label="Site information">
         <button type="button" data-footer-dialog="about-dialog" aria-haspopup="dialog" aria-controls="about-dialog">About</button>
@@ -275,14 +279,14 @@
         <h2 id="mobile-site-title">Site information</h2>
         <button type="button" class="close-button" aria-label="Close site information">×</button>
       </div>
-      <p class="mobile-site-description">Educational tool for scuba diving gas mixtures.</p>
+      <p class="mobile-site-description">Interactive gas mixture calculator for scuba diving</p>
     </dialog>
     <dialog class="site-dialog" id="about-dialog" aria-labelledby="about-title">
       <div class="information-heading">
         <h2 id="about-title">About</h2>
         <button type="button" class="close-button" aria-label="Close About">×</button>
       </div>
-      <p>I got a little bored over Christmas 2026 and decided to build ScubaGas: an educational tool for exploring recreational and technical scuba diving gas mixtures, their properties and estimated operating limits. I'd had the idea for a tool like this for quite some time, but without a web development background, I never got around to building it. With a little help from AI, I was finally able to bring the idea to life! I spent a lot of time tweaking the design, making decisions about what to include, writing the information pages, and testing and refining the tool. Hope you enjoy it!</p>
+      <p>I got a little bored over Christmas 2026 and decided to build ScubaGas: a calculator for exploring recreational and technical scuba diving gas mixtures, their properties and estimated operating limits. I'd had the idea for a tool like this for quite some time, but without a web development background, I never got around to building it. With a little help from AI, I was finally able to bring the idea to life! I spent a lot of time tweaking the design, making decisions about what to include, writing the information pages, and testing and refining the tool. Hope you enjoy it!</p>
       <p>Created by <a href="https://www.linkedin.com/in/antonjansen96" target="_blank" rel="noopener noreferrer">Anton Jansen</a>. Source code on <a href="https://github.com/AntonJansen96/scubagas" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
     </dialog>
     <dialog class="site-dialog" id="disclaimer-dialog" aria-labelledby="disclaimer-title">
@@ -290,8 +294,8 @@
         <h2 id="disclaimer-title">Disclaimer</h2>
         <button type="button" class="close-button" aria-label="Close Disclaimer">×</button>
       </div>
-      <p>ScubaGas is provided for educational purposes only. Its calculations are estimates based on simplified models and user-selected parameters. Results may contain errors and do not establish that a dive is safe.</p>
-      <p>Always obtain appropriate training, independently verify gas mixtures and operating limits, and use suitable dive planning procedures and equipment.</p>
+      <p>ScubaGas calculates breathing gas properties and operating limits using documented physical and physiological models, with default limits based on commonly used guidance from scuba diving agencies. Results depend on the selected parameters and model assumptions.</p>
+      <p>Always independently verify gas mixtures and calculated limits, and consider decompression requirements, oxygen exposure, gas reserves, training and equipment. Hydrogen narcosis estimates are experimental.</p>
     </dialog>
     <dialog class="site-dialog" id="privacy-dialog" aria-labelledby="privacy-title">
       <div class="information-heading">
@@ -331,10 +335,6 @@
           <label><input type="radio" name="water" value="en13319" checked> EN13319</label>
           <label><input type="radio" name="water" value="salt"> Salt</label>
           <label><input type="radio" name="water" value="fresh"> Fresh</label>
-        </fieldset>
-        <fieldset class="parameter-group" data-technical hidden>
-          <legend>Gas options</legend>
-          <label class="parameter-checkbox"><input type="checkbox" name="includeHydrogen"> Include H₂</label>
         </fieldset>
         <fieldset class="parameter-group" data-technical hidden>
           <legend>Reference gas densities</legend>

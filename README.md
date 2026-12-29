@@ -1,6 +1,6 @@
 # ScubaGas
 
-[scubagas.com](https://scubagas.com/) is an educational, browser-based calculator for exploring recreational and technical scuba diving gas mixtures, their properties and estimated operating limits.
+[scubagas.com](https://scubagas.com/) is a browser-based calculator for exploring recreational and technical scuba diving gas mixtures, their properties and estimated operating limits.
 
 The calculator is written in plain HTML, CSS and JavaScript. All calculations run locally in the browser. No account, cookies, analytics or tracking scripts are required.
 
@@ -17,12 +17,12 @@ Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). No installation or build 
 ## Features
 
 - Recreational and technical diving modes.
-- Metric and imperial depths, with gas composition entered as percentages or fractions.
+- Metric and imperial depths, with gas composition entered in increments of 0.1 percentage points or 0.001 in fraction mode.
 - Common air, nitrox, trimix and heliox presets, with a colour-coded tank visualization.
 - Altitude and water-type settings.
 - Oxygen partial-pressure, gas density and equivalent narcotic depth (END) estimates.
 - Combined operating envelope with limiting factors highlighted.
-- Interactive graphs for oxygen partial pressure, END and gas density versus depth.
+- Interactive graphs for oxygen partial pressure, END, gas density and the combined operating envelope versus depth. The desktop tank opens a Dalton’s law visualization of individual gas partial pressures.
 - Experimental hydrogen support in technical mode.
 - Shareable calculator settings and built-in information dialogs with formulas and references.
 
@@ -40,7 +40,7 @@ The default maximum gas density is 5.2 g/L and maximum END is 30 m or 100 ft. Th
 
 ### Experimental hydrogen
 
-Enable **Include H₂** in Parameters. This loads a mixture of 3% oxygen, 59% helium and 38% hydrogen, with nitrogen initially zero. Oxygen is restricted to 0–4%, the common gas presets are disabled, and the inputs automatically balance all four gas fractions to 100%.
+Enable **Include hydrogen** in technical Settings. This loads a mixture of 3% oxygen, 59% helium and 38% hydrogen, with nitrogen initially zero. Oxygen is restricted to 0–4%, the common gas presets are disabled, and the inputs automatically balance all four gas fractions to 100%.
 
 Hydrogen density and relative narcotic potency are adjustable. The default reference density is 0.0888 g/L at 0°C and 1 bar. The experimental END model uses a default hydrogen potency of 0.20 relative to nitrogen, with references available in the information dialog. The oxygen, density and estimated END limits contribute to the operating envelope.
 
@@ -77,7 +77,7 @@ Selecting an operating limit card opens an interactive depth graph. Drag the mar
 
 ## Parameters and sharing
 
-On mobile, recreational Settings includes altitude and water type directly. Technical Settings includes altitude, maximum gas density, maximum END and a Parameters dialog. On desktop, water type is available in Parameters in both modes. Technical Parameters additionally exposes hydrogen inclusion, reference gas densities, oxygen thresholds, decompression MOD display threshold, hydrogen narcotic potency and oxygen inclusion in END. Apply saves the selected parameters. Defaults restores the original values in the current dialog.
+On mobile, recreational Settings includes altitude and water type directly. Technical Settings includes altitude, maximum gas density, maximum END and a Parameters dialog. Hydrogen inclusion is in technical Settings on desktop and mobile. On desktop, water type is available in Parameters in both modes. Technical Parameters additionally exposes reference gas densities, oxygen thresholds, decompression MOD display threshold, hydrogen narcotic potency and oxygen inclusion in END. Apply saves the selected parameters. Defaults restores the original values in the current dialog.
 
 Copy the browser address to share the valid mixture, dive mode, units, water type, altitude, gas limits and applied parameters. Settings are encoded in the URL fragment, processed locally and restored on opening the link. Default values are omitted. Decimal input uses periods, with commas automatically converted to periods.
 
@@ -101,4 +101,4 @@ Report feedback or suspected calculation errors through [GitHub issues](https://
 
 ## Disclaimer
 
-ScubaGas is for educational purposes only. Its calculations use simplified models and user-selected parameters. Results do not establish that a dive is safe. Actual dive planning requires additional considerations, including decompression, gas reserves, equipment, training and environmental conditions.
+ScubaGas calculates breathing gas properties and operating limits using documented physical and physiological models, with default limits based on commonly used guidance from scuba diving agencies. Results depend on the selected parameters and model assumptions. Always independently verify gas mixtures and calculated limits, and consider decompression requirements, oxygen exposure, gas reserves, training and equipment. Hydrogen narcosis estimates are experimental.
