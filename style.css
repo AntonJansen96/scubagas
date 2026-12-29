@@ -248,7 +248,6 @@ a { color: #17668a; }
 /* Interactive depth charts for desktop and mobile result cards. */
 .result:has(.result-chart-button) h3 .info-button { z-index: 1; }
 .result-chart-button { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: pointer; }
-.result-chart-button svg { display: none; position: absolute; right: 5px; bottom: 8px; width: 20px; height: 20px; color: #52717c; }
 .result-chart-button:active { background: #17323c0a; }
 .result-chart-button:focus-visible { outline: 2px solid #277b9c; outline-offset: 2px; }
 @media (hover: hover) {
@@ -465,8 +464,6 @@ a { color: #17668a; }
   .result[hidden] { display: none; }
   .result h3 { font-size: 15px; white-space: normal; margin: 0 0 6px; padding-right: 20px; }
   .result h3 .info-button { top: 8px; right: 8px; z-index: 1; }
-  .result-chart-button svg { display: block; right: 34px; top: 9px; bottom: auto; }
-  .result:has(.result-chart-button) h3 { padding-right: 43px; }
   .result:has(.result-chart-button) h3 .info-button::after { left: -4px; }
   .result output { font-size: clamp(24px, 6vw, 32px); line-height: 1.1; overflow-wrap: anywhere; }
   .result output span { font-size: 14px; }
@@ -486,11 +483,13 @@ a { color: #17668a; }
   .mobile-envelope .safe-envelope output { font-size: clamp(24px, 7vw, 32px); letter-spacing: -0.035em; }
   .mobile-envelope .safe-envelope small { text-align: left; margin: 0; color: #d2e5e9; }
   .mobile-envelope .safe-envelope .info-button { color: #e4f1f3; border-color: #9ab8c0; top: 12px; right: 14px; }
-  .mobile-envelope .safe-envelope h3 { padding-right: 64px; }
-  .mobile-envelope .safe-envelope .result-chart-button svg { color: #e4f1f3; top: 11px; right: 43px; }
+  .mobile-envelope .safe-envelope h3 { padding-right: 32px; }
   .mobile-envelope .safe-envelope .deco-depth { color: #a6e2bf; font: inherit; white-space: normal; }
   :is(#mobile-settings-dialog, #parameters-dialog, #mobile-site-dialog, #about-dialog, #disclaimer-dialog, #privacy-dialog, #contact-dialog, #donate-dialog, #information, #depth-chart-dialog) { inset: 0 0 var(--mobile-envelope-height, 0px); max-height: calc(100% - var(--mobile-envelope-height, 0px) - 32px); }
   #depth-chart-dialog { width: min(488px, calc(100% - 24px)); padding: 14px 12px; }
+  #depth-chart-dialog.combined-depth-chart .information-heading { position: sticky; top: -14px; z-index: 1; background: #fff; padding: 4px 0; }
+  #depth-chart-dialog #depth-chart-information { border-top: 1px solid #d5e4e6; margin-top: 14px; padding-top: 12px; }
+  #depth-chart-dialog #depth-chart-information > :first-child { margin-top: 0; }
   .mobile-panel { padding: 18px; }
   .mobile-panel .information-heading { margin-bottom: 14px; }
   .mobile-panel .settings { padding: 0; margin: 0; border: 0; border-radius: 0; box-shadow: none; }

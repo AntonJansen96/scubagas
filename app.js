@@ -1193,7 +1193,7 @@ function openInformation(button) {
 document.querySelectorAll('.info-button').forEach((button) => {
   button.addEventListener('click', () => {
     const chart = button.closest('.result')?.querySelector('.result-chart-button');
-    if (chart && !mobileLayout.matches) openDepthChart(chart);
+    if (chart) openDepthChart(chart);
     else openInformation(button);
   });
 });
@@ -1672,10 +1672,13 @@ function arrangeDepthChartDialog() {
   const kind = displayedChartButton.dataset.depthChart;
   const graphTitle = { oxygen: 'Oxygen partial pressure', narcosis: 'Equivalent narcotic depth', density: 'Gas density', envelope: 'Overall envelope', dalton: 'Dalton’s law' }[kind];
   const topic = kind === 'dalton' ? graphTitle : displayedChartButton.closest('.result')?.querySelector('.info-button')?.dataset.info;
-  const combined = !mobileLayout.matches && Boolean(topic);
+  const combined = Boolean(topic);
+  const chartColumn = depthChartDialog.querySelector('.depth-chart-column');
+  if (mobileLayout.matches) chartColumn.after(depthChartInformation);
+  else chartColumn.before(depthChartInformation);
   depthChartDialog.classList.toggle('combined-depth-chart', combined);
   depthChartDialog.classList.toggle('compact-calculation', combined);
-  document.querySelector('#depth-chart-title').textContent = combined ? topic : graphTitle;
+  document.querySelector('#depth-chart-title').textContent = combined && !mobileLayout.matches ? topic : graphTitle;
   depthChartInformation.hidden = !combined;
   if (combined) {
     depthChartInformation.scrollTop = 0;
