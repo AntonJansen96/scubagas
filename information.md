@@ -13,7 +13,7 @@ As you dive deeper and ambient pressure increases, the partial pressures of both
 
 Nitrox is a mixture of nitrogen and oxygen. In scuba diving, the term usually refers to **Enriched Air Nitrox** (EAN), which contains more oxygen than ordinary air. For example, EAN32 contains 32% oxygen, while EAN36 contains 36% oxygen.
 
-Reducing the nitrogen fraction can reduce decompression stress and extend no-decompression (bottom) time. However, increasing the oxygen content reduces the maximum operating depth (MOD). There is therefore often a balance to be struck. Recreational nitrox diving is limited to mixtures with up to 40% oxygen (EAN40).
+Reducing the nitrogen content decreases decompression stress and extends no-decompression (bottom) time. However, increasing the oxygen content reduces the maximum operating depth (MOD). There is therefore often a balance to be struck. Note that displacing part of the nitrogen content with more oxygen is not a practical way to mitigate the narcotic effects of nitrogen. For that, one should use helium (trimix). Recreational nitrox diving is limited to mixtures with up to 40% oxygen (EAN40).
 
 ### References & further reading
 
@@ -25,9 +25,9 @@ Reducing the nitrogen fraction can reduce decompression stress and extend no-dec
 
 Trimix contains oxygen, nitrogen and helium. The two numbers in its designation specify the oxygen and helium percentages, with nitrogen making up the rest. For example, trimix 21/35 contains 21% oxygen, 35% helium and 44% nitrogen.
 
-Displacing nitrogen with helium reduces the narcotic effect and breathing gas density associated with nitrogen at depth. The oxygen fraction determines the oxygen-based minimum and maximum operating depths. Hypoxic trimix may require a separate breathing gas at shallow depths, and helium also changes decompression requirements. On very deep trimix dives (typically below 150 m), breathing helium-rich gas at high pressure can contribute to high-pressure neurological syndrome (HPNS). This condition is still poorly understood and can cause tremors, nausea and impaired coordination. Its severity is also influenced by the rate of descent, making it an additional consideration for very deep technical dives.
+Displacing nitrogen with helium reduces narcosis and breathing gas density at depth. The oxygen fraction determines the oxygen-based minimum and maximum operating depths. Hypoxic trimix may require a separate breathing gas at shallow depths, and the inclusion of helium changes decompression requirements.
 
-Helium conducts heat much more readily than nitrogen. On deep dives, breathing helium-rich mixtures can increase respiratory heat loss. Its high thermal conductivity also makes trimix a poor choice for drysuit inflation.
+Helium-rich trimix can increase respiratory heat loss and is a poor choice for drysuit inflation in cold water. On very deep trimix dives, high-pressure neurological syndrome (HPNS) can also become a consideration.
 
 ### References & further reading
 
@@ -49,82 +49,46 @@ In ScubaGas, heliox 21/79 means 21% oxygen and 79% helium. The nitrogen-based na
 
 ## Water type
 
-Salt water is denser than fresh water. Pressure increases more rapidly with depth in salt water, so the same ambient pressure is reached at a slightly shallower depth. Water type selects the pressure-to-depth conversion used in every depth result.
+Salt water is denser than fresh water because it contains dissolved salts. As a result, pressure increases slightly faster with depth in salt water. An increase of 1 bar therefore occurs over approximately 9.93 m in salt water and 10.23 m in fresh water. Actual water density varies with salinity and temperature.
 
-EN13319 is a European standard covering diving depth gauges and combined depth and time measuring devices. Shearwater's EN13319 setting uses a reference water density of 1020 kg/m³, between fresh and salt water. This is the default water type in ScubaGas. At sea level, 30 m corresponds to 4 bar absolute pressure in this model.
-
-The salt and fresh water increments are converted from the conventional 33 and 34 ft per standard atmosphere, respectively. One standard atmosphere equals 1.01325 bar.
-
-The calculator approximates sea-level pressure as $P_s = 1\,\mathrm{bar}$ (standard atmospheric pressure is 1.01325 bar). Actual water density varies with salinity and temperature.
-
-### Calculation
-
-The calculator uses the following approximate depth increments (K) for an increase in pressure of one bar:
-
-EN13319 (default):
-$$K = 10\,\mathrm{m/bar}$$
-
-Salt water:
-$$K = \frac{10.0584}{1.01325}\,\mathrm{m/bar} \approx 9.9269\,\mathrm{m/bar}$$
-Fresh water:
-$$K = \frac{10.3632}{1.01325}\,\mathrm{m/bar} \approx 10.2277\,\mathrm{m/bar}$$
-
-Conversion: $1\,\mathrm{ft} = 0.3048\,\mathrm{m}$
-
-Ambient absolute pressure at depth d:
-
-$$P = P_s + \frac{d}{K}$$
-
-$P_s$ = absolute atmospheric pressure at the water surface (bar)
-$P$ = absolute pressure at depth (bar)
-$d$ = depth below the water surface (m or ft)
-$K$ = depth per bar in the same units as d
+EN 13319 is a European standard for diving depth gauges that defines a depth increase of exactly 10 m per bar, corresponding to a reference water density of approximately 1020 kg/m³.
 
 ### References & further reading
 
-- [Wikipedia — Depth gauge](https://en.wikipedia.org/wiki/Depth_gauge)
-- [Shearwater Perdix — Water type and depth readings](https://shearwater.com/pages/perdix-support)
+- [Wikipedia — Dive computer (accuracy of displayed data)](https://en.wikipedia.org/wiki/Dive_computer#Accuracy_of_displayed_data)
 
 ## Altitude
 
-Altitude is the elevation of the water surface relative to sea level. Atmospheric pressure decreases as altitude increases.
-
-The surface pressure display is rounded to two decimals. The operating-depth calculations use the unrounded pressure. Real surface pressure depends on weather and local conditions. Altitude also affects decompression requirements.
+Altitude is the elevation of the water surface relative to sea level, such as when diving in a high-altitude lake. In scuba diving, we must account for both the pressure exerted by the water **and** the pressure exerted by the atmosphere. Atmospheric pressure is approximately 1 bar at sea level but decreases with increasing altitude, directly affecting the physical properties of breathing gases.
 
 ### Calculation
 
-At zero altitude, the calculator uses a simplified surface pressure of 1 bar. For nonzero altitudes, it uses the standard tropospheric atmosphere model converted to bar and capped at 1 bar:
-
-$$P_s = \min\left(1, 1.01325\left(1 - \frac{0.0065h}{288.15}\right)^{5.25588}\right)\,\mathrm{bar}$$
-
-$h$ = altitude in meters
-$288.15\,\mathrm{K}$ = standard sea-level temperature
-$0.0065\,\mathrm{K/m}$ = standard temperature lapse rate
-
-At $h = 0\,\mathrm{m}$, $P_s = 1\,\mathrm{bar}$. At $h = 2000\,\mathrm{m}$, $P_s \approx 0.795\,\mathrm{bar}$. The cap avoids a discontinuity near sea level.
-
-The input range is 0 to 11,000 m (approximately 0 to 36,089.24 ft). Altitude is converted to meters for the atmospheric equation when imperial units are selected:
-
-$$h_{\mathrm{m}} = 0.3048h_{\mathrm{ft}}$$
+At zero altitude, the calculator uses a simplified surface pressure $p_\text{s}$ of 1 bar. For nonzero altitudes, it uses the standard tropospheric atmosphere model, with the result capped at 1.00 bar:
+$$p_\text{s} = \min\left(1.00, 1.01325\left(1 - \frac{0.0065h}{288.15}\right)^{5.25588}\right)\,\mathrm{bar}$$Here, $h$ is the altitude in meters, $288.15\,\mathrm{K}$ the standard sea-level temperature, and $0.0065\,\mathrm{K/m}$ the standard temperature lapse rate.
 
 ### References & further reading
 
+- [Wikipedia — Altitude diving](https://en.wikipedia.org/wiki/Altitude_diving)
 - [Wikipedia — Barometric formula](https://en.wikipedia.org/wiki/Barometric_formula)
 
 ## Oxygen
 
-Oxygen (O₂) is essential for life, allowing cells to produce the energy needed to function. Too little oxygen (hypoxia) can cause impaired judgment and loss of consciousness, while excessive oxygen (hyperoxia) can cause oxygen toxicity, including seizures. Common diving planning limits for oxygen partial pressure are a minimum of 0.18 bar, a maximum of 1.4 bar during the working phase of a dive and 1.6 bar for resting decompression. Oxygen toxicity also depends on exposure time and exertion.
+Oxygen (O₂) is essential for life, allowing cells to produce the energy needed to function.
+
+As you dive deeper, the weight of the water above you increases the surrounding pressure. At sea level, this pressure is approximately 1 bar at the surface and 2 bar at 10 m depth. The partial pressure of oxygen is the portion of the total gas pressure contributed by oxygen. When breathing air (21% oxygen), it therefore increases from 0.21 bar at the surface to 0.42 bar at 10 m, even though the oxygen percentage stays the same.
+
+Too little oxygen (hypoxia) can cause impaired judgment and loss of consciousness, while excessive oxygen (hyperoxia) can cause oxygen toxicity, including seizures. Common diving planning limits for oxygen partial pressure are a minimum of 0.18 bar, a maximum of 1.4 bar during the working phase of a dive and 1.6 bar for resting decompression. Oxygen toxicity also depends on exposure time and exertion.
 
 Perhaps surprisingly, the physiological effects of inhaled oxygen depend primarily on its partial pressure. At 40 m depth (approximately 5 bar ambient pressure), even a gas containing just 5% oxygen has an oxygen partial pressure of 0.25 bar, slightly higher than that of air at sea level. The same mixture at the surface would be severely hypoxic.
 
 ### References & further reading
 
-- [MSD Manual — Gas toxicity during diving](https://www.msdmanuals.com/home/injuries-and-poisoning/diving-and-compressed-air-injuries/gas-toxicity-during-diving)
-- [Edge and Wilmshurst — The pathophysiologies of diving diseases (2021)](https://pubmed.ncbi.nlm.nih.gov/34447581/)
+- [Wikipedia — Hypoxia (medicine)](https://en.wikipedia.org/wiki/Hypoxia_(medicine))
+- [Wikipedia — Hyperoxia](https://en.wikipedia.org/wiki/Hyperoxia)
 
 ## Nitrogen
 
-Nitrogen (N₂) is an inert component of many breathing mixtures. Its partial pressure increases with ambient pressure. Elevated nitrogen partial pressure can cause nitrogen narcosis (also known as the Martini effect or raptures of the deep), resulting in impaired judgment, coordination and concentration, with effects similar to alcohol intoxication. Nitrogen also dissolves into tissues during diving and must be released during ascent, contributing to decompression requirements.
+Nitrogen (N₂) is an inert component of air. Its partial pressure increases with ambient pressure. Elevated nitrogen partial pressure can cause nitrogen narcosis (also known as the Martini effect or raptures of the deep), resulting in impaired judgment, coordination and concentration, with effects similar to alcohol intoxication. Nitrogen also dissolves into tissues during diving and must be released during ascent, contributing to decompression requirements.
 
 The precise mechanism of nitrogen narcosis is still poorly understood. One theory suggests that nitrogen dissolves into the lipid membranes of neurons, altering their physical properties and interfering with nerve signalling. Interactions with proteins, including ion channels and neurotransmitter receptors, may also play a role.
 
@@ -135,29 +99,22 @@ The precise mechanism of nitrogen narcosis is still poorly understood. One theor
 
 ## Helium
 
-Helium is an inert gas, mainly used in technical and commercial diving. Blends of oxygen, nitrogen and helium are called trimix, while blends of oxygen and helium are called heliox. As a gas, helium is much less dense than nitrogen and is treated as non-narcotic in the calculator's narcosis model. Replacing nitrogen with helium can therefore reduce nitrogen narcosis and work of breathing. Helium also affects decompression requirements as it is absorbed and released by the body differently than nitrogen is.
+Helium is an inert gas, mainly used in technical and commercial diving. Blends of oxygen, nitrogen and helium are called trimix, while blends of oxygen and helium are called heliox. Helium is much less dense than nitrogen and has little narcotic effect. Replacing nitrogen with helium can therefore reduce nitrogen narcosis and the work of breathing. Helium also affects decompression requirements, as it is absorbed and released by the body differently than nitrogen is.
 
-Changing helium alone leaves the oxygen-based depth limits unchanged when oxygen stays constant, but it affects the gas-density depth limit. Trimix and heliox presets use oxygen/helium percentages, with nitrogen making up the remainder in trimix.
+Helium conducts heat much more readily than nitrogen. Breathing helium-rich mixtures can increase respiratory heat loss, and helium-rich gases are a poor choice for drysuit inflation in cold water.
 
-### Calculation
-
-Dalton's law:
-
-$$P_{\mathrm{He}} = F_{\mathrm{He}}P$$
-
-When helium is edited, nitrogen normally adjusts while oxygen remains fixed. In hydrogen mode, helium can also displace hydrogen once nitrogen reaches zero. The nitrogen fraction is calculated as:
-
-$$F_{\mathrm{N_2}} = 1 - F_{\mathrm{O_2}} - F_{\mathrm{He}} - F_{\mathrm{H_2}}$$
+On very deep dives (typically below 150 m), breathing helium-rich gas at high pressure can contribute to high-pressure neurological syndrome (HPNS). This condition is still poorly understood and can cause tremors, nausea and impaired coordination. Its severity is also influenced by the rate of descent.
 
 ### References & further reading
 
 - [Wikipedia — Breathing gas](https://en.wikipedia.org/wiki/Breathing_gas#For_diving_and_other_hyperbaric_use)
+- [StatPearls — High-pressure neurological syndrome](https://www.ncbi.nlm.nih.gov/books/NBK513359/)
 
 ## Hydrogen
 
-Hydrogen (H₂) has been used experimentally for extremely deep dives. It reduces gas density but can have narcotic effects and creates serious ignition and explosion hazards when mixed with oxygen. The 0–4% oxygen input range is a calculator constraint and does not establish a safe mixture or safe blending procedure.
+Hydrogen (H₂) is an extremely light and flammable gas that has been used experimentally for very deep dives. It reduces gas density but can have narcotic effects and creates serious ignition and explosion hazards when mixed with oxygen. Limited experimental evidence suggests that reducing the oxygen fraction reduces the risk of ignition. For this reason, the calculator restricts oxygen to a maximum of 4% in hydrogen mode, although the risk of combustion remains.
 
-ScubaGas estimates hydrogen mixture density using a reference density of 0.0888 g/L at 0°C and 1 bar (ideal gas approximation). Oxygen depth limits use the same partial-pressure model as other mixtures. In hydrogen mode, the narcosis model uses an adjustable experimental relative potency of hydrogen (default 0.20 relative to nitrogen). The overall envelope includes this estimated narcosis limit alongside oxygen partial-pressure and gas density limits. Hydreliox contains oxygen, helium and hydrogen. For other hydrogen mixtures, nitrogen is the remaining percentage. Increasing oxygen consumes nitrogen first, then helium. Increasing helium consumes nitrogen first, then hydrogen. Hydrogen exchanges directly with helium. Decreasing oxygen or helium increases nitrogen. The inputs are constrained so all four fractions total 100%.
+ScubaGas estimates hydrogen mixture density using a reference density of 0.0888 g/L at 0°C and 1 bar (ideal gas approximation). Oxygen depth limits use the same partial-pressure model as other mixtures. In hydrogen mode, the narcosis model uses an adjustable experimental relative potency of hydrogen (default 0.20 relative to nitrogen). The overall envelope includes this estimated narcosis limit alongside oxygen partial-pressure and gas density limits. Hydreliox contains oxygen, helium and hydrogen. For other hydrogen mixtures, nitrogen is the remaining percentage.
 
 ### References & further reading
 
@@ -247,17 +204,22 @@ Enter a valid gas mixture and altitude to see the calculation.
 
 Select the gas density limit in grams per litre (g/L). The gas-density depth limit is the estimated depth where the selected mixture reaches this density. Higher density increases the effort needed to breathe and can promote carbon dioxide retention.
 
-The ScubaGas default is 5.2 g/L. Anthony and Mitchell (2016) proposed 5.2 g/L as a preferred maximum and 6.2 g/L as an upper limit for rebreather dive planning. The setting is adjustable to illustrate how different limits affect the calculated depth.
+The ScubaGas default is 5.2 g/L, based on recommendations by Anthony and Mitchell (2016), who also proposed an upper limit of 6.2 g/L. The effects of increased gas density are relevant to both open-circuit and rebreather diving. The preferred maximum of 5.2 g/L is also reflected in open-circuit diving guidance. The setting is adjustable to explore how different density limits affect the calculated depth.
 
 ### References & further reading
 
+- [BSAC — Recommended diving gas mixtures for open circuit diving](https://www.bsac.com/advice-and-support/technical-diving/gas-density-tables/bsac-recommended-diving-gas-mixtures-for-open-circuit-diving/)
 - [Anthony and Mitchell — Respiratory physiology of rebreather diving (2016)](https://www.omao.noaa.gov/sites/default/files/documents/Rebreathers%20and%20Scientific%20Diving%20Proceedings%202016.pdf#page=77)
 
 ## Max END
 
-END stands for **Equivalent Narcotic Depth**. This setting specifies an equivalent depth on air at sea level using EN13319, with a default of 30 m or 100 ft. Nitrogen is the reference gas. Parameters allows oxygen to be counted equally with nitrogen and adjusts the relative potency of hydrogen.
+END stands for **Equivalent Narcotic Depth**. When diving on air, the narcotic effect of breathing gas generally increases with depth. Replacing some of the nitrogen with helium reduces the estimated narcotic effect. END expresses this effect in terms of an equivalent depth on air, making it easier to compare different gas mixtures.
 
-For example, a 30 m END corresponds to a nitrogen partial pressure of 3.16 bar in the nitrogen-only model. The same END under the combined nitrogen and oxygen model corresponds to 4.0 bar of those gases together.
+For example, if a mixture at 40 m has an END of 30 m, its estimated narcotic effect is equivalent to that of breathing air at 30 m. The actual depth is still 40 m.
+
+The max END setting defines the greatest equivalent depth on air that the calculator allows in its narcosis model (30 m or 100 ft by default). The calculator determines the actual depth at which the selected mixture reaches this END and displays it as the narcosis limit. Narcosis varies between individuals, so END is an estimate of relative narcotic effect.
+
+By default, the model counts nitrogen as narcotic and helium as non-narcotic. Oxygen can also be counted as equally narcotic as nitrogen in Parameters, where the experimental relative narcotic potency of hydrogen can also be adjusted. Air at sea level using EN13319 is the reference for either model.
 
 ### References & further reading
 
