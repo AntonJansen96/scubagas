@@ -283,10 +283,9 @@ a { color: #17668a; }
 .depth-chart-curve { fill: none; stroke: #277b9c; stroke-width: 2.8; stroke-linejoin: round; }
 .zone-caution { fill: var(--chart-caution-fill); color: var(--chart-caution-text); }
 .zone-danger { fill: #f5d2d2; color: #8e2525; }
-.zone-deco { fill: #d3ecdf; color: #216346; }
+.zone-deco { fill: var(--chart-caution-fill); color: var(--chart-caution-text); }
 #depth-chart-plot .zone-label { fill: currentColor; paint-order: stroke; stroke: #ffffffb0; stroke-width: 2px; font: 600 15px system-ui, sans-serif; }
 #depth-chart-plot .oxygen-zone-label { font-size: 16px; }
-#depth-chart-value.chart-deco, .envelope-chart .depth-chart-legend strong.chart-deco { color: #216346; }
 .depth-chart-crosshair { stroke: #52717c; stroke-width: 1; stroke-dasharray: 3 3; }
 .depth-chart-legend { display: flex; flex-wrap: wrap; gap: 5px 13px; margin: 3px 0 7px; color: #4a6670; font-size: 11px; }
 .depth-chart-legend span { display: inline-flex; gap: 5px; align-items: center; }

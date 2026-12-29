@@ -1605,8 +1605,8 @@ function colorChartReadout(valueOutput, model, value) {
   const danger = measured < (model.minimum ?? 0) || measured > Number(model.danger.toPrecision(12));
   const elevated = !danger && measured > model.caution;
   valueOutput.classList.remove('chart-within', 'chart-outside');
-  valueOutput.classList.toggle('chart-deco', elevated && model.kind === 'oxygen');
-  valueOutput.classList.toggle('chart-warning', elevated && model.kind !== 'oxygen');
+  valueOutput.classList.remove('chart-deco');
+  valueOutput.classList.toggle('chart-warning', elevated);
   valueOutput.classList.toggle('chart-danger', danger);
 }
 
