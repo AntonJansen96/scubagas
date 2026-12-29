@@ -51,18 +51,23 @@ In ScubaGas, heliox 21/79 means 21% oxygen and 79% helium. The nitrogen-based na
 
 Salt water is denser than fresh water. Pressure increases more rapidly with depth in salt water, so the same ambient pressure is reached at a slightly shallower depth. Water type selects the pressure-to-depth conversion used in every depth result.
 
+EN13319 is a European standard covering diving depth gauges and combined depth and time measuring devices. Shearwater's EN13319 setting uses a reference water density of 1020 kg/m³, between fresh and salt water. This is the default water type in ScubaGas. At sea level, 30 m corresponds to 4 bar absolute pressure in this model.
+
+The salt and fresh water increments are converted from the conventional 33 and 34 ft per standard atmosphere, respectively. One standard atmosphere equals 1.01325 bar.
+
+The calculator approximates sea-level pressure as $P_s = 1\,\mathrm{bar}$ (standard atmospheric pressure is 1.01325 bar). Actual water density varies with salinity and temperature.
+
+### Calculation
+
 The calculator uses the following approximate depth increments (K) for an increase in pressure of one bar:
 
 EN13319 (default):
 $$K = 10\,\mathrm{m/bar}$$
-EN13319 is a European standard covering diving depth gauges and combined depth and time measuring devices. Shearwater's EN13319 setting uses a reference water density of 1020 kg/m³, between fresh and salt water. This is the default water type in ScubaGas. At sea level, 30 m corresponds to 4 bar absolute pressure in this model.
 
 Salt water:
 $$K = \frac{10.0584}{1.01325}\,\mathrm{m/bar} \approx 9.9269\,\mathrm{m/bar}$$
 Fresh water:
 $$K = \frac{10.3632}{1.01325}\,\mathrm{m/bar} \approx 10.2277\,\mathrm{m/bar}$$
-
-The salt and fresh water increments are converted from the conventional 33 and 34 ft per standard atmosphere, respectively. One standard atmosphere equals 1.01325 bar.
 
 Conversion: $1\,\mathrm{ft} = 0.3048\,\mathrm{m}$
 
@@ -75,8 +80,6 @@ $P$ = absolute pressure at depth (bar)
 $d$ = depth below the water surface (m or ft)
 $K$ = depth per bar in the same units as d
 
-The calculator approximates sea-level pressure as $P_s = 1\,\mathrm{bar}$ (standard atmospheric pressure is 1.01325 bar). Actual water density varies with salinity and temperature.
-
 ### References & further reading
 
 - [Wikipedia — Depth gauge](https://en.wikipedia.org/wiki/Depth_gauge)
@@ -85,6 +88,10 @@ The calculator approximates sea-level pressure as $P_s = 1\,\mathrm{bar}$ (stand
 ## Altitude
 
 Altitude is the elevation of the water surface relative to sea level. Atmospheric pressure decreases as altitude increases.
+
+The surface pressure display is rounded to two decimals. The operating-depth calculations use the unrounded pressure. Real surface pressure depends on weather and local conditions. Altitude also affects decompression requirements.
+
+### Calculation
 
 At zero altitude, the calculator uses a simplified surface pressure of 1 bar. For nonzero altitudes, it uses the standard tropospheric atmosphere model converted to bar and capped at 1 bar:
 
@@ -99,8 +106,6 @@ At $h = 0\,\mathrm{m}$, $P_s = 1\,\mathrm{bar}$. At $h = 2000\,\mathrm{m}$, $P_s
 The input range is 0 to 11,000 m (approximately 0 to 36,089.24 ft). Altitude is converted to meters for the atmospheric equation when imperial units are selected:
 
 $$h_{\mathrm{m}} = 0.3048h_{\mathrm{ft}}$$
-
-The surface pressure display is rounded to two decimals. The operating-depth calculations use the unrounded pressure. Real surface pressure depends on weather and local conditions. Altitude also affects decompression requirements.
 
 ### References & further reading
 
@@ -132,6 +137,10 @@ The precise mechanism of nitrogen narcosis is still poorly understood. One theor
 
 Helium is an inert gas, mainly used in technical and commercial diving. Blends of oxygen, nitrogen and helium are called trimix, while blends of oxygen and helium are called heliox. As a gas, helium is much less dense than nitrogen and is treated as non-narcotic in the calculator's narcosis model. Replacing nitrogen with helium can therefore reduce nitrogen narcosis and work of breathing. Helium also affects decompression requirements as it is absorbed and released by the body differently than nitrogen is.
 
+Changing helium alone leaves the oxygen-based depth limits unchanged when oxygen stays constant, but it affects the gas-density depth limit. Trimix and heliox presets use oxygen/helium percentages, with nitrogen making up the remainder in trimix.
+
+### Calculation
+
 Dalton's law:
 
 $$P_{\mathrm{He}} = F_{\mathrm{He}}P$$
@@ -139,8 +148,6 @@ $$P_{\mathrm{He}} = F_{\mathrm{He}}P$$
 When helium is edited, nitrogen normally adjusts while oxygen remains fixed. In hydrogen mode, helium can also displace hydrogen once nitrogen reaches zero. The nitrogen fraction is calculated as:
 
 $$F_{\mathrm{N_2}} = 1 - F_{\mathrm{O_2}} - F_{\mathrm{He}} - F_{\mathrm{H_2}}$$
-
-Changing helium alone leaves the oxygen-based depth limits unchanged when oxygen stays constant, but it affects the gas-density depth limit. Trimix and heliox presets use oxygen/helium percentages, with nitrogen making up the remainder in trimix.
 
 ### References & further reading
 
@@ -158,6 +165,8 @@ ScubaGas estimates hydrogen mixture density using a reference density of 0.0888 
 - [Simon Mitchell — The first deep rebreather dive using hydrogen: a gateway to deep exploration? (video)](https://www.youtube.com/watch?v=skL5EQa8DFY)
 
 ## Minimum operating depth
+
+The minimum operating depth is the shallowest depth at which the minimum oxygen partial pressure is reached. Insufficient oxygen (hypoxia) can impair judgment and coordination and lead to sudden unconsciousness, potentially resulting in drowning. The default lower limit is 0.18 bar, and can be adjusted in Parameters. The minimum operating depth is especially relevant to hypoxic mixtures and diving at altitude. A result of 0.0 m means the threshold is already reached at the surface.
 
 ### Calculation
 
@@ -185,15 +194,13 @@ Result: — (the oxygen fraction is zero).
 Enter a valid gas mixture and altitude to see the calculation.
 <!-- endif -->
 
-### Explanation
-
-The minimum operating depth is the shallowest depth at which the minimum oxygen partial pressure is reached. Insufficient oxygen (hypoxia) can impair judgment and coordination and lead to sudden unconsciousness, potentially resulting in drowning. The default lower limit is 0.18 bar, and can be adjusted in Parameters. The minimum operating depth is especially relevant to hypoxic mixtures and diving at altitude. A result of 0.0 m means the threshold is already reached at the surface.
-
 ### References & further reading
 
 - [Wikipedia — Breathing gas](https://en.wikipedia.org/wiki/Breathing_gas#For_diving_and_other_hyperbaric_use)
 
 ## Maximum operating depth (MOD)
+
+The maximum operating depth (MOD) is the deepest depth at which the oxygen partial-pressure limit is not exceeded. Hyperoxia can cause central nervous system (CNS) oxygen toxicity, with symptoms such as impaired vision, nausea and muscle twitching. Seizures may occur without warning, causing loss of consciousness and potentially drowning. The default working limit is 1.4 bar, with an additional decompression MOD based on 1.6 bar for resting decompression. Both limits and the display threshold are adjustable in Parameters.
 
 ### Calculation
 
@@ -232,10 +239,6 @@ Result: — (the oxygen fraction is zero).
 Enter a valid gas mixture and altitude to see the calculation.
 <!-- endif -->
 
-### Explanation
-
-The maximum operating depth (MOD) is the deepest depth at which the oxygen partial-pressure limit is not exceeded. Hyperoxia can cause central nervous system (CNS) oxygen toxicity, with symptoms such as impaired vision, nausea and muscle twitching. Seizures may occur without warning, causing loss of consciousness and potentially drowning. The default working limit is 1.4 bar, with an additional decompression MOD based on 1.6 bar for resting decompression. Both limits and the display threshold are adjustable in Parameters.
-
 ### References & further reading
 
 - [Wikipedia — Breathing gas](https://en.wikipedia.org/wiki/Breathing_gas#For_diving_and_other_hyperbaric_use)
@@ -261,6 +264,8 @@ For example, a 30 m END corresponds to a nitrogen partial pressure of 3.16 bar i
 - [Wikipedia — Equivalent narcotic depth](https://en.wikipedia.org/wiki/Equivalent_narcotic_depth)
 
 ## Narcosis
+
+The narcosis limit estimates the depth at which the weighted narcotic gas partial pressure equals that of air at the selected equivalent narcotic depth (END). Narcosis can impair attention, judgment and coordination, with effects varying between individuals. Nitrogen has a relative narcotic potency of 1, helium 0 and oxygen 0 or 1, depending on Parameters. Hydrogen uses an adjustable experimental potency of 0.20 by default, with substantial uncertainty. A mixture without any gas counted as narcotic has no narcosis limit under the selected model.
 
 ### Calculation
 
@@ -305,10 +310,6 @@ Enter a valid maximum END to see the calculation.
 Enter a valid gas mixture and altitude to see the calculation.
 <!-- endif -->
 
-### Explanation
-
-The narcosis limit estimates the depth at which the weighted narcotic gas partial pressure equals that of air at the selected equivalent narcotic depth (END). Narcosis can impair attention, judgment and coordination, with effects varying between individuals. Nitrogen has a relative narcotic potency of 1, helium 0 and oxygen 0 or 1, depending on Parameters. Hydrogen uses an adjustable experimental potency of 0.20 by default, with substantial uncertainty. A mixture without any gas counted as narcotic has no narcosis limit under the selected model.
-
 ### References & further reading
 
 - [Wikipedia — Equivalent narcotic depth](https://en.wikipedia.org/wiki/Equivalent_narcotic_depth)
@@ -330,6 +331,8 @@ Hydrogen can also cause perceptual disturbances and hallucinations. Its relative
 - [Simon Mitchell — The first deep rebreather dive using hydrogen: a gateway to deep exploration? (video)](https://www.youtube.com/watch?v=skL5EQa8DFY)
 
 ## Gas density
+
+Gas density is mass per unit volume. As depth and pressure increase, denser breathing gas increases the work of breathing and can promote CO₂ retention (hypercapnia), impairing performance underwater. Helium reduces mixture density. The calculator estimates density assuming constant temperature and proportional scaling with absolute pressure, using reference densities for dry gases at 0°C and 1 bar from BS 8547 and an ideal-gas approximation for hydrogen. Gas density is scaled inversely with absolute temperature using the ideal-gas law. The gas temperature, reference densities and maximum density limit are adjustable in technical mode. The default temperature of 0°C follows the reference convention. The selected temperature is assumed constant at all depths.
 
 ### Calculation
 
@@ -385,10 +388,6 @@ Enter a valid maximum gas density to see the calculation.
 Enter a valid gas mixture and altitude to see the calculation.
 <!-- endif -->
 
-### Explanation
-
-Gas density is mass per unit volume. As depth and pressure increase, denser breathing gas increases the work of breathing and can promote CO₂ retention (hypercapnia), impairing performance underwater. Helium reduces mixture density. The calculator estimates density assuming constant temperature and proportional scaling with absolute pressure, using reference densities for dry gases at 0°C and 1 bar from BS 8547 and an ideal-gas approximation for hydrogen. Gas density is scaled inversely with absolute temperature using the ideal-gas law. The gas temperature, reference densities and maximum density limit are adjustable in technical mode. The default temperature of 0°C follows the reference convention. The selected temperature is assumed constant at all depths.
-
 ### References & further reading
 
 - [BSAC — Open circuit gas density table](https://www.bsac.com/document/bsac-gas-density-table-open-circuit-max-14-bar/oc-gas-density-chart-1.4-bar-po2-v05.pdf)
@@ -404,19 +403,17 @@ In hydrogen mode, the envelope also includes an experimental hydrogen narcosis e
 
 ## Dalton’s law
 
-### Partial pressures
-
 Dalton’s law states that the total pressure of an ideal gas mixture is the sum of the individual gas partial pressures.
+
+For a fixed gas mixture, partial pressures rise proportionally with ambient pressure as depth increases.
+
+### Calculation
 
 $$p_i=F_i\,p_{\mathrm{amb}}$$
 
 $$p_{\mathrm{amb}}=\sum_i p_i$$
 
 Here, $p_i$ is the partial pressure of gas $i$, $F_i$ its fraction in the mixture and $p_{\mathrm{amb}}$ the absolute ambient pressure. Pressures are expressed in bar.
-
-### Pressure and depth
-
-For a fixed gas mixture, partial pressures rise proportionally with ambient pressure as depth increases.
 
 $$p_{\mathrm{amb}}=p_s+d/K$$
 
