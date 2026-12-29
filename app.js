@@ -320,10 +320,15 @@ function operatingDepths(fraction, pressure, parameters) {
   };
 }
 
+function gasTemperatureFactor(parameters) {
+  return 273.15 / (273.15 + parameters.gasTemperature);
+}
+
 function gasDensityPerBar(oxygen, nitrogen, helium, hydrogen, parameters) {
   // BS 8547 reference densities at 0°C and 1 bar, in g/L.
   // Hydrogen uses an ideal-gas reference density at the same conditions.
-  return oxygen * parameters.oxygenDensity + nitrogen * parameters.nitrogenDensity + helium * parameters.heliumDensity + hydrogen * parameters.hydrogenDensity;
+  const referenceDensity = oxygen * parameters.oxygenDensity + nitrogen * parameters.nitrogenDensity + helium * parameters.heliumDensity + hydrogen * parameters.hydrogenDensity;
+  return referenceDensity * gasTemperatureFactor(parameters);
 }
 
 function densityOperatingDepth(densityPerBar, limit, surface) {
@@ -1053,6 +1058,9 @@ function informationValues(state) {
     narcoticLimit: precise(narcoticLimit),
     narcosisDepth: depthResult(state.narcosisDepth),
     narcosisDepthFinite: Number.isFinite(state.narcosisDepth),
+    gasTemperature: precise(parameters.gasTemperature),
+    absoluteGasTemperature: precise(273.15 + parameters.gasTemperature),
+    referenceMixtureDensity: precise(gasDensityPerBar(...fractions, { ...parameters, gasTemperature: 0 })),
     oxygenDensity: precise(parameters.oxygenDensity),
     nitrogenDensity: precise(parameters.nitrogenDensity),
     heliumDensity: precise(parameters.heliumDensity),

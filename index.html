@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="style.css?v=159">
   <script src="vendor/katex/katex.min.js" defer></script>
   <script src="vendor/katex/auto-render.min.js" defer></script>
-  <script src="app.js?v=138" defer></script>
+  <script src="app.js?v=139" defer></script>
 </head>
 <body>
   <main>
@@ -338,11 +338,12 @@
         </fieldset>
         <fieldset class="parameter-group" data-technical hidden>
           <legend>Reference gas densities</legend>
-          <p>Defaults at 0°C and 1 bar (BS 8547).</p>
+          <p>Reference densities at 0°C and 1 bar (BS 8547).</p>
           <label for="parameter-oxygen-density">Oxygen (O₂)</label><div class="number-field"><input id="parameter-oxygen-density" name="oxygenDensity" type="text" inputmode="decimal" data-min="0.0001" value="1.4102" required><span>g/L</span></div>
           <label for="parameter-nitrogen-density">Nitrogen (N₂)</label><div class="number-field"><input id="parameter-nitrogen-density" name="nitrogenDensity" type="text" inputmode="decimal" data-min="0.0001" value="1.2346" required><span>g/L</span></div>
           <label for="parameter-helium-density">Helium (He)</label><div class="number-field"><input id="parameter-helium-density" name="heliumDensity" type="text" inputmode="decimal" data-min="0.0001" value="0.1764" required><span>g/L</span></div>
           <label for="parameter-hydrogen-density">Hydrogen (H₂)</label><div class="number-field"><input id="parameter-hydrogen-density" name="hydrogenDensity" type="text" inputmode="decimal" data-min="0.0001" value="0.0888" required><span>g/L</span></div>
+          <label for="parameter-gas-temperature">Gas temperature</label><div class="number-field"><input id="parameter-gas-temperature" name="gasTemperature" type="text" inputmode="decimal" data-min="0" data-max="30" value="0" required><span>°C</span></div>
         </fieldset>
         <fieldset class="parameter-group" data-technical hidden>
           <legend>Oxygen limits</legend>

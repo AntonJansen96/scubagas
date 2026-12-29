@@ -343,23 +343,27 @@ $$d_{\max}={{depthPerBar}}\left({{densityLimit}}/{{mixtureDensity}}-{{surfacePre
 Result: {{densityDepth}}
 <!-- endif -->
 
-$$\rho_1=\sum_i F_i\rho_i$$
+$$\rho_0=\sum_i F_i\rho_i$$
 
 <!-- if hydrogenMode -->
-$$\rho_1=\begin{aligned}[t] &{{oxygenFraction}}\cdot{{oxygenDensity}}+{{nitrogenFraction}}\cdot{{nitrogenDensity}}\\ &+{{heliumFraction}}\cdot{{heliumDensity}}+{{hydrogenFraction}}\cdot{{hydrogenDensity}}\\ &={{mixtureDensity}}\,\mathrm{g/L}\end{aligned}$$
+$$\rho_0=\begin{aligned}[t] &{{oxygenFraction}}\cdot{{oxygenDensity}}+{{nitrogenFraction}}\cdot{{nitrogenDensity}}\\ &+{{heliumFraction}}\cdot{{heliumDensity}}+{{hydrogenFraction}}\cdot{{hydrogenDensity}}\\ &={{referenceMixtureDensity}}\,\mathrm{g/L}\end{aligned}$$
 <!-- else -->
 <!-- if technical -->
-$$\rho_1=\begin{aligned}[t] &{{oxygenFraction}}\cdot{{oxygenDensity}}+{{nitrogenFraction}}\cdot{{nitrogenDensity}}\\ &+{{heliumFraction}}\cdot{{heliumDensity}}={{mixtureDensity}}\,\mathrm{g/L}\end{aligned}$$
+$$\rho_0=\begin{aligned}[t] &{{oxygenFraction}}\cdot{{oxygenDensity}}+{{nitrogenFraction}}\cdot{{nitrogenDensity}}\\ &+{{heliumFraction}}\cdot{{heliumDensity}}={{referenceMixtureDensity}}\,\mathrm{g/L}\end{aligned}$$
 <!-- else -->
-$$\rho_1={{oxygenFraction}}\cdot{{oxygenDensity}}+{{nitrogenFraction}}\cdot{{nitrogenDensity}}={{mixtureDensity}}\,\mathrm{g/L}$$
+$$\rho_0={{oxygenFraction}}\cdot{{oxygenDensity}}+{{nitrogenFraction}}\cdot{{nitrogenDensity}}={{referenceMixtureDensity}}\,\mathrm{g/L}$$
 <!-- endif -->
 <!-- endif -->
+
+$$\rho_1=\rho_0\frac{273.15}{273.15+T}={{referenceMixtureDensity}}\frac{273.15}{{{absoluteGasTemperature}}}={{mixtureDensity}}\,\mathrm{g/L}$$
 
 | Symbol | Value | Comment |
 | --- | --- | --- |
 | $K$ | $ {{depthPerBar}} $ {{unit}}/bar | Depends on water type |
 | $\rho_{\max}$ | $ {{densityLimit}} $ g/L | Max gas density |
-| $\rho_1$ | $ {{mixtureDensity}} $ g/L | Mixture density at 1 bar |
+| $\rho_1$ | $ {{mixtureDensity}} $ g/L | Mixture density at 1 bar and selected temperature |
+| $T$ | {{gasTemperature}} °C | Gas temperature |
+| $\rho_0$ | $ {{referenceMixtureDensity}} $ g/L | Mixture density at 0°C and 1 bar |
 | $p_s$ | $ {{surfacePressure}} $ bar | Surface pressure |
 | $F_{\mathrm{O_2}}$ | $ {{oxygenFraction}} $ | Oxygen fraction |
 | $\rho_{\mathrm{O_2}}$ | $ {{oxygenDensity}} $ g/L | Oxygen reference density |
@@ -383,7 +387,7 @@ Enter a valid gas mixture and altitude to see the calculation.
 
 ### Explanation
 
-Gas density is mass per unit volume. As depth and pressure increase, denser breathing gas increases the work of breathing and can promote CO₂ retention (hypercapnia), impairing performance underwater. Helium reduces mixture density. The calculator estimates density assuming constant temperature and proportional scaling with absolute pressure, using reference densities for dry gases at 0°C and 1 bar from BS 8547 and an ideal-gas approximation for hydrogen. These reference densities and the maximum density limit are adjustable in technical mode.
+Gas density is mass per unit volume. As depth and pressure increase, denser breathing gas increases the work of breathing and can promote CO₂ retention (hypercapnia), impairing performance underwater. Helium reduces mixture density. The calculator estimates density assuming constant temperature and proportional scaling with absolute pressure, using reference densities for dry gases at 0°C and 1 bar from BS 8547 and an ideal-gas approximation for hydrogen. Gas density is scaled inversely with absolute temperature using the ideal-gas law. The gas temperature, reference densities and maximum density limit are adjustable in technical mode. The default temperature of 0°C follows the reference convention. The selected temperature is assumed constant at all depths.
 
 ### References & further reading
 

@@ -60,7 +60,7 @@ Surface pressure is 1 bar at zero altitude. Elsewhere, the calculator uses the s
 
 Oxygen partial pressure follows Dalton's law. Minimum operating depths round up and maximum operating depths round down to the nearest 0.1 m or ft.
 
-The gas density estimate uses the fraction-weighted component reference densities at 0°C and 1 bar, scaled by absolute pressure.
+The gas density estimate uses the fraction-weighted component reference densities at 0°C and 1 bar, scaled by absolute pressure and inversely by absolute temperature. Technical mode supports a gas temperature from 0 to 30°C, defaulting to 0°C.
 
 | Gas | Reference density (g/L) |
 | --- | ---: |
@@ -77,7 +77,7 @@ Selecting an operating limit card opens an interactive depth graph. Drag the mar
 
 ## Parameters and sharing
 
-On mobile, recreational Settings includes altitude and water type directly. Technical Settings includes altitude, maximum gas density, maximum END and a Parameters dialog. Hydrogen inclusion is in technical Settings on desktop and mobile. On desktop, water type is available in Parameters in both modes. Technical Parameters additionally exposes reference gas densities, oxygen thresholds, decompression MOD display threshold, hydrogen narcotic potency and oxygen inclusion in END. Apply saves the selected parameters. Defaults restores the original values in the current dialog.
+On mobile, recreational Settings includes altitude and water type directly. Technical Settings includes altitude, maximum gas density, maximum END and a Parameters dialog. Hydrogen inclusion is in technical Settings on desktop and mobile. On desktop, water type is available in Parameters in both modes. Technical Parameters additionally exposes gas temperature, reference gas densities, oxygen thresholds, decompression MOD display threshold, hydrogen narcotic potency and oxygen inclusion in END. Apply saves the selected parameters. Defaults restores the original values in the current dialog.
 
 Copy the browser address to share the valid mixture, dive mode, units, water type, altitude, gas limits and applied parameters. Settings are encoded in the URL fragment, processed locally and restored on opening the link. Default values are omitted. Decimal input uses periods, with commas automatically converted to periods.
 
