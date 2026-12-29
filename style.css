@@ -257,6 +257,7 @@ a { color: #17668a; }
 }
 #depth-chart-dialog { width: min(560px, calc(100% - 32px)); padding: 18px; }
 @media (min-width: 1051px) {
+  :is(#information, #depth-chart-dialog, #about-dialog, #disclaimer-dialog, #privacy-dialog, #contact-dialog, #donate-dialog) { inset: 0 0 var(--desktop-dialog-bottom, 0px); max-height: calc(100% - var(--desktop-dialog-bottom, 0px) - 32px); }
   #depth-chart-dialog.combined-depth-chart[open] { width: min(1120px, calc(100% - 32px)); padding: 22px; display: flex; flex-direction: column; overflow: hidden; }
   #depth-chart-dialog.combined-depth-chart:is(.envelope-chart, .dalton-chart)[open] { width: min(980px, calc(100% - 32px)); }
   #depth-chart-dialog.combined-depth-chart.envelope-chart #depth-chart-plot { max-height: clamp(210px, calc(100dvh - 380px), 390px); }
@@ -400,6 +401,9 @@ a { color: #17668a; }
   .controls { display: contents; }
   .control-heading { order: 0; margin: 0; gap: 6px; }
   .control-heading h2, .mobile-results-title { font-size: 18px; font-weight: 720; }
+  .control-heading h2 { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .control-heading .mobile-dalton-button { display: inline-grid; }
+  .control-heading .mobile-dalton-button::after { inset: -8px -3px -8px -8px; }
   .control-heading .units { background: #dce9ec; }
   .control-heading .units span { padding-inline: 7px; }
   .visual { order: 1; position: relative; padding: 0 34px 0 0; background: transparent; }
@@ -557,6 +561,9 @@ a { color: #17668a; }
   .presets:has(.trimix-group:not([hidden])) .heliox-group,
   .presets:has(.trimix-group:not([hidden])) .heliox-group .preset-buttons { gap: 1px; }
   .presets:has(.trimix-group:not([hidden])) .heliox-group .preset { padding-inline: 0; }
+  .control-heading { gap: 4px; }
+  .control-heading h2 { font-size: 15px; gap: 3px; }
+  .control-heading .mobile-dalton-button { width: 18px; height: 18px; }
   .mobile-settings-button { padding-inline: 7px; font-size: 12px; }
   .control-heading .units span { padding-inline: 5px; }
   .inputs label::before { display: none; }

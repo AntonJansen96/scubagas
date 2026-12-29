@@ -1190,7 +1190,7 @@ function openInformation(button) {
   loadInformation(topic, calculationState, informationContent, informationDialog);
 }
 
-document.querySelectorAll('.info-button').forEach((button) => {
+document.querySelectorAll('.info-button:not([data-depth-chart])').forEach((button) => {
   button.addEventListener('click', () => {
     const chart = button.closest('.result')?.querySelector('.result-chart-button');
     if (chart) openDepthChart(chart);
@@ -1246,6 +1246,23 @@ function arrangeMobileLayout() {
 }
 mobileLayout.addEventListener('change', arrangeMobileLayout);
 arrangeMobileLayout();
+
+// Center desktop information dialogs within the visible page content, ending at the footer.
+const desktopPage = document.querySelector('main');
+const desktopFooter = document.querySelector('.site-footer');
+function updateDesktopDialogArea() {
+  if (mobileLayout.matches) return;
+  const viewportHeight = document.documentElement.clientHeight;
+  const unusedHeight = Math.max(0, Math.min(viewportHeight - 32, viewportHeight - desktopFooter.getBoundingClientRect().bottom));
+  desktopPage.style.setProperty('--desktop-dialog-bottom', unusedHeight + 'px');
+}
+const desktopAreaObserver = new ResizeObserver(updateDesktopDialogArea);
+[desktopPage, desktopFooter, desktopPage.querySelector('header'), desktopPage.querySelector('.presets'), desktopPage.querySelector('.workspace')]
+  .forEach((element) => desktopAreaObserver.observe(element));
+window.addEventListener('resize', updateDesktopDialogArea);
+window.addEventListener('scroll', updateDesktopDialogArea, { passive: true });
+mobileLayout.addEventListener('change', updateDesktopDialogArea);
+updateDesktopDialogArea();
 
 const mobileEnvelope = document.querySelector('#mobile-envelope');
 new ResizeObserver(() => {
@@ -1593,6 +1610,7 @@ function updateGasPressureSelection() {
   const marker = document.querySelector('#dalton-ambient-marker');
   marker.setAttribute('cx', position);
   marker.setAttribute('cy', y(ambient));
+  document.querySelector('#depth-chart-guide').setAttribute('y1', y(ambient));
   const depthText = chartNumber(depth, 1) + ' ' + depthUnit;
   document.querySelector('#depth-chart-depth').textContent = depthText;
   const output = document.querySelector('#depth-chart-value');

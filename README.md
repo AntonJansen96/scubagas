@@ -22,7 +22,7 @@ Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). No installation or build 
 - Altitude and water-type settings.
 - Oxygen partial-pressure, gas density and equivalent narcotic depth (END) estimates.
 - Combined operating envelope with limiting factors highlighted.
-- Interactive graphs for oxygen partial pressure, END, gas density and the combined operating envelope versus depth. The desktop tank opens a Dalton’s law visualization of individual gas partial pressures.
+- Interactive graphs for oxygen partial pressure, END, gas density and the combined operating envelope versus depth. The desktop tank and the mobile Gas mixture information button open a Dalton’s law visualization of individual gas partial pressures.
 - Experimental hydrogen support in technical mode.
 - Shareable calculator settings and built-in information dialogs with formulas and references.
 
