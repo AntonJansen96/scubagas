@@ -123,7 +123,7 @@ ScubaGas estimates hydrogen mixture density using a reference density of 0.0888 
 
 ## Minimum operating depth
 
-The minimum operating depth is the shallowest depth at which the minimum oxygen partial pressure is reached. Insufficient oxygen (hypoxia) can impair judgment and coordination and lead to sudden unconsciousness, potentially resulting in drowning. The default lower limit is 0.18 bar, and can be adjusted in Parameters. The minimum operating depth is especially relevant to hypoxic mixtures and diving at altitude. A result of 0.0 m means the threshold is already reached at the surface.
+The minimum operating depth is the shallowest depth at which the minimum oxygen partial pressure is reached. Insufficient oxygen (hypoxia) can impair judgment and coordination and lead to sudden unconsciousness, potentially resulting in drowning. The default lower limit is 0.18 bar and can be adjusted in Parameters. The minimum operating depth is especially relevant to hypoxic mixtures and diving at altitude. A result of 0.0 m means the threshold is already reached at the surface.
 
 ### Calculation
 
@@ -227,28 +227,40 @@ By default, the model counts nitrogen as narcotic and helium as non-narcotic. Ox
 
 ## Narcosis
 
-The narcosis limit estimates the depth at which the weighted narcotic gas partial pressure equals that of air at the selected equivalent narcotic depth (END). Narcosis can impair attention, judgment and coordination, with effects varying between individuals. Nitrogen has a relative narcotic potency of 1, helium 0 and oxygen 0 or 1, depending on Parameters. Hydrogen uses an adjustable experimental potency of 0.20 by default, with substantial uncertainty. A mixture without any gas counted as narcotic has no narcosis limit under the selected model.
+The narcosis limit estimates the depth at which the weighted narcotic gas partial pressure equals that of air at the selected equivalent narcotic depth (END). END expresses the estimated narcotic effect of a gas mixture as the depth on air at which the same effect would occur. Narcosis can impair attention, judgment and coordination, with effects varying between individuals. Nitrogen has a relative narcotic potency of 1, helium 0 and oxygen 0 or 1, depending on Parameters. Hydrogen uses an adjustable experimental potency of 0.20 by default, with substantial uncertainty. A mixture without any gas counted as narcotic has no narcosis limit under the selected model.
 
 ### Calculation
 
-$$d_{\max}=K\left(p_{\text{narc}}^{\text{max}}/F_{\text{narc}}-p_s\right)$$
-
 <!-- if valid -->
 <!-- if endValid -->
-<!-- if narcosisDepthFinite -->
-$$d_{\max}={{depthPerBar}}\left({{narcoticLimit}}/{{narcoticFraction}}-{{surfacePressure}}\right)=\text{{{narcosisDepth}}}$$
-<!-- else -->
-Result: {{narcosisDepth}}
-<!-- endif -->
-
-$$p_{\text{narc}}^{\text{max}}={{airNarcoticFraction}}\left(1+{{endMeters}}/10\right)={{narcoticLimit}}\,\mathrm{bar}$$
-
 <!-- if hydrogenMode -->
 $$F_{\text{narc}}={{nitrogenFraction}}+{{oxygenWeight}}\times{{oxygenFraction}}+{{hydrogenWeight}}\times{{hydrogenFraction}}={{narcoticFraction}}$$
 <!-- else -->
 $$F_{\text{narc}}={{nitrogenFraction}}+{{oxygenWeight}}\times{{oxygenFraction}}={{narcoticFraction}}$$
 <!-- endif -->
 
+$$p_{\text{narc}}^{\text{max}}={{airNarcoticFraction}}\left(1+{{endMeters}}/10\right)={{narcoticLimit}}\,\mathrm{bar}$$
+
+<!-- if narcosisDepthFinite -->
+$$d_{\max}={{depthPerBar}}\left({{narcoticLimit}}/{{narcoticFraction}}-{{surfacePressure}}\right)=\textbf{{{narcosisDepth}}}$$
+<!-- else -->
+Result: {{narcosisDepth}}
+<!-- endif -->
+<!-- endif -->
+<!-- endif -->
+
+<!-- if hydrogenMode -->
+$$F_{\text{narc}}=F_{\mathrm{N_2}}+w_{\mathrm{O_2}}F_{\mathrm{O_2}}+w_{\mathrm{H_2}}F_{\mathrm{H_2}}$$
+<!-- else -->
+$$F_{\text{narc}}=F_{\mathrm{N_2}}+w_{\mathrm{O_2}}F_{\mathrm{O_2}}$$
+<!-- endif -->
+
+$$p_{\text{narc}}^{\text{max}}=F_{\text{air}}\left(1+\mathrm{END}_{\mathrm{m}}/10\right)\,\mathrm{bar}$$
+
+$$d_{\max}=K\left(p_{\text{narc}}^{\text{max}}/F_{\text{narc}}-p_s\right)$$
+
+<!-- if valid -->
+<!-- if endValid -->
 | Symbol | Value | Comment |
 | --- | --- | --- |
 | $K$ | $ {{depthPerBar}} $ {{unit}}/bar | Depends on water type |
@@ -298,50 +310,34 @@ Gas density is mass per unit volume. As depth and pressure increase, denser brea
 
 ### Calculation
 
-$$d_{\max}=K\left(\rho_{\max}/\rho_1\cdot 1\,\mathrm{bar}-p_s\right)$$
-
 <!-- if valid -->
 <!-- if densityValid -->
 <!-- if densityDepthFinite -->
-$$d_{\max}={{depthPerBar}}\left({{densityLimit}}/{{mixtureDensity}}-{{surfacePressure}}\right)=\text{{{densityDepth}}}$$
+$$d_{\max}={{depthPerBar}}\left({{densityLimit}}/{{mixtureDensity}}-{{surfacePressure}}\right)=\textbf{{{densityDepth}}}$$
 <!-- else -->
 Result: {{densityDepth}}
 <!-- endif -->
+<!-- endif -->
+<!-- endif -->
+
+$$d_{\max}=K\left(\rho_{\max}/\rho_1\cdot 1\,\mathrm{bar}-p_s\right)$$
 
 $$\rho_0=\sum_i F_i\rho_i$$
 
-<!-- if hydrogenMode -->
-$$\rho_0=\begin{aligned}[t] &{{oxygenFraction}}\cdot{{oxygenDensity}}+{{nitrogenFraction}}\cdot{{nitrogenDensity}}\\ &+{{heliumFraction}}\cdot{{heliumDensity}}+{{hydrogenFraction}}\cdot{{hydrogenDensity}}\\ &={{referenceMixtureDensity}}\,\mathrm{g/L}\end{aligned}$$
-<!-- else -->
-<!-- if technical -->
-$$\rho_0=\begin{aligned}[t] &{{oxygenFraction}}\cdot{{oxygenDensity}}+{{nitrogenFraction}}\cdot{{nitrogenDensity}}\\ &+{{heliumFraction}}\cdot{{heliumDensity}}={{referenceMixtureDensity}}\,\mathrm{g/L}\end{aligned}$$
-<!-- else -->
-$$\rho_0={{oxygenFraction}}\cdot{{oxygenDensity}}+{{nitrogenFraction}}\cdot{{nitrogenDensity}}={{referenceMixtureDensity}}\,\mathrm{g/L}$$
-<!-- endif -->
-<!-- endif -->
-
+<!-- if valid -->
+<!-- if densityValid -->
 $$\rho_1=\rho_0\frac{273.15}{273.15+T}={{referenceMixtureDensity}}\frac{273.15}{{{absoluteGasTemperature}}}={{mixtureDensity}}\,\mathrm{g/L}$$
 
 | Symbol | Value | Comment |
 | --- | --- | --- |
-| $K$ | $ {{depthPerBar}} $ {{unit}}/bar | Depends on water type |
-| $\rho_{\max}$ | $ {{densityLimit}} $ g/L | Max gas density |
-| $\rho_1$ | $ {{mixtureDensity}} $ g/L | Mixture density at 1 bar and selected temperature |
-| $T$ | {{gasTemperature}} °C | Gas temperature |
 | $\rho_0$ | $ {{referenceMixtureDensity}} $ g/L | Mixture density at 0°C and 1 bar |
+| $T$ | {{gasTemperature}} °C | Gas temperature |
+| $\rho_1$ | $ {{mixtureDensity}} $ g/L | Mixture density at 1 bar and selected temperature |
+| $\rho_{\max}$ | $ {{densityLimit}} $ g/L | Max gas density |
 | $p_s$ | $ {{surfacePressure}} $ bar | Surface pressure |
-| $F_{\mathrm{O_2}}$ | $ {{oxygenFraction}} $ | Oxygen fraction |
-| $\rho_{\mathrm{O_2}}$ | $ {{oxygenDensity}} $ g/L | Oxygen reference density |
-| $F_{\mathrm{N_2}}$ | $ {{nitrogenFraction}} $ | Nitrogen fraction |
-| $\rho_{\mathrm{N_2}}$ | $ {{nitrogenDensity}} $ g/L | Nitrogen reference density |
-<!-- if technical -->
-| $F_{\mathrm{He}}$ | $ {{heliumFraction}} $ | Helium fraction |
-| $\rho_{\mathrm{He}}$ | $ {{heliumDensity}} $ g/L | Helium reference density |
-<!-- endif -->
-<!-- if hydrogenMode -->
-| $F_{\mathrm{H_2}}$ | $ {{hydrogenFraction}} $ | Hydrogen fraction |
-| $\rho_{\mathrm{H_2}}$ | $ {{hydrogenDensity}} $ g/L | Hydrogen reference density |
-<!-- endif -->
+| $K$ | $ {{depthPerBar}} $ {{unit}}/bar | Depends on water type |
+
+<small>Reference gas densities $\rho_i$ are listed in Parameters. Gas fractions $F_i$ are shown in the gas mixture.</small>
 
 <!-- else -->
 Enter a valid maximum gas density to see the calculation.
@@ -359,7 +355,7 @@ Enter a valid gas mixture and altitude to see the calculation.
 
 The overall envelope combines the applicable oxygen partial-pressure, gas density and narcosis limits in technical mode. Recreational mode uses the oxygen limit and recreational depth limit.
 
-The combined graph overlays oxygen partial pressure, equivalent narcotic depth and gas density on a common depth axis. Each curve has its own fixed vertical scale (0–2 bar, 0–70 m END or equivalent in feet, and 0–8 g/L). Coloured dashed lines mark the corresponding selected limits. The shaded vertical range is the intersection of the applicable constraints, including any additional decompression range.
+The combined graph overlays oxygen partial pressure, equivalent narcotic depth and gas density on a common depth axis. The left axis shows ppO₂ (0–2 bar), and in technical mode the right axis shows gas density (0–8 g/L). The END curve uses a separate fixed scale from 0 to 70 m (approximately 230 ft). Coloured dashed lines mark the corresponding selected limits. The shaded vertical range is the intersection of the applicable constraints, including any additional decompression range.
 
 In hydrogen mode, the envelope also includes an experimental hydrogen narcosis estimate using the relative potency selected in Parameters.
 

@@ -171,6 +171,7 @@ main:not(.technical-mode) .results { grid-template-columns: 1fr; }
 .information-content .katex-display { overflow-x: auto; overflow-y: hidden; padding: 6px 0; margin: 0.6em 0; }
 .information-content .katex-display > .katex { text-align: left; }
 .information-content table { width: 100%; border-collapse: collapse; font-size: 14px; white-space: normal; text-align: left; }
+.information-content > small { display: block; margin: 4px 0; color: #4a6670; font-size: 12px; }
 .information-content th, .information-content td { padding: 3px 6px; border-bottom: 1px solid #d5e4e6; vertical-align: middle; }
 .information-content th:first-child, .information-content td:first-child { padding-left: 0; }
 :is(#information, #depth-chart-dialog).compact-calculation .information-content { line-height: 1.4; }
@@ -302,8 +303,8 @@ a { color: #17668a; }
 .depth-chart-readout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .depth-chart-readout > div { background: #edf4f5; padding: 7px 9px; border-radius: 9px; }
 .depth-chart-readout label, .depth-chart-readout > div > span { display: block; color: #4a6670; font-size: 12px; margin-bottom: 5px; }
-.depth-chart-readout output { font-size: 23px; letter-spacing: -0.035em; overflow-wrap: anywhere; }
 .dalton-chart #depth-chart-value-label::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 5px; border-radius: 50%; background: #52717c; vertical-align: -1px; }
+.depth-chart-readout output { font-size: 23px; letter-spacing: -0.035em; overflow-wrap: anywhere; }
 #depth-chart-value.chart-warning, .envelope-chart .depth-chart-legend strong.chart-warning { color: var(--chart-caution-text); }
 #depth-chart-value.chart-danger, .envelope-chart .depth-chart-legend strong.chart-danger { color: #a12c2c; }
 #depth-chart-slider { width: 100%; height: 32px; margin: 4px 0 0; accent-color: #277b9c; cursor: pointer; }

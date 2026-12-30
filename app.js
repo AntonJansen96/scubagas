@@ -1132,6 +1132,7 @@ function informationValues(state) {
   const unit = state.imperial ? 'ft' : 'm';
   const n = calculationNumber;
   const precise = (value) => n(value, true);
+  const densityNumber = (value) => value > 0 && value < 0.0005 ? precise(value) : value.toFixed(3);
   const depthResult = (depth) => {
     if (depth === Infinity) return 'No limit';
     if (Number.isNaN(depth)) return 'Out of range';
@@ -1183,12 +1184,12 @@ function informationValues(state) {
     narcosisDepthFinite: Number.isFinite(state.narcosisDepth),
     gasTemperature: precise(parameters.gasTemperature),
     absoluteGasTemperature: precise(273.15 + parameters.gasTemperature),
-    referenceMixtureDensity: precise(gasDensityPerBar(...fractions, { ...parameters, gasTemperature: 0 })),
+    referenceMixtureDensity: densityNumber(gasDensityPerBar(...fractions, { ...parameters, gasTemperature: 0 })),
     oxygenDensity: precise(parameters.oxygenDensity),
     nitrogenDensity: precise(parameters.nitrogenDensity),
     heliumDensity: precise(parameters.heliumDensity),
     hydrogenDensity: precise(parameters.hydrogenDensity),
-    mixtureDensity: precise(state.mixtureDensity),
+    mixtureDensity: densityNumber(state.mixtureDensity),
     densityLimit: n(state.densityLimit),
     densityValid: Number.isFinite(state.densityLimit),
     mixtureDensityValid: Number.isFinite(state.mixtureDensity) && state.mixtureDensity > 0,
@@ -1214,6 +1215,13 @@ function renderInformationTemplate(body, values) {
 }
 
 function appendInformationBlock(block, content) {
+  const note = block.match(/^<small>([\s\S]+)<\/small>$/);
+  if (note) {
+    const small = document.createElement('small');
+    small.textContent = note[1];
+    content.append(small);
+    return;
+  }
   if (block.startsWith('### ')) {
     const heading = document.createElement('h3');
     heading.textContent = block.slice(4);
@@ -1624,6 +1632,17 @@ function drawEnvelopeChart(state) {
   for (const curve of curves) {
     curve.y = (value) => bottom - Math.min(3, value / curve.maximum) * height;
   }
+  const oxygenCurve = curves[0];
+  const densityCurve = curves.find((curve) => curve.kind === 'density');
+  const oxygenTicks = Array.from({ length: 5 }, (_, index) => oxygenCurve.maximum * index / 4);
+  const densityAxis = densityCurve ? [
+    `<path class="depth-chart-axis" fill="none" d="M${right} ${top}V${bottom}"/>`,
+    ...oxygenTicks.map((value) => {
+      const density = value / oxygenCurve.maximum * densityCurve.maximum;
+      return `<text class="depth-chart-tick" x="${right + 5}" y="${densityCurve.y(density) + 4}" text-anchor="start">${chartNumber(density, 1)}</text>`;
+    }),
+    `<text class="depth-chart-axis-label" x="${right}" y="13" text-anchor="end">Density (g/L)</text>`,
+  ].join('') : '';
   const shade = (start, end, color) => `<rect x="${x(start)}" y="${top}" width="${Math.max(0, x(end) - x(start))}" height="${height}" fill="${color}" fill-opacity="0.36"/>`;
   const boundary = (depth, color) => `<line x1="${x(depth)}" x2="${x(depth)}" y1="${top}" y2="${bottom}" stroke="${color}" stroke-width="1.5"/>`;
   const workingShade = hasWorkingRange ? shade(minDepth, workingMaximum, '#a7d6cf') : '';
@@ -1636,8 +1655,8 @@ function drawEnvelopeChart(state) {
     `<defs><clipPath id="envelope-chart-clip"><rect x="${left}" y="${top}" width="${right - left}" height="${height}"/></clipPath></defs>`,
     `<rect x="${left}" y="${top}" width="${right - left}" height="${height}" fill="#f7fafb"/>`,
     workingShade, decoShade,
-    ...depthTicks.map(depth => depthGridLine(x(depth))),
-    `<path class="depth-chart-axis" fill="none" d="M${left} ${bottom}H${right}"/>`,
+    chartAxes(oxygenTicks, oxygenCurve.y, depthTicks, x, 'ppO₂ (bar)', depthUnit),
+    densityAxis,
     ...curves.flatMap((curve) => curve.limits.filter((limit) => limit >= 0 && limit <= curve.maximum).map((limit) => `<line x1="${left}" x2="${right}" y1="${curve.y(limit)}" y2="${curve.y(limit)}" stroke="${curve.color}" stroke-width="1.5" stroke-dasharray="4 3"/>`)),
     hasWorkingRange ? boundary(minDepth, '#173b46') + boundary(workingMaximum, '#173b46') : '',
     hasDecoRange && (!hasWorkingRange || decoMaximum > workingMaximum) ? boundary(decoMaximum, '#216346') : '',
@@ -1646,8 +1665,6 @@ function drawEnvelopeChart(state) {
       const points = curvePoints(curve, x, curve.y, maxDepth, 160);
       return `<polyline fill="none" stroke="${curve.color}" stroke-width="2.3" stroke-linejoin="round" points="${points}"/>${curveMarker(index, curve.color)}`;
     }).join('')}</g>`,
-    ...depthTicks.map(depth => depthTick(x(depth), depth)),
-    depthAxisLabel(depthUnit),
     chartGuide,
   ].join('');
 
