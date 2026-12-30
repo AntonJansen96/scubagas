@@ -257,7 +257,7 @@ a { color: #17668a; }
 }
 #depth-chart-dialog { width: min(560px, calc(100% - 32px)); padding: 18px; }
 @media (min-width: 1051px) {
-  :is(#information, #depth-chart-dialog, #about-dialog, #disclaimer-dialog, #privacy-dialog, #contact-dialog, #donate-dialog) { inset: max(16px, calc((100% - var(--desktop-dialog-bottom, 0px) - var(--desktop-dialog-height, 0px)) / 2)) 0 auto; margin-block: 0; max-height: calc(100% - 32px); }
+  :is(#information, #depth-chart-dialog, #about-dialog, #disclaimer-dialog, #privacy-dialog, #contact-dialog, #donate-dialog, #optimize-dialog) { inset: max(16px, calc((100% - var(--desktop-dialog-bottom, 0px) - var(--desktop-dialog-height, 0px)) / 2)) 0 auto; margin-block: 0; max-height: calc(100% - 32px); }
   #depth-chart-dialog.combined-depth-chart[open] { width: min(1120px, calc(100% - 32px)); padding: 22px; display: flex; flex-direction: column; overflow: hidden; }
   #depth-chart-dialog.combined-depth-chart:is(.envelope-chart, .dalton-chart)[open] { width: min(980px, calc(100% - 32px)); }
   #depth-chart-dialog.combined-depth-chart.envelope-chart #depth-chart-plot { max-height: clamp(210px, calc(100dvh - 380px), 390px); }
@@ -626,4 +626,19 @@ a { color: #17668a; }
 }
 @media (max-width: 1050px) and (max-height: 700px) {
   .result output.compact-depth { line-height: 25.3px; }
+}
+
+.optimize-mix-button { padding: 8px 12px; border: 1px solid #c6d9dc; border-radius: 9px; background: #edf4f5; color: inherit; font: 650 13px system-ui, sans-serif; cursor: pointer; }
+.optimize-mix-button[hidden] { display: none; }
+.optimize-mix-button:hover { background: #dce9ec; }
+.desktop-only-optimize { margin-left: auto; background: #deedf0; }
+.desktop-only-optimize:hover { background: #d0e4e9; }
+.optimize-oxygen-cap { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; cursor: pointer; }
+.optimize-oxygen-cap input { width: 18px; height: 18px; margin: 0; accent-color: #277b9c; }
+#optimize-form .parameter-actions button { flex: 1; }
+#optimize-result:not(:empty) { margin-top: 12px; padding: 12px; border-radius: 9px; background: #edf4f5; white-space: pre-line; font-size: 14px; line-height: 1.6; }
+@media (max-width: 1050px) {
+  .desktop-only-optimize { display: none; }
+  .mobile-panel .optimize-mix-button:not([hidden]) { display: block; min-height: 44px; }
+  #optimize-dialog { inset: 0 0 var(--mobile-envelope-height, 0px); max-height: calc(100% - var(--mobile-envelope-height, 0px) - 32px); }
 }

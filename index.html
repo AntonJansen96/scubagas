@@ -6,10 +6,10 @@
   <title>ScubaGas – Scuba Diving Gas Mixture Calculator</title>
   <meta name="description" content="Explore scuba diving gas mixtures, oxygen operating depths, gas density and equivalent narcotic depth with ScubaGas.">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="style.css?v=166">
+  <link rel="stylesheet" href="style.css?v=169">
   <script src="vendor/katex/katex.min.js" defer></script>
   <script src="vendor/katex/auto-render.min.js" defer></script>
-  <script src="app.js?v=150" defer></script>
+  <script src="app.js?v=156" defer></script>
 </head>
 <body>
   <main>
@@ -120,6 +120,7 @@
           <button type="submit" class="parameter-apply">Apply</button>
           <button type="button" id="settings-defaults">Defaults</button>
         </form>
+        <button type="button" class="optimize-mix-button mobile-only" data-optimize-mix data-technical hidden aria-haspopup="dialog" aria-controls="optimize-dialog">Optimize mix for depth</button>
         <button type="button" class="parameters-button" id="open-parameters" aria-haspopup="dialog" aria-controls="parameters-dialog">Parameters<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5 4 4M4 20l5-1L20 8a2.8 2.8 0 0 0-4-4L5 15z"/></svg></button>
       </div>
       <section class="calculator" aria-label="Gas mixture calculator">
@@ -150,6 +151,7 @@
           <div class="control-heading">
             <h2>Gas mixture <button type="button" class="info-button mobile-only mobile-dalton-button" data-depth-chart="dalton" aria-label="Information about Dalton’s law" aria-haspopup="dialog" aria-controls="depth-chart-dialog">i</button></h2>
             <button type="button" class="mobile-only mobile-settings-button" data-mobile-dialog="mobile-settings-dialog" aria-haspopup="dialog" aria-controls="mobile-settings-dialog">Settings<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5 4 4M4 20l5-1L20 8a2.8 2.8 0 0 0-4-4L5 15z"/></svg></button>
+            <button type="button" class="optimize-mix-button desktop-only-optimize" data-optimize-mix data-technical hidden aria-haspopup="dialog" aria-controls="optimize-dialog">Optimize mix</button>
             <fieldset class="units">
               <legend>Input units</legend>
               <label><input type="radio" name="input-units" value="percent" checked><span>%</span></label>
@@ -323,6 +325,22 @@
         <span>0x5553ba90D0784aF04bFBc0E97414D6109C4C3f4c</span>
         <span class="donation-copy-label" role="status">Copy address</span>
       </button>
+    </dialog>
+    <dialog class="site-dialog" id="optimize-dialog" aria-labelledby="optimize-title">
+      <div class="information-heading">
+        <h2 id="optimize-title">Optimize mix for depth</h2>
+        <button type="button" class="close-button" aria-label="Close mix optimizer">×</button>
+      </div>
+      <form id="optimize-form">
+        <label for="optimize-depth">Target depth</label>
+        <div class="number-field"><input id="optimize-depth" type="number" min="0" step="any" required><span id="optimize-unit">m</span></div>
+        <label class="optimize-oxygen-cap"><input type="checkbox" id="optimize-oxygen-cap" checked> Limit oxygen to 21%</label>
+        <p id="optimize-method"></p>
+        <div id="optimize-result" role="status" aria-live="polite"></div>
+        <div class="parameter-actions">
+          <button type="submit" class="parameter-apply">Apply</button>
+        </div>
+      </form>
     </dialog>
     <dialog id="parameters-dialog" aria-labelledby="parameters-title">
       <div class="information-heading">

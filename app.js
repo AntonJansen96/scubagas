@@ -352,6 +352,44 @@ function equivalentNarcoticDepth(pressure, narcoticFraction, airNarcoticFraction
   return Math.max(0, 10 * (narcoticFraction * pressure / airNarcoticFraction - 1));
 }
 
+// Search whole-percent mixtures with an oxygen MOD reserve and the selected END/density limits.
+function optimizeMix(depth, capOxygen) {
+  const surface = surfacePressure();
+  const parameters = technicalParameters;
+  const densityLimit = numberValue(densityLimitInput);
+  if (!technical || surface === null || !numberValid(endInput) || !numberValid(densityLimitInput) || !Number.isFinite(endMeters)) return null;
+  const margin = imperial ? 10 : 3;
+  const pressure = surface + depth / depthPerBar();
+  const airNarcotic = parameters.oxygenNarcotic ? 1 : 0.79;
+  const maximumOxygen = Math.min(capOxygen ? 21 : 100, Math.floor(100 * parameters.maxPpo2 / (surface + (depth + margin) / depthPerBar())));
+  const minimumOxygen = Math.max(3, Math.ceil(100 * parameters.minPpo2 / pressure));
+
+  let oxygenFeasible = false;
+
+  function search(withHydrogen) {
+    for (let oxygen = Math.min(maximumOxygen, withHydrogen ? 4 : 100); oxygen >= minimumOxygen; oxygen--) {
+      const depths = operatingDepths(oxygen / 100, surface, parameters);
+      if (depths.minimum > depth || !Number.isFinite(depths.maximum) || depths.maximum < depth + margin) continue;
+      oxygenFeasible = true;
+      for (let hydrogen = withHydrogen ? 1 : 0; hydrogen <= (withHydrogen ? 100 - oxygen : 0); hydrogen++) {
+        for (let helium = 0; helium <= 100 - oxygen - hydrogen; helium++) {
+          const nitrogen = 100 - oxygen - hydrogen - helium;
+          const fractions = [oxygen, nitrogen, helium, hydrogen].map(value => value / 100);
+          const density = gasDensityPerBar(...fractions, parameters);
+          const narcotic = (nitrogen + (parameters.oxygenNarcotic ? oxygen : 0) + hydrogen * parameters.hydrogenPotency) / 100;
+          const densityDepth = densityOperatingDepth(density, densityLimit, surface);
+          const narcosisDepth = narcosisOperatingDepth(narcotic, airNarcotic, endMeters, surface);
+          if (densityDepth === null || narcosisDepth === null || !(densityDepth >= depth && narcosisDepth >= depth)) continue;
+          return fractions;
+        }
+      }
+    }
+    return null;
+  }
+  const fractions = search(false) ?? search(true);
+  return { fractions, oxygenFeasible };
+}
+
 function depthText(depth) {
   return depth >= 10000 ? '≈' + depth.toExponential(2).replace('e+', 'e') : depth.toFixed(1);
 }
@@ -980,6 +1018,47 @@ document.querySelectorAll('input[name="dive-mode"]').forEach((input) => {
   });
 });
 
+const optimizeDialog = document.querySelector('#optimize-dialog');
+const optimizeDepth = document.querySelector('#optimize-depth');
+const optimizeResult = document.querySelector('#optimize-result');
+document.querySelectorAll('[data-optimize-mix]').forEach(button => button.addEventListener('click', () => {
+  if (!technical) return;
+  optimizeResult.textContent = '';
+  optimizeDepth.value = '';
+  document.querySelector('#optimize-unit').textContent = imperial ? 'ft' : 'm';
+  document.querySelector('#optimize-method').textContent = 'At least ' + (imperial ? '10 ft' : '3 m') + ' of oxygen MOD reserve. Maximize oxygen (minimum 3%), minimize helium, and consider hydrogen only if no conventional mixture satisfies the selected limits.';
+  optimizeDialog.showModal();
+}));
+optimizeDialog.querySelector('.close-button').addEventListener('click', () => optimizeDialog.close());
+optimizeDepth.addEventListener('input', () => { optimizeResult.textContent = ''; });
+document.querySelector('#optimize-form').addEventListener('submit', event => {
+  event.preventDefault();
+  if (!technical) return;
+  optimizeResult.textContent = '';
+  const depth = Number(optimizeDepth.value);
+  if (!optimizeDepth.value || !Number.isFinite(depth) || depth < 0) return;
+  if (surfacePressure() === null || !numberValid(endInput) || !numberValid(densityLimitInput) || !Number.isFinite(endMeters)) {
+    optimizeResult.textContent = 'Check altitude, maximum END and density settings first.';
+    return;
+  }
+  const { fractions, oxygenFeasible } = optimizeMix(depth, document.querySelector('#optimize-oxygen-cap').checked);
+  if (!fractions) {
+    optimizeResult.textContent = oxygenFeasible
+      ? 'No mixture satisfies the selected limits for max gas density and max END.'
+      : 'No mixture satisfies the selected oxygen limits and MOD reserve.';
+    return;
+  }
+  technicalParameters.includeHydrogen = fractions[3] > 0;
+  updateHydrogenControls();
+  Object.values(inputs).forEach((input, index) => {
+    input.value = format(roundGas(fractions[index] * scale));
+  });
+  render();
+  optimizeDialog.close();
+  const settingsDialog = document.querySelector('#mobile-settings-dialog');
+  if (settingsDialog.open) settingsDialog.close();
+});
+
 if (location.hash) restoreSharedState();
 else render();
 window.addEventListener('hashchange', restoreSharedState);
@@ -1250,7 +1329,7 @@ arrangeMobileLayout();
 // Center short desktop information dialogs above the footer, letting taller dialogs use the full viewport.
 const desktopPage = document.querySelector('main');
 const desktopFooter = document.querySelector('.site-footer');
-const desktopInformationDialogs = desktopPage.querySelectorAll('#information, #depth-chart-dialog, #about-dialog, #disclaimer-dialog, #privacy-dialog, #contact-dialog, #donate-dialog');
+const desktopInformationDialogs = desktopPage.querySelectorAll('#information, #depth-chart-dialog, #about-dialog, #disclaimer-dialog, #privacy-dialog, #contact-dialog, #donate-dialog, #optimize-dialog');
 function updateDesktopDialogArea() {
   if (mobileLayout.matches) return;
   const viewportHeight = document.documentElement.clientHeight;
