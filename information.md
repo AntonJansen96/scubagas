@@ -365,21 +365,9 @@ In hydrogen mode, the envelope also includes an experimental hydrogen narcosis e
 
 ## Dalton’s law
 
-Dalton’s law states that the total pressure of an ideal gas mixture is the sum of the individual gas partial pressures.
+Dalton’s law states that the total pressure of an ideal gas mixture is the sum of the individual gas partial pressures. The calculator assumes ideal-gas behavior, which is a good approximation at typical diving pressures, although real gases may deviate somewhat at very high ambient pressures (very deep dives).
 
-For a fixed gas mixture, partial pressures rise proportionally with ambient pressure as depth increases.
-
-### Calculation
-
-$$p_i=F_i\,p_{\mathrm{amb}}$$
-
-$$p_{\mathrm{amb}}=\sum_i p_i$$
-
-Here, $p_i$ is the partial pressure of gas $i$, $F_i$ its fraction in the mixture and $p_{\mathrm{amb}}$ the absolute ambient pressure. Pressures are expressed in bar.
-
-$$p_{\mathrm{amb}}=p_s+d/K$$
-
-Here, $p_s$ is surface pressure, $d$ is depth and $K$ is the depth increment per bar.
+For a fixed gas mixture, partial pressures rise proportionally with ambient pressure as depth increases. This is illustrated in the included figure.
 
 ### References & further reading
 

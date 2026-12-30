@@ -303,6 +303,7 @@ a { color: #17668a; }
 .depth-chart-readout > div { background: #edf4f5; padding: 7px 9px; border-radius: 9px; }
 .depth-chart-readout label, .depth-chart-readout > div > span { display: block; color: #4a6670; font-size: 12px; margin-bottom: 5px; }
 .depth-chart-readout output { font-size: 23px; letter-spacing: -0.035em; overflow-wrap: anywhere; }
+.dalton-chart #depth-chart-value-label::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 5px; border-radius: 50%; background: #52717c; vertical-align: -1px; }
 #depth-chart-value.chart-warning, .envelope-chart .depth-chart-legend strong.chart-warning { color: var(--chart-caution-text); }
 #depth-chart-value.chart-danger, .envelope-chart .depth-chart-legend strong.chart-danger { color: #a12c2c; }
 #depth-chart-slider { width: 100%; height: 32px; margin: 4px 0 0; accent-color: #277b9c; cursor: pointer; }
