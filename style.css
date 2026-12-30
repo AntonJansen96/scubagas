@@ -293,12 +293,10 @@ a { color: #17668a; }
 :is(.envelope-chart, .dalton-chart) .depth-chart-legend > span { display: grid; grid-template-columns: 13px minmax(0, 1fr); align-items: center; gap: 2px 6px; padding: 6px 9px; background: #edf4f5; border-radius: 8px; color: #17323c; font-size: 14px; font-weight: 650; }
 :is(.envelope-chart, .dalton-chart) .depth-chart-legend i { width: 12px; height: 12px; flex: none; background: var(--curve-color); border-radius: 50%; }
 :is(.envelope-chart, .dalton-chart) .depth-chart-legend strong { grid-column: 1 / -1; margin-left: 0; font-size: 18px; line-height: 1.15; }
-.dalton-chart .depth-chart-legend strong.chart-danger { color: #a12c2c; }
 @media (max-width: 1050px) {
   #depth-chart-dialog.dalton-chart .depth-chart-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 #depth-chart-dialog.envelope-chart .depth-chart-legend > span { grid-template-columns: 14px minmax(0, 1fr); grid-template-rows: auto auto 1fr; align-items: start; }
-#depth-chart-dialog.envelope-chart .depth-chart-legend > .no-curve-swatch { grid-template-columns: minmax(0, 1fr); }
 .envelope-chart .depth-chart-legend i { align-self: center; width: 14px; height: 14px; }
 .envelope-chart .depth-chart-crosshair { stroke-width: 1.3; }
 .envelope-chart .depth-chart-legend small { grid-column: 1 / -1; color: #4a6670; font-size: 11px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }

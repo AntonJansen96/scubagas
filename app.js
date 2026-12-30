@@ -1510,8 +1510,7 @@ function renderCurveLegend(curves) {
     const swatch = document.createElement('i');
     swatch.style.setProperty('--curve-color', curve.color);
     curve.legendValue = document.createElement('strong');
-    if (curve.kind) item.classList.add('no-curve-swatch');
-    else item.append(swatch);
+    item.append(swatch);
     item.append(curve.label, curve.legendValue);
     if (curve.limitText) {
       const limit = document.createElement('small');
@@ -1609,8 +1608,6 @@ function updateGasPressureSelection() {
   const depth = Number(depthChartSlider.value);
   const position = x(depth);
   updateCurveSelection(curves, depth, position, y, (value) => chartNumber(value, 2) + ' bar');
-  const oxygenPressure = Number(curves[0].valueAt(depth).toPrecision(12));
-  curves[0].legendValue.classList.toggle('chart-danger', oxygenPressure < 0.18 || oxygenPressure > 1.6);
   const ambient = pressureAt(depth);
   const marker = document.querySelector('#dalton-ambient-marker');
   marker.setAttribute('cx', position);
