@@ -1,10 +1,54 @@
-# ScubaGas
+<h1 align="center">ScubaGas</h1>
 
-[scubagas.com](https://scubagas.com/) is a browser-based calculator for exploring recreational and technical scuba diving gas mixtures, their properties and estimated operating limits.
+<p align="center"><strong>Interactive gas mixture calculator for recreational and technical scuba diving</strong></p>
 
-The calculator is written in plain HTML, CSS and JavaScript. All calculations run locally in the browser. No account, cookies, analytics or tracking scripts are required.
+<p align="center">
+  <a href="https://scubagas.com/"><strong>Open ScubaGas</strong></a> ·
+  <a href="#features">Features</a> ·
+  <a href="#run-locally">Run locally</a> ·
+  <a href="#calculation-models">Calculation models</a>
+</p>
+
+<p align="center">Free to use, with all calculations performed locally in your browser. No ads, cookies, analytics, tracking scripts or login.</p>
+
+[![ScubaGas technical diving calculator on desktop](docs/screenshots/desktop-calculator.png)](https://scubagas.com/)
+
+## Screenshots
+
+### Interactive operating envelope
+
+![Desktop overall envelope graph showing oxygen partial pressure, gas density and END](docs/screenshots/desktop-envelope.png)
+
+### Mobile experience
+
+<table>
+  <tr>
+    <td align="center"><strong>Gas mixture calculator</strong></td>
+    <td align="center"><strong>Interactive gas density graph</strong></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/mobile-calculator.png" alt="ScubaGas operating limit cards and gas mixture on mobile" width="320"></td>
+    <td align="center"><img src="docs/screenshots/mobile-density.png" alt="ScubaGas gas density graph and interactive depth slider on mobile" width="320"></td>
+  </tr>
+</table>
+
+## Features
+
+- Recreational and technical diving modes.
+- Metric and imperial depths, with gas composition entered in increments of 0.1 percentage points or 0.001 in fraction mode.
+- Common air, nitrox, trimix and heliox presets, with a colour-coded tank visualization.
+- Altitude and water-type settings.
+- Oxygen partial-pressure, gas density and equivalent narcotic depth (END) estimates.
+- Combined operating envelope with limiting factors highlighted.
+- Interactive graphs for oxygen partial pressure, END, gas density and the combined operating envelope versus depth. The desktop tank and the mobile Gas mixture information button open a Dalton’s law visualization of individual gas partial pressures.
+- Target-depth gas mixture optimizer in technical mode.
+- Responsive desktop and mobile layouts, with sliders for adjusting gas mixtures on mobile.
+- Experimental hydrogen support in technical mode.
+- Shareable calculator settings and built-in information dialogs with formulas and references.
 
 ## Run locally
+
+ScubaGas is written in plain HTML, CSS and JavaScript.
 
 From the repository root:
 
@@ -18,17 +62,11 @@ Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). No installation or build 
 
 Run `python3 dev-tools/server.py` instead of the static server above to enable the information editor at [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Open any information dialog and click the pencil next to its close button. Edit the raw Markdown, including equations and placeholders, then click Save to update that topic in `information.md` and immediately see the rendered result. The editor is injected by the loopback-only development server. Static hosting serves the regular calculator interface.
 
-## Features
+Run the desktop and mobile regression checks with Deno and Chrome installed:
 
-- Recreational and technical diving modes.
-- Metric and imperial depths, with gas composition entered in increments of 0.1 percentage points or 0.001 in fraction mode.
-- Common air, nitrox, trimix and heliox presets, with a colour-coded tank visualization.
-- Altitude and water-type settings.
-- Oxygen partial-pressure, gas density and equivalent narcotic depth (END) estimates.
-- Combined operating envelope with limiting factors highlighted.
-- Interactive graphs for oxygen partial pressure, END, gas density and the combined operating envelope versus depth. The desktop tank and the mobile Gas mixture information button open a Dalton’s law visualization of individual gas partial pressures.
-- Experimental hydrogen support in technical mode.
-- Shareable calculator settings and built-in information dialogs with formulas and references.
+```sh
+deno run -A --no-lock tests/regression.js
+```
 
 ## Dive modes
 
@@ -41,6 +79,8 @@ Air, EAN32 and EAN36 presets are available. Oxygen is restricted to 18–40% and
 Technical mode adds EAN50, EAN100, trimix and heliox presets and enables helium input. Nitrogen makes up the remainder of the mixture. The default oxygen partial-pressure thresholds are 0.18 bar minimum, 1.4 bar working maximum and 1.6 bar decompression maximum. The decompression MOD is displayed for mixtures above 40% oxygen by default.
 
 The default maximum gas density is 5.2 g/L and maximum END is 30 m or 100 ft. The overall envelope combines the oxygen, density and narcosis constraints. Dark teal outlines identify the result cards that limit the range, including the minimum oxygen partial pressure for hypoxic mixtures and applicable decompression limits.
+
+The **Optimize mix** tool explores whole-percentage gas compositions for a target depth using the selected calculation limits. It can be opened from the desktop calculator or from Settings on mobile using **Optimize mix for depth**. The optimizer considers conventional mixtures first and requires an oxygen MOD reserve of 3 m or 10 ft. An optional oxygen cap of 21% is enabled by default. Applying a matching mixture updates the calculator directly.
 
 ### Experimental hydrogen
 
@@ -62,7 +102,7 @@ Ambient pressure is calculated from surface pressure and depth using the selecte
 
 Surface pressure is 1 bar at zero altitude. Elsewhere, the calculator uses the standard tropospheric atmosphere model, converted to bar and capped at 1 bar. Altitude is restricted to 0–11,000 m, or the equivalent in feet.
 
-Oxygen partial pressure follows Dalton's law. Minimum operating depths round up and maximum operating depths round down to the nearest 0.1 m or ft.
+Oxygen partial pressure follows Dalton's law. The calculator assumes ideal-gas behavior. Minimum operating depths round up and maximum operating depths round down to the nearest 0.1 m or ft.
 
 The gas density estimate uses the fraction-weighted component reference densities at 0°C and 1 bar, scaled by absolute pressure and inversely by absolute temperature. Technical mode supports a gas temperature from 0 to 30°C, defaulting to 0°C.
 
@@ -75,9 +115,11 @@ The gas density estimate uses the fraction-weighted component reference densitie
 
 The first three defaults follow BS 8547. Hydrogen uses an ideal-gas approximation.
 
-END is referenced to air at sea level using EN13319. Nitrogen has a relative narcotic potency of 1, helium 0, and oxygen 0 by default or 1 when included in the model. Hydrogen uses its configurable experimental potency when present.
+Equivalent narcotic depth (END) expresses the estimated narcotic effect of a gas mixture as an equivalent depth on air. END is referenced to air at sea level using EN13319. Nitrogen has a relative narcotic potency of 1, helium 0, and oxygen 0 by default or 1 when included in the model. Hydrogen uses its configurable experimental potency when present.
 
-Selecting an operating limit card opens an interactive depth graph. Drag the marker or use the slider to explore the mixture at different depths. The graph background uses fixed physiological reference ranges independently of the selected calculator limits.
+Selecting an operating limit card opens an interactive depth graph. Drag the marker or use the slider to explore the mixture at different depths. The individual gas property graphs use fixed physiological reference ranges independently of the selected calculator limits.
+
+The overall envelope graph shows oxygen partial pressure on the left axis (0–2 bar). In technical mode, gas density is shown on the right axis (0–8 g/L), and END uses a separate scale of 0–70 m (approximately 230 ft). The coloured dashed lines mark selected limits, and the shaded depth range shows the calculated envelope, including applicable decompression ranges.
 
 ## Parameters and sharing
 
@@ -94,15 +136,40 @@ Copy the browser address to share the valid mixture, dive mode, units, water typ
 | `app.js` | Calculations, input handling, rendering and URL state |
 | `information.md` | Explanations, formulas and source references |
 | `vendor/katex/` | Locally bundled KaTeX for rendering equations |
+| `dev-tools/` | Local development server and information editor |
+| `tests/regression.js` | Desktop and mobile regression checks |
+| `docs/screenshots/` | Calculator screenshots for this README |
 
-To edit the information dialogs, change `information.md`. Each topic starts with a `## Topic name` heading matching its information button. Blank lines separate paragraphs. Use `### References & further reading` for the references subheading, followed by a list of links using `- [Source title](https://example.com)`. The four operating limit topics contain editable worked equations. Placeholders such as `{{maxPpo2}}`, `{{oxygenFraction}}` and `{{mod}}` insert live calculator values. Keep the placeholder names intact. Optional sections use `<!-- if showDeco -->` and `<!-- endif -->`, with an optional `<!-- else -->` for alternative text. The available placeholders and conditions are defined in the `informationValues()` function in `app.js`. Write inline LaTeX between single dollar signs and display equations between double dollar signs. Save the file and reopen the information dialog to see changes.
+To edit the information dialogs, change `information.md` directly or use the local information editor. Each topic starts with a `## Topic name` heading matching its information button. Blank lines separate paragraphs. Use `### References & further reading` for the references subheading, followed by a list of links using `- [Source title](https://example.com)`. The four operating limit topics contain editable worked equations. Placeholders such as `{{modMaxPpo2}}`, `{{oxygenFraction}}` and `{{mod}}` insert live calculator values. Keep the placeholder names intact. Optional sections use `<!-- if showDeco -->` and `<!-- endif -->`, with an optional `<!-- else -->` for alternative text. The available placeholders and conditions are defined in the `informationValues()` function in `app.js`. Write inline LaTeX between single dollar signs and display equations between double dollar signs. Enclose table notes in `<small>...</small>` to display them in a smaller font. Save the file and reopen the information dialog to see changes.
 
-## Author and feedback
+## About
 
-Created by [Anton Jansen](https://www.linkedin.com/in/antonjansen96), with AI assistance implementing the website. He developed the concept, refined the design and information pages, and tested the calculator.
+I got a little bored over Christmas 2026 and decided to build ScubaGas. I'd had the idea for a tool like this for quite some time, but without a web development background, I never got around to building it. With a little help from AI, I was finally able to bring the idea to life! I spent a lot of time tweaking the design, making decisions about what to include, writing the information pages, and testing and refining the tool. Hope you enjoy it!
 
-Report feedback or suspected calculation errors through [GitHub issues](https://github.com/AntonJansen96/scubagas/issues).
+I'm [Anton Jansen](https://www.linkedin.com/in/antonjansen96), the creator of ScubaGas. The source code is available on [GitHub](https://github.com/AntonJansen96/scubagas).
 
 ## Disclaimer
 
-ScubaGas calculates breathing gas properties and operating limits using documented physical and physiological models, with default limits based on commonly used guidance from scuba diving agencies. Results depend on the selected parameters and model assumptions. Always independently verify gas mixtures and calculated limits, and consider decompression requirements, oxygen exposure, gas reserves, training and equipment. Hydrogen narcosis estimates are experimental.
+ScubaGas calculates breathing gas properties and operating limits using documented physical and physiological models, with default limits based on commonly used guidance from scuba diving agencies. Results depend on the selected parameters and model assumptions.
+
+Always independently verify gas mixtures and calculated limits, and consider decompression requirements, oxygen exposure, gas reserves, training and equipment. Hydrogen narcosis estimates are experimental.
+
+## Privacy
+
+All calculations take place in your browser. ScubaGas does not use cookies, analytics or tracking scripts, and keeps calculator settings in the address bar so you can share a link. The settings are stored in the URL fragment and are processed locally.
+
+The website's hosting provider may record technical request information, such as IP addresses and browser details, to deliver and maintain the site.
+
+External links, including GitHub, are subject to the privacy policies of their respective websites.
+
+## Contact
+
+Questions, feedback or suspected calculation errors? Please open an [issue on GitHub](https://github.com/AntonJansen96/scubagas/issues). Issues may be publicly visible.
+
+## Donate
+
+ScubaGas was built for the scuba diving community and is completely free to use. If you find it useful, you can support its development and hosting costs by donating to the Ethereum address:
+
+`0x5553ba90D0784aF04bFBc0E97414D6109C4C3f4c`
+
+Or [buy me a coffee on Ko-fi](https://ko-fi.com/antonjansen) ☕
