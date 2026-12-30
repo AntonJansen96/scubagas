@@ -6,7 +6,9 @@
   <a href="https://scubagas.com/"><strong>Open ScubaGas</strong></a> ·
   <a href="#features">Features</a> ·
   <a href="#run-locally">Run locally</a> ·
-  <a href="#calculation-models">Calculation models</a>
+  <a href="#calculation-models">Calculation models</a> ·
+  <a href="#license">License</a> ·
+  <a href="#changelog">Changelog</a>
 </p>
 
 <p align="center">Free to use, with all calculations performed locally in your browser. No ads, cookies, analytics, tracking scripts or login.</p>
@@ -139,6 +141,7 @@ Copy the browser address to share the valid mixture, dive mode, units, water typ
 | `dev-tools/` | Local development server and information editor |
 | `tests/regression.js` | Desktop and mobile regression checks |
 | `docs/screenshots/` | Calculator screenshots for this README |
+| `docs/social-preview.png` | GitHub social preview image |
 
 To edit the information dialogs, change `information.md` directly or use the local information editor. Each topic starts with a `## Topic name` heading matching its information button. Blank lines separate paragraphs. Use `### References & further reading` for the references subheading, followed by a list of links using `- [Source title](https://example.com)`. The four operating limit topics contain editable worked equations. Placeholders such as `{{modMaxPpo2}}`, `{{oxygenFraction}}` and `{{mod}}` insert live calculator values. Keep the placeholder names intact. Optional sections use `<!-- if showDeco -->` and `<!-- endif -->`, with an optional `<!-- else -->` for alternative text. The available placeholders and conditions are defined in the `informationValues()` function in `app.js`. Write inline LaTeX between single dollar signs and display equations between double dollar signs. Enclose table notes in `<small>...</small>` to display them in a smaller font. Save the file and reopen the information dialog to see changes.
 
@@ -173,3 +176,13 @@ ScubaGas was built for the scuba diving community and is completely free to use.
 `0x5553ba90D0784aF04bFBc0E97414D6109C4C3f4c`
 
 Or [buy me a coffee on Ko-fi](https://ko-fi.com/antonjansen) ☕
+
+## License
+
+Copyright © 2026 Anton Jansen. The original ScubaGas software is licensed under the [PolyForm Strict License 1.0.0](LICENSE). Noncommercial use is permitted under the license terms. Commercial use, modification and redistribution require separate permission, subject to applicable law and GitHub’s terms for public repositories.
+
+The bundled KaTeX library retains its own [MIT license](vendor/katex/LICENSE).
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for notable project changes.

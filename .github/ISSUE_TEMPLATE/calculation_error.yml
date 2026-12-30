@@ -1,0 +1,48 @@
+name: Suspected calculation error
+description: Report a result or calculation that appears incorrect.
+labels: [calculation-error]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for helping improve ScubaGas. Reports are public. Always independently verify calculations before diving.
+  - type: input
+    id: calculator-link
+    attributes:
+      label: Calculator link
+      description: Copy the address from your browser with the mixture and parameters set to reproduce the result.
+    validations:
+      required: true
+  - type: dropdown
+    id: calculation
+    attributes:
+      label: Affected calculation
+      options:
+        - Minimum operating depth
+        - Maximum operating depth (MOD)
+        - Equivalent narcotic depth (END)
+        - Gas density
+        - Overall envelope
+        - Surface pressure
+        - Gas mixture optimizer
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: actual-result
+    attributes:
+      label: Actual result
+      description: Provide the result displayed by ScubaGas, including units.
+    validations:
+      required: true
+  - type: textarea
+    id: expected-result
+    attributes:
+      label: Expected result
+      description: Describe the difference and provide units, your reference, or an independent calculation if available.
+    validations:
+      required: true
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context
+      description: Include screenshots, source references or other relevant details.

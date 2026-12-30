@@ -1,0 +1,36 @@
+name: Bug report
+description: Report a problem with the ScubaGas interface or functionality.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for reporting an issue. Reports are public, so please avoid including personal information.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Describe the problem and what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: List the steps that reproduce the problem.
+    validations:
+      required: true
+  - type: input
+    id: calculator-link
+    attributes:
+      label: Calculator link
+      description: Paste the address from your browser to share the calculator settings involved, if relevant.
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and device
+      placeholder: Chrome on macOS, Safari on iPhone, etc.
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context
+      description: Include screenshots or any other relevant details.
