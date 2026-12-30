@@ -1304,6 +1304,9 @@ async function loadInformation(topic, state, content, dialog) {
       ],
       throwOnError: false,
     });
+    document.dispatchEvent(new CustomEvent('scubagas:information-loaded', {
+      detail: { topic, body, content, dialog, reload: () => loadInformation(topic, state, content, dialog) },
+    }));
   } catch {
     if (request === informationRequest && dialog.open) {
       content.textContent = 'Information could not be loaded. Check information.md and try again.';

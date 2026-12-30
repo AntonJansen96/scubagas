@@ -14,6 +14,10 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). No installation or build step is required. The files can be served by any static web host. The public website is hosted on Cloudflare, with production deployed from the `main` branch.
 
+## Local development tools
+
+Run `python3 dev-tools/server.py` instead of the static server above to enable the information editor at [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Open any information dialog and click the pencil next to its close button. Edit the raw Markdown, including equations and placeholders, then click Save to update that topic in `information.md` and immediately see the rendered result. The editor is injected by the loopback-only development server. Static hosting serves the regular calculator interface.
+
 ## Features
 
 - Recreational and technical diving modes.

@@ -1,0 +1,7 @@
+.dev-information-actions { display: flex; gap: 6px; flex: none; }
+.dev-information-edit { font-size: 19px; }
+.dev-information-edit:disabled { opacity: .4; cursor: default; }
+.dev-information-editor { display: flex; flex-direction: column; gap: 8px; }
+.dev-information-editor textarea { width: 100%; min-height: 180px; height: min(48vh, 480px); resize: vertical; box-sizing: border-box; padding: 10px; border: 1px solid #6c8b96; border-radius: 8px; font: 13px/1.5 monospace; color: inherit; background: #fff; }
+.dev-information-editor .parameter-actions { margin-top: 0; }
+.dev-information-editor [role="status"] { font-size: 13px; color: #a12c2c; }
