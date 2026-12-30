@@ -1,0 +1,247 @@
+// Run from the repository root with Chrome installed:
+// deno run -A --no-lock tests/regression.js
+// Pass a Git revision to also compare screenshots and outputs against that version.
+import { Buffer } from 'node:buffer';
+import assert from 'node:assert/strict';
+import pixelmatch from 'npm:pixelmatch@7.1.0';
+import { PNG } from 'npm:pngjs@7.0.0';
+import { chromium } from 'npm:playwright-core@1.56.1';
+
+const revision = Deno.args[0];
+const browser = await chromium.launch({ channel: 'chrome', args: ['--disable-gpu'] });
+
+async function run(reference) {
+  const page = await browser.newPage();
+  await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
+    const style = document.createElement('style');
+    style.textContent = '* { transition: none !important; }';
+    document.head.append(style);
+  }));
+  const errors = [];
+  const snapshots = new Map();
+  page.setDefaultTimeout(5000);
+  page.on('pageerror', error => errors.push(error.message));
+  // Serve static assets in memory, without a running development server.
+  const assets = new Map();
+  await page.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    const path = url.pathname.slice(1) || 'index.html';
+    if (url.origin !== 'http://localhost' || path === 'favicon.ico') return route.abort();
+    if (!assets.has(path)) {
+      if (reference) {
+        const file = await new Deno.Command('git', { args: ['show', revision + ':' + path] }).output();
+        assert(file.success, path);
+        assets.set(path, file.stdout);
+      } else {
+        assets.set(path, await Deno.readFile(path));
+      }
+    }
+    const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', md: 'text/plain' };
+    await route.fulfill({ body: Buffer.from(assets.get(path)), contentType: types[path.split('.').pop()] || 'application/octet-stream' });
+  });
+
+  for (const [width, height] of viewports) {
+    await page.setViewportSize({ width, height });
+    const snapshot = async name => {
+      if (revision) snapshots.set(width + '-' + name, await capture(page));
+    };
+    await checkDashboard(page, width, snapshot);
+  }
+  await checkInvalidInputs(page);
+  await checkResponsiveLayout(page);
+  assert.deepEqual(errors, []);
+  await page.close();
+  return snapshots;
+}
+
+const viewports = [[390, 844], [1280, 720], [320, 568], [1050, 768], [1051, 768], [1920, 1080]];
+
+async function capture(page) {
+  await page.mouse.move(0, 0);
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+  const output = await page.evaluate(() => ({
+    hash: location.hash,
+    layout: [...document.querySelectorAll('header, .presets, .settings, .calculator, .result, .number-field, dialog[open], #depth-chart-plot, .site-footer')].map(element => element.getBoundingClientRect().toJSON()),
+    values: [...document.querySelectorAll('input')].map(input => [input.value, input.checked, input.disabled]),
+    results: [...document.querySelectorAll('output, #message, #envelope-limit, .depth-chart-legend')].map(el => el.textContent),
+  }));
+  const screenshot = await page.screenshot({ animations: 'disabled', fullPage: true });
+  return { output, screenshot };
+}
+
+async function checkDashboard(page, width, snapshot) {
+  const mobile = width <= 1050;
+  await page.goto('http://localhost/?width=' + width);
+  assert.equal(await page.textContent('#maximum'), '56.6 m');
+  assert.equal(await page.textContent('#safe-envelope'), '0.0 – 40.0 m');
+  await snapshot('air');
+  if (mobile) {
+    await page.click('.mobile-site-info');
+    await page.click('[aria-controls="about-dialog"]');
+    await page.click('#about-dialog .close-button');
+    await page.click('#mobile-site-dialog .close-button');
+  }
+  await page.click('label:has([value="technical"])');
+  assert.equal(await page.textContent('#safe-envelope'), '0.0 – 30.0 m');
+  await page.click('[data-oxygen="50"]');
+  assert.equal(await page.textContent('#deco-maximum'), '22.0 mdeco');
+  await snapshot('deco');
+  await page.click('[data-oxygen="18"][data-helium="45"]');
+  assert.equal(await page.inputValue('#nitrogen'), '37');
+  await snapshot('trimix');
+  if (width !== 390 && width !== 1280) return;
+
+  await checkCharts(page, snapshot);
+  await checkControls(page, mobile, snapshot);
+}
+
+async function checkCharts(page, snapshot) {
+  for (const selector of ['[data-chart-result="minimum"]', '[data-chart-result="maximum"]',
+    '[data-depth-chart="narcosis"]', '[data-depth-chart="density"]', '[data-depth-chart="envelope"]',
+    '[data-depth-chart="dalton"]:visible']) {
+    await page.click(selector);
+    await page.waitForSelector('#depth-chart-information p');
+    await page.locator('#depth-chart-slider').press('Home');
+    assert.equal(await page.textContent('#depth-chart-depth'), '0 m');
+    await page.locator('#depth-chart-slider').press('ArrowRight');
+    await snapshot(selector);
+    await page.click('#depth-chart-dialog .close-button');
+  }
+}
+
+async function checkControls(page, mobile, snapshot) {
+  await page.click('[data-info="Oxygen"]');
+  await page.waitForSelector('#information-content p');
+  await snapshot('oxygen');
+  await page.keyboard.press('Escape');
+  if (mobile) {
+    await page.click('.mixture-bar-button');
+    await page.locator('[data-mixture-gas="oxygen"] input').press('ArrowUp');
+    assert.equal(await page.inputValue('#oxygen'), '19');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => document.querySelector('#oxygen').value === '18');
+    await page.click('#oxygen');
+    await page.fill('#number-slider-value', '19.5');
+    await page.click('#number-slider-form button');
+  } else {
+    await page.fill('#oxygen', '19,5');
+    await page.press('#oxygen', 'Enter');
+    assert.equal(await page.evaluate(() => document.activeElement.id), '');
+  }
+  assert.equal(await page.inputValue('#nitrogen'), '35.5');
+  if (mobile) await page.click('.mobile-settings-button');
+  await page.check('#hydrogen-toggle');
+  await snapshot('settings');
+  await page.click('#open-parameters');
+  await snapshot('parameters');
+  await page.fill('#parameter-gas-temperature', '20');
+  await page.click('#parameters-form .parameter-apply');
+  assert.equal(await page.locator('dialog[open]').count(), 0);
+  assert.equal(await page.inputValue('#hydrogen'), '38');
+  await page.waitForURL(/gasTemperature=20/);
+  await snapshot('hydrogen');
+  if (mobile) {
+    await page.click('#hydrogen');
+    await page.fill('#number-slider-value', '40');
+    await page.click('#number-slider-form button');
+    assert.equal(await page.inputValue('#helium'), '57');
+    await page.click('#hydrogen');
+    await page.fill('#number-slider-value', '38');
+    await page.click('#number-slider-form button');
+  } else {
+    await page.click('[aria-label="Increase hydrogen"]');
+    assert.equal(await page.inputValue('#helium'), '58');
+    await page.click('[aria-label="Decrease hydrogen"]');
+  }
+  await page.reload();
+  assert.equal(await page.inputValue('#helium'), '59');
+  await page.click('label:has([value="imperial"])');
+  await page.click('label:has([value="fraction"])');
+  assert.equal(await page.inputValue('#max-end'), '100');
+  assert.equal(await page.inputValue('#oxygen'), '0.03');
+  await snapshot('imperial');
+  await page.click('h1 a');
+  await page.waitForURL('**/#mode=technical&units=imperial');
+  assert.equal(await page.inputValue('#oxygen'), '21');
+  await page.click('label:has([value="metric"])');
+  if (mobile) await page.click('.mobile-settings-button');
+  await page.click('[data-optimize-mix]:visible');
+  await snapshot('optimizer');
+  await page.fill('#optimize-depth', '300');
+  await page.press('#optimize-depth', 'Enter');
+  assert.match(await page.textContent('#optimize-result'), /No mixture/);
+  await page.fill('#optimize-depth', '100');
+  await page.press('#optimize-depth', 'Enter');
+  assert.equal(await page.inputValue('#oxygen'), '12');
+  assert.equal(await page.inputValue('#helium'), '74');
+  await page.click('label:has([value="recreational"])');
+  assert.equal(await page.inputValue('#oxygen'), '21');
+  assert.equal(await page.inputValue('#nitrogen'), '79');
+}
+
+async function checkResponsiveLayout(page) {
+  await page.click('[data-chart-result="maximum"]');
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const first = width <= 1050 ? '.depth-chart-column' : '#depth-chart-information';
+    await page.waitForSelector('.depth-chart-layout > ' + first + ':first-child');
+    await page.waitForSelector('#depth-chart-information p');
+    assert.equal(await page.locator('#mobile-envelope .safe-envelope').count(), width <= 1050 ? 1 : 0);
+  }
+}
+
+async function checkInvalidInputs(page) {
+  await page.goto('http://localhost/?edge#mode=technical');
+  await page.fill('#oxygen', '70');
+  await page.fill('#helium', '31');
+  assert.equal(await page.inputValue('#nitrogen'), '');
+  assert.equal(await page.textContent('#safe-envelope'), '—');
+  await page.fill('#helium', '30');
+  assert.equal(await page.textContent('#narcosis-maximum'), 'No limit');
+  await page.fill('#oxygen', '0');
+  assert.equal(await page.textContent('#maximum'), '—');
+  await page.fill('#oxygen', '20.56');
+  assert.equal(await page.inputValue('#oxygen'), '20.6');
+  await page.press('#oxygen', 'ArrowUp');
+  assert.equal(await page.inputValue('#oxygen'), '21.6');
+  await page.fill('#max-end', '35');
+  await page.waitForURL(/end=35/);
+  await page.fill('#max-end', '30');
+  await page.waitForFunction(() => !location.hash.includes('end='));
+  await page.click('#open-parameters');
+  await page.fill('#parameter-max-ppo2', '1.8');
+  await page.click('#parameters-form .parameter-apply');
+  assert(await page.isVisible('#parameters-dialog'));
+  await page.click('#parameters-form .parameter-reset');
+  await page.click('#parameters-form .parameter-apply');
+  assert(!await page.isVisible('#parameters-dialog'));
+}
+
+try {
+  const expected = revision && await run(true);
+  const actual = await run(false);
+  if (expected) {
+    const differences = [];
+    for (const [name, { output, screenshot }] of expected) {
+      assert.deepEqual(actual.get(name).output, output, name);
+      const before = PNG.sync.read(screenshot);
+      const after = PNG.sync.read(actual.get(name).screenshot);
+      assert.equal(after.width, before.width);
+      assert.equal(after.height, before.height);
+      // Chrome can rasterize the same antialiased edge slightly differently between runs.
+      const changed = pixelmatch(before.data, after.data, null, before.width, before.height,
+        { threshold: 0.08, includeAA: true });
+      if (changed) {
+        differences.push(name);
+      }
+    }
+    assert.deepEqual(differences, [], 'Screenshot differences: ' + differences.join(', '));
+    console.log(expected.size + ' screenshots and output snapshots matched ' + revision);
+  }
+  console.log('Desktop and mobile checks passed.');
+} finally {
+  await browser.close();
+}

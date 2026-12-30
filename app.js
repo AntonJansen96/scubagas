@@ -1,9 +1,12 @@
+const page = document.querySelector('main');
+const mobileSettingsDialog = document.querySelector('#mobile-settings-dialog');
 const inputs = {
   oxygen: document.querySelector('#oxygen'),
   nitrogen: document.querySelector('#nitrogen'),
   helium: document.querySelector('#helium'),
   hydrogen: document.querySelector('#hydrogen'),
 };
+const gasInputs = Object.values(inputs);
 const message = document.querySelector('#message');
 const hydrogenOxygenWarning = 'Hydrogen mode requires ≤ 4% O₂ to mitigate combustion risk!';
 let hydrogenWarningTimer;
@@ -26,7 +29,6 @@ const densityLimitLabel = document.querySelector('#density-limit-label');
 const safeEnvelopeOutput = document.querySelector('#safe-envelope');
 const envelopeLimit = document.querySelector('#envelope-limit');
 const envelopeGasCode = document.querySelector('#envelope-gas-code');
-let depthChartState = null;
 let calculationState = null;
 const parametersDialog = document.querySelector('#parameters-dialog');
 const parametersForm = document.querySelector('#parameters-form');
@@ -69,6 +71,17 @@ function readParameters() {
   };
 }
 
+// Calculator preferences and canonical depths in meters.
+let scale = 100;
+let imperial = false;
+let altitudeMeters = numberValue(altitudeInput);
+let endMeters = numberValue(endInput);
+let endUsesDefault = true;
+const metersPerFoot = 0.3048;
+let waterType = document.querySelector('input[name="water"]:checked').value;
+let technical = false;
+const presets = document.querySelectorAll('.preset');
+const homeLink = document.querySelector('h1 a');
 const defaultParameters = readParameters();
 let technicalParameters = { ...defaultParameters };
 
@@ -86,7 +99,6 @@ document.querySelector('#open-parameters').addEventListener('click', () => {
   clearParameterErrors();
   parametersDialog.showModal();
 });
-document.querySelector('#close-parameters').addEventListener('click', () => parametersDialog.close());
 parametersForm.addEventListener('input', clearParameterErrors);
 parametersForm.addEventListener('reset', clearParameterErrors);
 parametersForm.addEventListener('submit', (event) => {
@@ -107,21 +119,10 @@ parametersForm.addEventListener('submit', (event) => {
   if (technical) technicalParameters = next;
   waterType = parametersForm.elements.water.value;
   parametersDialog.close();
-  const mobileSettingsDialog = document.querySelector('#mobile-settings-dialog');
   if (mobileSettingsDialog.open) mobileSettingsDialog.close();
   applyHydrogenChange(enableHydrogen);
 });
 
-let scale = 100;
-let imperial = false;
-let altitudeMeters = numberValue(altitudeInput);
-let endMeters = numberValue(endInput);
-let endUsesDefault = true;
-const metersPerFoot = 0.3048;
-let waterType = document.querySelector('input[name="water"]:checked').value;
-let technical = false;
-const presets = document.querySelectorAll('.preset');
-const homeLink = document.querySelector('h1 a');
 homeLink.addEventListener('click', (event) => {
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
@@ -143,6 +144,7 @@ function roundGas(value, units = scale) {
   return Number.isFinite(value) ? Number(value.toFixed(units === 100 ? 1 : 3)) : value;
 }
 
+// Shared URL state
 const shareNumber = (value) => Number(value.toPrecision(15));
 const shareDefaults = {
   mode: 'recreational', units: 'metric', input: 'percent',
@@ -151,24 +153,24 @@ const shareDefaults = {
 };
 let restoringState = false;
 
-function saveSharedState(valid) {
+function saveSharedState({ valid, values, endValid, densityLimit }) {
   if (restoringState || !valid || !numberValid(altitudeInput)) return;
-  if (technical && (!numberValid(endInput) || !numberValid(densityLimitInput))) return;
+  if (technical && (!endValid || !Number.isFinite(densityLimit))) return;
   const state = {
     mode: technical ? 'technical' : 'recreational',
     units: imperial ? 'imperial' : 'metric',
     input: scale === 100 ? 'percent' : 'fraction',
-    oxygen: convertGas(numberValue(inputs.oxygen), scale, 100),
-    helium: convertGas(numberValue(inputs.helium), scale, 100),
-    hydrogen: convertGas(numberValue(inputs.hydrogen), scale, 100),
+    oxygen: convertGas(values[0], scale, 100),
+    helium: convertGas(values[2], scale, 100),
+    hydrogen: convertGas(values[3], scale, 100),
     altitude: shareNumber(Math.max(0, Math.min(11000, altitudeMeters))),
-    end: numberValid(endInput) ? shareNumber(endMeters) : shareDefaults.end,
-    density: numberValid(densityLimitInput) ? numberValue(densityLimitInput) : shareDefaults.density,
+    end: endValid ? shareNumber(endMeters) : shareDefaults.end,
+    density: Number.isFinite(densityLimit) ? densityLimit : shareDefaults.density,
     water: waterType,
     ...technicalParameters,
   };
   const hash = new URLSearchParams(Object.entries(state)
-    .filter(([name, value]) => name === 'end' ? !endUsesDefault && numberValid(endInput) : value !== shareDefaults[name])).toString();
+    .filter(([name, value]) => name === 'end' ? !endUsesDefault && endValid : value !== shareDefaults[name])).toString();
   const target = location.pathname + location.search + (hash ? '#' + hash : '');
   if (target !== location.pathname + location.search + location.hash) {
     history.replaceState(null, '', target);
@@ -226,7 +228,15 @@ function restoreSharedState() {
   }
   updateHydrogenControls();
   restoringState = false;
-  update({ target: inputs.oxygen });
+  update(inputs.oxygen);
+}
+
+// Mode-dependent controls
+function setGasEnabled(input, enabled) {
+  input.disabled = !enabled;
+  input.closest('.number-field').querySelectorAll('button').forEach(button => {
+    button.disabled = !enabled;
+  });
 }
 
 function updateGasBounds() {
@@ -245,10 +255,9 @@ function updateHydrogenControls() {
   hydrogenToggle.checked = enabled;
   updateGasBounds();
   document.querySelectorAll('[data-hydrogen]').forEach((element) => { element.hidden = !enabled; });
-  inputs.hydrogen.disabled = !enabled;
-  inputs.hydrogen.closest('.number-field').querySelectorAll('button').forEach((button) => { button.disabled = !enabled; });
+  setGasEnabled(inputs.hydrogen, enabled);
   presets.forEach((preset) => { preset.disabled = enabled; });
-  document.querySelector('.presets').classList.toggle('hydrogen-mode', enabled);
+  page.classList.toggle('hydrogen-mode', enabled);
   if (!enabled) inputs.hydrogen.value = '0';
   if (!restoringState && enabled && numberValue(inputs.oxygen) > Number(inputs.oxygen.dataset.max)) {
     inputs.oxygen.value = inputs.oxygen.dataset.max;
@@ -262,7 +271,7 @@ function applyHydrogenChange(enableHydrogen) {
     inputs.helium.value = format(0.59 * scale);
     inputs.hydrogen.value = format(0.38 * scale);
   }
-  update({ target: inputs.oxygen });
+  update(inputs.oxygen);
 }
 
 hydrogenToggle.addEventListener('change', () => {
@@ -279,6 +288,7 @@ endInput.addEventListener('input', () => {
   render();
 });
 
+// Pressure, operating depths and gas properties
 function depthPerBar() {
   const meters = {
     en13319: 10,
@@ -304,10 +314,9 @@ function roundDepth(depth, up = false) {
   return Math.max(0, up ? Math.ceil(tenths - tolerance) : Math.floor(tenths + tolerance)) / 10;
 }
 
-function operatingDepths(fraction, pressure, parameters) {
+function operatingDepths(fraction, { pressure, parameters, depthIncrement }) {
   if (fraction <= 0 || pressure === null) return null;
   const percent = fraction * 100;
-  const depthIncrement = depthPerBar();
   const depthFactor = depthIncrement / percent;
   const surfaceOxygen = pressure * percent;
   const minimumDepth = (parameters.minPpo2 * 100 - surfaceOxygen) * depthFactor;
@@ -331,20 +340,21 @@ function gasDensityPerBar(oxygen, nitrogen, helium, hydrogen, parameters) {
   return referenceDensity * gasTemperatureFactor(parameters);
 }
 
-function densityOperatingDepth(densityPerBar, limit, surface) {
+function densityOperatingDepth(densityPerBar, { densityLimit: limit, pressure: surface, depthIncrement }) {
   if (surface === null || !Number.isFinite(limit) || limit < densityPerBar * surface) return null;
   if (!Number.isFinite(densityPerBar) || densityPerBar <= 0) return NaN;
-  const depth = depthPerBar() * (limit / densityPerBar - surface);
+  const depth = depthIncrement * (limit / densityPerBar - surface);
   return roundDepth(depth);
 }
 
-function narcosisOperatingDepth(narcoticFraction, airNarcoticFraction, end, surface) {
+function narcosisOperatingDepth(narcoticFraction, settings) {
+  const { airNarcoticFraction, endMeters: end, pressure: surface, depthIncrement, imperial } = settings;
   if (surface === null || Number.isNaN(end) || end < 0) return null;
   if (!Number.isFinite(end / (imperial ? metersPerFoot : 1))) return NaN;
   // Reference END to air at sea level using EN13319.
   const narcoticLimit = airNarcoticFraction * (1 + end / 10);
   if (narcoticFraction === 0) return Infinity;
-  const depth = depthPerBar() * (narcoticLimit / narcoticFraction - surface);
+  const depth = depthIncrement * (narcoticLimit / narcoticFraction - surface);
   return roundDepth(depth);
 }
 
@@ -352,35 +362,56 @@ function equivalentNarcoticDepth(pressure, narcoticFraction, airNarcoticFraction
   return Math.max(0, 10 * (narcoticFraction * pressure / airNarcoticFraction - 1));
 }
 
+// Read controls once so the cards, optimizer, charts and explanations use the same settings.
+function currentSettings() {
+  const parameters = technical ? technicalParameters : defaultParameters;
+  const densityLimit = numberValid(densityLimitInput) ? numberValue(densityLimitInput) : NaN;
+  const endValid = numberValid(endInput);
+  return {
+    parameters, technical, imperial, densityLimit, endMeters, endValid,
+    pressure: surfacePressure(),
+    depthIncrement: depthPerBar(),
+    hydrogenMode: hydrogenEnabled(),
+    airNarcoticFraction: parameters.oxygenNarcotic ? 1 : 0.79,
+    envelopeLimitsValid: Number.isFinite(densityLimit) && endValid && Number.isFinite(endMeters),
+  };
+}
+
 // Search whole-percent mixtures with an oxygen MOD reserve and the selected END/density limits.
 function optimizeMix(depth, capOxygen) {
-  const surface = surfacePressure();
-  const parameters = technicalParameters;
-  const densityLimit = numberValue(densityLimitInput);
-  if (!technical || surface === null || !numberValid(endInput) || !numberValid(densityLimitInput) || !Number.isFinite(endMeters)) return null;
-  const margin = imperial ? 10 : 3;
-  const pressure = surface + depth / depthPerBar();
-  const airNarcotic = parameters.oxygenNarcotic ? 1 : 0.79;
-  const maximumOxygen = Math.min(capOxygen ? 21 : 100, Math.floor(100 * parameters.maxPpo2 / (surface + (depth + margin) / depthPerBar())));
+  const settings = currentSettings();
+  const { pressure: surface, parameters, depthIncrement } = settings;
+  if (!settings.technical || surface === null || !settings.envelopeLimitsValid) return null;
+  const margin = settings.imperial ? 10 : 3;
+  const pressure = surface + depth / depthIncrement;
+  const reservePressure = surface + (depth + margin) / depthIncrement;
+  const maximumOxygen = Math.min(capOxygen ? 21 : 100, Math.floor(100 * parameters.maxPpo2 / reservePressure));
   const minimumOxygen = Math.max(3, Math.ceil(100 * parameters.minPpo2 / pressure));
 
   let oxygenFeasible = false;
 
+  function candidate(oxygen, helium, hydrogen) {
+    const nitrogen = 100 - oxygen - hydrogen - helium;
+    const fractions = [oxygen, nitrogen, helium, hydrogen].map(value => value / 100);
+    const density = gasDensityPerBar(...fractions, parameters);
+    const narcotic = (nitrogen + (parameters.oxygenNarcotic ? oxygen : 0) + hydrogen * parameters.hydrogenPotency) / 100;
+    const densityDepth = densityOperatingDepth(density, settings);
+    const narcosisDepth = narcosisOperatingDepth(narcotic, settings);
+    if (densityDepth === null || narcosisDepth === null) return null;
+    return densityDepth >= depth && narcosisDepth >= depth ? fractions : null;
+  }
+
+  // Loop order sets priority: highest oxygen, then least hydrogen, then least helium.
   function search(withHydrogen) {
     for (let oxygen = Math.min(maximumOxygen, withHydrogen ? 4 : 100); oxygen >= minimumOxygen; oxygen--) {
-      const depths = operatingDepths(oxygen / 100, surface, parameters);
+      const depths = operatingDepths(oxygen / 100, settings);
       if (depths.minimum > depth || !Number.isFinite(depths.maximum) || depths.maximum < depth + margin) continue;
       oxygenFeasible = true;
-      for (let hydrogen = withHydrogen ? 1 : 0; hydrogen <= (withHydrogen ? 100 - oxygen : 0); hydrogen++) {
+      const maxHydrogen = withHydrogen ? 100 - oxygen : 0;
+      for (let hydrogen = withHydrogen ? 1 : 0; hydrogen <= maxHydrogen; hydrogen++) {
         for (let helium = 0; helium <= 100 - oxygen - hydrogen; helium++) {
-          const nitrogen = 100 - oxygen - hydrogen - helium;
-          const fractions = [oxygen, nitrogen, helium, hydrogen].map(value => value / 100);
-          const density = gasDensityPerBar(...fractions, parameters);
-          const narcotic = (nitrogen + (parameters.oxygenNarcotic ? oxygen : 0) + hydrogen * parameters.hydrogenPotency) / 100;
-          const densityDepth = densityOperatingDepth(density, densityLimit, surface);
-          const narcosisDepth = narcosisOperatingDepth(narcotic, airNarcotic, endMeters, surface);
-          if (densityDepth === null || narcosisDepth === null || !(densityDepth >= depth && narcosisDepth >= depth)) continue;
-          return fractions;
+          const mix = candidate(oxygen, helium, hydrogen);
+          if (mix) return mix;
         }
       }
     }
@@ -394,7 +425,7 @@ function depthText(depth) {
   return depth >= 10000 ? '≈' + depth.toExponential(2).replace('e+', 'e') : depth.toFixed(1);
 }
 
-function safeEnvelope(depths, limits) {
+function safeEnvelope(depths, limits, imperial) {
   if (depths === null) return { text: '—', factor: '', factors: [] };
   const depthsByFactor = { 'O₂ MOD': depths.maximum, ...limits };
   const depthLimits = Object.values(depthsByFactor);
@@ -412,6 +443,65 @@ function safeEnvelope(depths, limits) {
   };
 }
 
+function describeMixture([oxygen, nitrogen, helium, hydrogen], units, hydrogenMode) {
+  if (hydrogenMode && hydrogen > 0) {
+    return { gasCode: nitrogen === 0 && helium > 0 ? 'Hydreliox' : 'Hydrogen mix', gasGroup: 'hydrogen-group' };
+  }
+  const oxygenPercent = format(convertGas(oxygen, units, 100));
+  if (helium === 0) {
+    if (Number(oxygenPercent) >= 20 && Number(oxygenPercent) <= 21) {
+      return { gasCode: 'Air', gasGroup: 'air-group' };
+    }
+    return { gasCode: 'EAN' + oxygenPercent, gasGroup: 'nitrox-group' };
+  }
+  const mix = oxygenPercent + '/' + format(convertGas(helium, units, 100));
+  return nitrogen === 0
+    ? { gasCode: 'Heliox ' + mix, gasGroup: 'heliox-group' }
+    : { gasCode: 'Trimix ' + mix, gasGroup: 'trimix-group' };
+}
+
+function calculateEnvelopes(state) {
+  const { depths, narcosisDepth, densityDepth, technical, imperial, envelopeLimitsValid, showDeco } = state;
+  const outOfRange = Number.isNaN(depths?.minimum) || Number.isNaN(depths?.maximum)
+    || (showDeco && Number.isNaN(depths?.decoMaximum))
+    || (technical && (Number.isNaN(narcosisDepth) || Number.isNaN(densityDepth)));
+  if (outOfRange || (technical && !envelopeLimitsValid)) {
+    return { outOfRange, envelope: { text: outOfRange ? 'Out of range' : '—', factor: '', factors: [] } };
+  }
+
+  const recreationalLimit = imperial ? 130 : 40;
+  const limits = technical
+    ? { 'max END': narcosisDepth, 'gas density': densityDepth }
+    : depths?.maximum === recreationalLimit ? {} : { 'recreational depth limit': recreationalLimit };
+  const envelope = safeEnvelope(depths, limits, imperial);
+  if (!showDeco || depths?.decoMaximum == null) return { envelope };
+  const decoEnvelope = safeEnvelope({ minimum: depths.minimum, maximum: depths.decoMaximum }, limits, imperial);
+  return decoEnvelope.factor ? { envelope, decoEnvelope } : { envelope };
+}
+
+// Keep the original operation order at rounding boundaries, including decimal gas conversion.
+function calculateMixture(values, units, valid, settings) {
+  const { parameters, technical, hydrogenMode, pressure } = settings;
+  const [oxygen, nitrogen, , hydrogen] = values;
+  const fractions = values.map(value => value / units);
+  const oxygenFraction = convertGas(oxygen, units, 1);
+  const narcoticFraction = (nitrogen + (parameters.oxygenNarcotic ? oxygen : 0)) / units
+    + hydrogen / units * parameters.hydrogenPotency;
+  const mixtureDensity = valid ? gasDensityPerBar(...fractions, parameters) : null;
+  const state = {
+    ...settings, ...describeMixture(values, units, hydrogenMode),
+    endMeters: settings.endValid ? settings.endMeters : NaN,
+    valid, values, fractions, oxygenFraction, narcoticFraction, mixtureDensity,
+    hasHydrogen: hydrogenMode && hydrogen > 0,
+    showDeco: technical && valid && oxygen / units * 100 > parameters.decoThreshold,
+    depths: valid ? operatingDepths(oxygenFraction, settings) : null,
+    narcosisDepth: valid && pressure !== null ? narcosisOperatingDepth(narcoticFraction, settings) : null,
+    densityDepth: valid ? densityOperatingDepth(mixtureDensity, settings) : null,
+  };
+  return { ...state, ...calculateEnvelopes(state) };
+}
+
+// Dashboard rendering
 function showDepth(output, depth, deco = false) {
   const button = output.closest('.result').querySelector('.result-chart-button');
   const fullDepth = Number.isFinite(depth) && depth >= 10000 ? depth.toFixed(1) + (imperial ? ' ft' : ' m') : '';
@@ -449,7 +539,7 @@ function compactSetting(input) {
   return Number(label) === value ? label : '≈' + label;
 }
 
-function render() {
+function renderSettings() {
   const homeSettings = new URLSearchParams();
   if (technical) homeSettings.set('mode', 'technical');
   if (imperial) homeSettings.set('units', 'imperial');
@@ -461,28 +551,14 @@ function render() {
   });
   updateSettingsSummary();
   clearTimeout(hydrogenWarningTimer);
-  Object.values(inputs).forEach((input) => {
+  gasInputs.forEach((input) => {
     input.classList.toggle('long-gas-value', input.value.length > 4 || input.value.includes('e'));
     input.classList.toggle('extra-long-gas-value', input.value.length > 8);
     input.style.setProperty('--gas-value-length', Math.max(1, input.value.length));
   });
-  const parameters = technical ? technicalParameters : defaultParameters;
-  const values = Object.values(inputs).map((input) => numberValue(input));
-  const valid = Object.values(inputs).every(numberValid)
-    && Math.abs(values.reduce((sum, value) => sum + value, 0) - scale) < 1e-7;
-  const oxygenPercent = format(convertGas(values[0], scale, 100));
-  const heliumPercent = format(convertGas(values[2], scale, 100));
-  const hydrogenMode = hydrogenEnabled();
-  const hasHydrogen = hydrogenMode && values[3] > 0;
-  const isAir = !hasHydrogen && values[2] === 0 && Number(oxygenPercent) >= 20 && Number(oxygenPercent) <= 21;
-  const gasCode = hasHydrogen
-    ? (values[1] === 0 && values[2] > 0 ? 'Hydreliox' : 'Hydrogen mix')
-    : values[2] === 0
-    ? (isAir ? 'Air' : 'EAN' + oxygenPercent)
-    : (values[1] === 0 ? 'Heliox ' : 'Trimix ') + oxygenPercent + '/' + heliumPercent;
-  const gasGroup = hasHydrogen ? 'hydrogen-group' : values[2] === 0
-    ? (isAir ? 'air-group' : 'nitrox-group')
-    : (values[1] === 0 ? 'heliox-group' : 'trimix-group');
+}
+
+function renderMixtureLabel({ values, valid, gasCode, gasGroup }) {
   envelopeGasCode.textContent = valid ? gasCode : '';
   envelopeGasCode.className = 'gas-code ' + gasGroup;
   envelopeGasCode.classList.toggle('long-gas-value', gasCode.length > 14 || gasCode.includes('e-'));
@@ -495,8 +571,10 @@ function render() {
       && Math.abs(values[2] / scale * 100 - Number(preset.dataset.helium)) < 1e-7;
     preset.setAttribute('aria-pressed', String(matches));
   });
+}
 
-  const pressure = surfacePressure();
+function renderLimits(state) {
+  const { pressure, parameters, depths, showDeco, narcosisDepth, densityDepth, densityLimit, endValid } = state;
   surfacePressureOutput.classList.toggle('error', pressure === null);
   const altitudeUnit = imperial ? 'ft' : 'm';
   const displayLimit = (value) => Number(value).toLocaleString('en-US', { maximumFractionDigits: 2 });
@@ -506,61 +584,30 @@ function render() {
   minimumPpo2Label.textContent = 'ppO₂ ≥ ' + format(parameters.minPpo2) + ' bar';
   maximumPpo2Label.querySelector('.ppo2-limit').textContent = '≤ ' + format(parameters.maxPpo2) + ' bar';
   decoPpo2Label.querySelector('.ppo2-limit').textContent = '≤ ' + format(parameters.decoPpo2) + ' bar';
-  const depths = valid ? operatingDepths(convertGas(values[0], scale, 1), pressure, parameters) : null;
-  decoDepth.hidden = !technical || !valid || values[0] / scale * 100 <= parameters.decoThreshold;
+  decoDepth.hidden = !showDeco;
   showDepth(minimum, depths?.minimum ?? null);
   showDepth(maximum, depths?.maximum ?? null);
   showDepth(decoMaximum, depths?.decoMaximum ?? null, true);
-  const narcoticFraction = (values[1] + (parameters.oxygenNarcotic ? values[0] : 0)) / scale
-    + values[3] / scale * parameters.hydrogenPotency;
-  const airNarcoticFraction = parameters.oxygenNarcotic ? 1 : 0.79;
-  const narcosisDepth = valid && pressure !== null
-    ? narcosisOperatingDepth(narcoticFraction, airNarcoticFraction, endMeters, pressure)
-    : null;
   showDepth(narcosisMaximum, narcosisDepth);
-  endLimitLabel.textContent = 'END ≤ ' + (numberValid(endInput) ? compactSetting(endInput) + (imperial ? ' ft' : ' m') : '—');
-  const mixtureDensity = valid ? gasDensityPerBar(...values.map((value) => value / scale), parameters) : null;
-  const densityLimit = numberValid(densityLimitInput) ? numberValue(densityLimitInput) : NaN;
-  const densityDepth = mixtureDensity === null ? null : densityOperatingDepth(mixtureDensity, densityLimit, pressure);
+  endLimitLabel.textContent = 'END ≤ ' + (endValid ? compactSetting(endInput) + (imperial ? ' ft' : ' m') : '—');
   showDepth(densityMaximum, densityDepth);
   densityLimitLabel.textContent = Number.isNaN(densityDepth) ? compactSetting(densityLimitInput) + ' g/L'
     : 'Density ≤ ' + (Number.isFinite(densityLimit) ? compactSetting(densityLimitInput) + ' g/L' : '—');
-  const outOfRange = Number.isNaN(depths?.minimum) || Number.isNaN(depths?.maximum)
-    || (!decoDepth.hidden && Number.isNaN(depths?.decoMaximum))
-    || (technical && (Number.isNaN(narcosisDepth) || Number.isNaN(densityDepth)));
-  calculationState = valid && pressure !== null ? {
-    pressure, parameters, depths, narcoticFraction, airNarcoticFraction, mixtureDensity,
-    oxygenFraction: convertGas(values[0], scale, 1), fractions: values.map((value) => value / scale), hydrogenMode, endMeters: numberValid(endInput) ? endMeters : NaN,
-    densityLimit, narcosisDepth, densityDepth, hasHydrogen, gasCode,
-    depthIncrement: depthPerBar(), imperial, technical, showDeco: !decoDepth.hidden,
-  } : null;
-  depthChartState = outOfRange ? null : calculationState;
-  const envelopeLimitsValid = Number.isFinite(densityLimit) && numberValid(endInput) && Number.isFinite(endMeters);
-  const recreationalDepthLimit = imperial ? 130 : 40;
-  const technicalLimits = { 'max END': narcosisDepth, 'gas density': densityDepth };
-  const envelope = outOfRange ? { text: 'Out of range', factor: '', factors: [] } : technical
-    ? (envelopeLimitsValid ? safeEnvelope(depths, technicalLimits) : { text: '—', factor: '', factors: [] })
-    : safeEnvelope(depths, depths?.maximum === recreationalDepthLimit ? {} : { 'recreational depth limit': recreationalDepthLimit });
-  if (calculationState) {
-    calculationState.envelope = envelope;
-    calculationState.envelopeLimitsValid = envelopeLimitsValid;
-  }
+}
+
+function renderEnvelope({ envelope, decoEnvelope }) {
   safeEnvelopeOutput.textContent = envelope.text;
   const limitingFactors = new Set(envelope.factors);
   let limitingText = envelope.factor ? 'Limited by: ' + envelope.factor : '';
-  if (!outOfRange && !decoDepth.hidden && envelopeLimitsValid && depths?.decoMaximum != null && depths.minimum !== null && narcosisDepth !== null && densityDepth !== null) {
-    const decoEnvelopeRange = safeEnvelope({ minimum: depths.minimum, maximum: depths.decoMaximum }, technicalLimits);
-    if (decoEnvelopeRange.factor) {
-      if (calculationState) calculationState.decoEnvelope = decoEnvelopeRange;
-      decoEnvelopeRange.factors.forEach((factor) => limitingFactors.add(factor));
-      if (decoEnvelopeRange.factor !== envelope.factor) {
-        limitingText += (limitingText ? ' · ' : '') + 'Deco limited by: ' + decoEnvelopeRange.factor;
-      }
-      const decoEnvelope = document.createElement('span');
-      decoEnvelope.className = 'deco-depth';
-      decoEnvelope.textContent = ' (' + depthText(decoEnvelopeRange.maximum) + (imperial ? ' ft' : ' m') + ')';
-      safeEnvelopeOutput.append(decoEnvelope);
+  if (decoEnvelope) {
+    decoEnvelope.factors.forEach(factor => limitingFactors.add(factor));
+    if (decoEnvelope.factor !== envelope.factor) {
+      limitingText += (limitingText ? ' · ' : '') + 'Deco limited by: ' + decoEnvelope.factor;
     }
+    const label = document.createElement('span');
+    label.className = 'deco-depth';
+    label.textContent = ' (' + depthText(decoEnvelope.maximum) + (imperial ? ' ft' : ' m') + ')';
+    safeEnvelopeOutput.append(label);
   }
   const factorOutputs = { 'min ppO₂': minimum, 'O₂ MOD': maximum, 'max END': narcosisMaximum, 'gas density': densityMaximum };
   Object.entries(factorOutputs).forEach(([factor, output]) => {
@@ -568,21 +615,23 @@ function render() {
   });
   envelopeLimit.hidden = !limitingText;
   envelopeLimit.textContent = limitingText;
-  saveSharedState(valid);
-  message.classList.toggle('error', !valid || values[0] === 0);
+}
 
-  if (!valid) {
-    message.textContent = hydrogenEnabled() && values[0] > Number(inputs.oxygen.dataset.max)
-      ? hydrogenOxygenWarning
-      : hydrogenEnabled() && !numberValid(inputs.oxygen)
-      ? 'Hydrogen mode requires 0–' + inputs.oxygen.dataset.max + (scale === 100 ? '% oxygen.' : ' oxygen fraction.')
-      : !technical && (values[0] < Number(inputs.oxygen.dataset.min) || values[0] > Number(inputs.oxygen.dataset.max)
-      || values[1] < Number(inputs.nitrogen.dataset.min) || values[1] > Number(inputs.nitrogen.dataset.max))
-      ? 'Recreational mode requires ' + inputs.oxygen.dataset.min + '–' + inputs.oxygen.dataset.max + (scale === 100 ? '% oxygen.' : ' oxygen fraction.')
-      : 'Gas amounts must be between 0 and ' + scale + ' and total ' + scale + '.';
-    return;
+function mixtureError([oxygen, nitrogen]) {
+  const suffix = scale === 100 ? '% oxygen.' : ' oxygen fraction.';
+  const { min, max } = inputs.oxygen.dataset;
+  if (hydrogenEnabled()) {
+    if (oxygen > Number(max)) return hydrogenOxygenWarning;
+    if (!numberValid(inputs.oxygen)) return 'Hydrogen mode requires 0–' + max + suffix;
   }
+  if (!technical && (oxygen < Number(min) || oxygen > Number(max)
+    || nitrogen < Number(inputs.nitrogen.dataset.min) || nitrogen > Number(inputs.nitrogen.dataset.max))) {
+    return 'Recreational mode requires ' + min + '–' + max + suffix;
+  }
+  return 'Gas amounts must be between 0 and ' + scale + ' and total ' + scale + '.';
+}
 
+function renderTank() {
   const labels = [];
   const callouts = [];
   let layerStart = 0;
@@ -616,12 +665,28 @@ function render() {
     tankCallouts.append(badge);
   });
   tank.setAttribute('aria-label', 'Tank containing ' + labels.join(', '));
-
-  message.textContent = values[0] > 0 ? '' : 'No breathing depth exists without oxygen.';
 }
 
-function update(event) {
-  const input = event.target;
+function render() {
+  const values = gasInputs.map(numberValue);
+  const valid = gasInputs.every(numberValid)
+    && Math.abs(values.reduce((sum, value) => sum + value, 0) - scale) < 1e-7;
+  const state = calculateMixture(values, scale, valid, currentSettings());
+  calculationState = valid && state.pressure !== null ? state : null;
+
+  renderSettings();
+  renderMixtureLabel(state);
+  renderLimits(state);
+  renderEnvelope(state);
+  if (valid) renderTank();
+  saveSharedState(state);
+  message.classList.toggle('error', !valid || values[0] === 0);
+  message.textContent = !valid ? mixtureError(values)
+    : values[0] > 0 ? '' : 'No breathing depth exists without oxygen.';
+}
+
+// Gas balancing and input handling
+function update(input) {
   if (input.disabled) return;
   const value = numberValue(input);
   const remaining = 100 - convertGas(numberValue(inputs.oxygen), scale, 100)
@@ -640,44 +705,36 @@ function flashHydrogenOxygenWarning() {
   hydrogenWarningTimer = setTimeout(render, 2500);
 }
 
+function availableGas(input) {
+  if (input === inputs.oxygen) return scale - numberValue(hydrogenEnabled() ? inputs.hydrogen : inputs.helium);
+  if (input === inputs.helium) return scale - numberValue(inputs.oxygen);
+  return scale - numberValue(inputs.oxygen) - numberValue(inputs.nitrogen);
+}
+
 function updateHydrogenMixture(event) {
   const input = event.target;
   if (!hydrogenEnabled() || input.disabled) {
     const value = numberValue(input);
     if (Number.isFinite(value) && value !== roundGas(value)) input.value = String(roundGas(value));
-    update(event);
+    update(input);
     return;
   }
 
   const requested = numberValue(input);
   if (!Number.isFinite(requested)) {
-    const otherTotal = Object.values(inputs)
+    const otherTotal = gasInputs
       .filter((gas) => gas !== input)
       .reduce((sum, gas) => sum + numberValue(gas), 0);
     input.value = format(Math.max(0, scale - otherTotal));
     input.select();
-    update(event);
+    update(input);
     return;
   }
 
   const exceedsOxygenLimit = input === inputs.oxygen && requested > Number(input.dataset.max);
-  let maximum;
-  let balance;
-  let remaining;
-  if (input === inputs.oxygen) {
-    maximum = Math.min(Number(input.dataset.max), scale - numberValue(inputs.hydrogen));
-    balance = inputs.helium;
-    remaining = scale - numberValue(inputs.hydrogen);
-  } else if (input === inputs.helium) {
-    maximum = scale - numberValue(inputs.oxygen);
-    balance = inputs.hydrogen;
-    remaining = maximum;
-  } else {
-    maximum = scale - numberValue(inputs.oxygen) - numberValue(inputs.nitrogen);
-    balance = inputs.helium;
-    remaining = maximum;
-  }
-
+  const remaining = availableGas(input);
+  const maximum = input === inputs.oxygen ? Math.min(Number(input.dataset.max), remaining) : remaining;
+  const balance = input === inputs.helium ? inputs.hydrogen : inputs.helium;
   const value = roundGas(Math.max(0, Math.min(maximum, requested)));
   if (value !== requested) input.value = format(value);
   const available = roundGas(Math.max(0, remaining - value));
@@ -685,7 +742,7 @@ function updateHydrogenMixture(event) {
   balance.value = input === inputs.hydrogen
     ? format(available)
     : format(roundGas(Math.min(numberValue(balance), available)));
-  update(event);
+  update(input);
   if (exceedsOxygenLimit) flashHydrogenOxygenWarning();
 }
 
@@ -696,19 +753,19 @@ inputs.oxygen.addEventListener('change', () => {
   const value = Math.max(Number(input.dataset.min), Math.min(Number(input.dataset.max), numberValue(input)));
   if (value !== numberValue(input)) {
     input.value = String(value);
-    update({ target: input });
+    update(input);
   }
 });
 densityLimitInput.addEventListener('input', render);
+
 function controlIncrement(input) {
-  return Object.values(inputs).includes(input) ? scale / 100 : Number(input.dataset.increment);
+  return gasInputs.includes(input) ? scale / 100 : Number(input.dataset.increment);
 }
 
 function stepNumber(input, direction) {
   if (input.disabled) return;
-  const value = Number.isFinite(numberValue(input)) ? numberValue(input) : 0;
-  const increment = controlIncrement(input);
-  const next = value + direction * increment;
+  const value = numberValue(input);
+  const next = (Number.isFinite(value) ? value : 0) + direction * controlIncrement(input);
   const min = Number(input.dataset.min ?? -Infinity);
   const max = Number(input.dataset.max ?? Infinity);
   input.value = format(Math.max(min, Math.min(max, next)));
@@ -718,19 +775,8 @@ function stepNumber(input, direction) {
   }
 }
 
-document.querySelectorAll('.number-stepper button').forEach((button) => {
-  button.addEventListener('click', () => {
-    stepNumber(button.closest('.number-field').querySelector('input'), button.dataset.step === 'up' ? 1 : -1);
-  });
-});
-document.querySelectorAll('input[data-increment]').forEach((input) => {
-  input.addEventListener('keydown', (event) => {
-    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
-    event.preventDefault();
-    stepNumber(input, event.key === 'ArrowUp' ? 1 : -1);
-  });
-});
-const mobileLayout = window.matchMedia('(max-width: 1050px)');
+// Mobile number and mixture sliders
+const mobileLayout = matchMedia('(max-width: 1050px)');
 const sliderDialog = document.querySelector('#number-slider-dialog');
 const sliderForm = document.querySelector('#number-slider-form');
 const slider = document.querySelector('#number-slider');
@@ -741,15 +787,8 @@ let sliderUpperLimit;
 
 function sliderMaximum(input) {
   const maximum = Number(input.dataset.max ?? Infinity);
-  let available = maximum;
-  if (input === inputs.oxygen) {
-    available = scale - numberValue(hydrogenEnabled() ? inputs.hydrogen : inputs.helium);
-  } else if (input === inputs.helium) {
-    available = scale - numberValue(inputs.oxygen);
-  } else if (input === inputs.hydrogen) {
-    available = scale - numberValue(inputs.oxygen) - numberValue(inputs.nitrogen);
-  }
-  if (Object.values(inputs).includes(input)) available = roundGas(available);
+  if (!gasInputs.includes(input)) return maximum;
+  const available = roundGas(availableGas(input));
   return Number.isFinite(available) ? Math.min(maximum, Math.max(Number(input.dataset.min), available)) : maximum;
 }
 
@@ -796,7 +835,6 @@ mixtureSliderRows.forEach((row) => {
     refreshMixtureSliders();
   });
 });
-mixtureSliderDialog.querySelector('.close-button').addEventListener('click', () => mixtureSliderDialog.close('cancel'));
 mixtureSliderDialog.addEventListener('close', () => {
   if (mixtureSliderDialog.returnValue !== 'apply' && mixtureSnapshot) {
     Object.entries(mixtureSnapshot).forEach(([gas, value]) => { inputs[gas].value = value; });
@@ -807,6 +845,10 @@ mixtureSliderDialog.addEventListener('close', () => {
 mobileLayout.addEventListener('change', (event) => {
   if (!event.matches && mixtureSliderDialog.open) mixtureSliderDialog.close('cancel');
 });
+
+function validSliderValue(value) {
+  return Number.isFinite(value) && value >= Number(slider.min) && value <= sliderUpperLimit;
+}
 
 function sliderDisplayValue(value) {
   return sliderTarget === densityLimitInput && Number.isInteger(value) ? value.toFixed(1) : String(value);
@@ -849,6 +891,9 @@ function openNumberSlider(input) {
 // Keep desktop inputs and steppers available. On narrow screens, tapping the field opens the slider.
 document.querySelectorAll('.number-field:has(.number-stepper)').forEach((field) => {
   const input = field.querySelector('input');
+  field.querySelectorAll('[data-step]').forEach(button => {
+    button.addEventListener('click', () => stepNumber(input, button.dataset.step === 'up' ? 1 : -1));
+  });
   field.addEventListener('pointerdown', (event) => {
     if (mobileLayout.matches && !input.disabled) event.preventDefault();
   });
@@ -857,7 +902,10 @@ document.querySelectorAll('.number-field:has(.number-stepper)').forEach((field) 
     else if (!input.disabled && input.closest('.inputs') && !event.target.closest('button, input')) input.focus();
   });
   input.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') {
+    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      stepNumber(input, event.key === 'ArrowUp' ? 1 : -1);
+    } else if (event.key === 'Enter') {
       event.preventDefault();
       if (mobileLayout.matches) openNumberSlider(input);
       else input.blur();
@@ -871,26 +919,25 @@ slider.addEventListener('input', () => {
 sliderValue.addEventListener('input', () => {
   sliderValue.setCustomValidity('');
   const value = numberValue(sliderValue);
-  if (Number.isFinite(value) && value >= Number(slider.min) && value <= sliderUpperLimit) {
-    updateSliderRange(value);
-  }
+  if (validSliderValue(value)) updateSliderRange(value);
 });
 sliderForm.addEventListener('submit', (event) => {
   event.preventDefault();
   const value = numberValue(sliderValue);
-  const valid = Number.isFinite(value) && value >= Number(slider.min) && value <= sliderUpperLimit;
+  const valid = validSliderValue(value);
   const exceedsHydrogenOxygenLimit = sliderTarget === inputs.oxygen && hydrogenEnabled()
     && value > Number(inputs.oxygen.dataset.max);
   sliderValue.setCustomValidity(valid ? '' : exceedsHydrogenOxygenLimit ? hydrogenOxygenWarning : 'Enter a number within the allowed range.');
   if (!sliderForm.reportValidity()) return;
-  const displayValue = sliderDisplayValue(Object.values(inputs).includes(sliderTarget) ? roundGas(value) : value);
-  if (!sliderTarget.disabled && (Number(displayValue) !== numberValue(sliderTarget) || (sliderTarget === densityLimitInput && sliderTarget.value !== displayValue))) {
+  const displayValue = sliderDisplayValue(gasInputs.includes(sliderTarget) ? roundGas(value) : value);
+  const changed = Number(displayValue) !== numberValue(sliderTarget);
+  const reformatDensity = sliderTarget === densityLimitInput && sliderTarget.value !== displayValue;
+  if (!sliderTarget.disabled && (changed || reformatDensity)) {
     sliderTarget.value = displayValue;
     sliderTarget.dispatchEvent(new Event('input', { bubbles: true }));
   }
   sliderDialog.close();
 });
-sliderDialog.querySelector('.close-button').addEventListener('click', () => sliderDialog.close());
 mobileLayout.addEventListener('change', (event) => {
   if (!event.matches && sliderDialog.open) sliderDialog.close();
 });
@@ -937,9 +984,8 @@ altitudeInput.addEventListener('change', () => {
 document.querySelectorAll('input[name="input-units"]').forEach((input) => {
   input.addEventListener('change', () => {
     const newScale = input.value === 'percent' ? 100 : 1;
-    Object.values(inputs).forEach((gas) => {
+    gasInputs.forEach((gas) => {
       gas.dataset.max = newScale;
-      gas.dataset.increment = newScale === 100 ? 0.1 : 0.001;
       if (Number.isFinite(numberValue(gas))) {
         gas.value = String(convertGas(numberValue(gas), scale, newScale));
       }
@@ -996,12 +1042,10 @@ presets.forEach((preset) => {
 document.querySelectorAll('input[name="dive-mode"]').forEach((input) => {
   input.addEventListener('change', () => {
     technical = input.value === 'technical';
+    page.classList.toggle('technical-mode', technical);
     if (!technical) technicalParameters.includeHydrogen = false;
     updateHydrogenControls();
-    inputs.helium.disabled = !technical;
-    inputs.helium.closest('.number-field').querySelectorAll('.number-stepper button').forEach((button) => {
-      button.disabled = !technical;
-    });
+    setGasEnabled(inputs.helium, technical);
     document.querySelectorAll('[data-technical]').forEach((group) => {
       group.hidden = !technical;
     });
@@ -1014,7 +1058,7 @@ document.querySelectorAll('input[name="dive-mode"]').forEach((input) => {
           : Math.min(Number(inputs.oxygen.dataset.max), oxygen));
       }
     }
-    update({ target: inputs.oxygen });
+    update(inputs.oxygen);
   });
 });
 
@@ -1029,7 +1073,6 @@ document.querySelectorAll('[data-optimize-mix]').forEach(button => button.addEve
   document.querySelector('#optimize-method').textContent = 'At least ' + (imperial ? '10 ft' : '3 m') + ' of oxygen MOD reserve. Maximize oxygen (minimum 3%), minimize helium, and consider hydrogen only if no conventional mixture satisfies the selected limits.';
   optimizeDialog.showModal();
 }));
-optimizeDialog.querySelector('.close-button').addEventListener('click', () => optimizeDialog.close());
 optimizeDepth.addEventListener('input', () => { optimizeResult.textContent = ''; });
 document.querySelector('#optimize-form').addEventListener('submit', event => {
   event.preventDefault();
@@ -1037,11 +1080,12 @@ document.querySelector('#optimize-form').addEventListener('submit', event => {
   optimizeResult.textContent = '';
   const depth = Number(optimizeDepth.value);
   if (!optimizeDepth.value || !Number.isFinite(depth) || depth < 0) return;
-  if (surfacePressure() === null || !numberValid(endInput) || !numberValid(densityLimitInput) || !Number.isFinite(endMeters)) {
+  const result = optimizeMix(depth, document.querySelector('#optimize-oxygen-cap').checked);
+  if (!result) {
     optimizeResult.textContent = 'Check altitude, maximum END and density settings first.';
     return;
   }
-  const { fractions, oxygenFeasible } = optimizeMix(depth, document.querySelector('#optimize-oxygen-cap').checked);
+  const { fractions, oxygenFeasible } = result;
   if (!fractions) {
     optimizeResult.textContent = oxygenFeasible
       ? 'No mixture satisfies the selected limits for max gas density and max END.'
@@ -1050,23 +1094,22 @@ document.querySelector('#optimize-form').addEventListener('submit', event => {
   }
   technicalParameters.includeHydrogen = fractions[3] > 0;
   updateHydrogenControls();
-  Object.values(inputs).forEach((input, index) => {
+  gasInputs.forEach((input, index) => {
     input.value = format(roundGas(fractions[index] * scale));
   });
   render();
   optimizeDialog.close();
-  const settingsDialog = document.querySelector('#mobile-settings-dialog');
-  if (settingsDialog.open) settingsDialog.close();
+  if (mobileSettingsDialog.open) mobileSettingsDialog.close();
 });
 
 if (location.hash) restoreSharedState();
 else render();
-window.addEventListener('hashchange', restoreSharedState);
+globalThis.addEventListener('hashchange', restoreSharedState);
 
+// Information dialogs and Markdown rendering
 const informationDialog = document.querySelector('#information');
 const informationTitle = document.querySelector('#information-title');
 const informationContent = document.querySelector('#information-content');
-const closeInformationButton = informationDialog.querySelector('.close-button');
 let informationRequest = 0;
 
 // Format numeric substitutions compactly, retaining nonzero values in scientific notation.
@@ -1096,9 +1139,9 @@ function informationValues(state) {
     return depth.toFixed(1) + ' ' + unit;
   };
   const narcoticLimit = state.airNarcoticFraction * (1 + state.endMeters / 10);
-  const oxygenFraction = (preservePrecision = false) => Number.isInteger(state.oxygenFraction)
+  const oxygenFraction = Number.isInteger(state.oxygenFraction)
     ? state.oxygenFraction.toFixed(2)
-    : n(state.oxygenFraction, preservePrecision);
+    : precise(state.oxygenFraction);
 
   return {
     valid: true,
@@ -1107,11 +1150,11 @@ function informationValues(state) {
     surfacePressure: pressure.toFixed(2),
     modSurfacePressure: pressure.toFixed(2),
     modDepthPerBar: n(depthIncrement),
-    modOxygenFraction: oxygenFraction(true),
+    modOxygenFraction: oxygenFraction,
     modMaxPpo2: n(parameters.maxPpo2),
     modDecoPpo2: n(parameters.decoPpo2),
     depthPerBar: n(depthIncrement),
-    oxygenFraction: oxygenFraction(true),
+    oxygenFraction,
     nitrogenFraction: precise(fractions[1]),
     heliumFraction: precise(fractions[2]),
     hydrogenFraction: precise(fractions[3]),
@@ -1253,7 +1296,7 @@ async function loadInformation(topic, state, content, dialog) {
       ],
       throwOnError: false,
     });
-  } catch (error) {
+  } catch {
     if (request === informationRequest && dialog.open) {
       content.textContent = 'Information could not be loaded. Check information.md and try again.';
     }
@@ -1276,12 +1319,15 @@ document.querySelectorAll('.info-button:not([data-depth-chart])').forEach((butto
     else openInformation(button);
   });
 });
-closeInformationButton.addEventListener('click', () => informationDialog.close());
 
-document.querySelectorAll('[data-footer-dialog]').forEach((button) => {
-  const dialog = document.getElementById(button.dataset.footerDialog);
+document.querySelectorAll('[data-open-dialog]').forEach(button => {
+  const dialog = document.getElementById(button.getAttribute('aria-controls'));
   button.addEventListener('click', () => dialog.showModal());
-  dialog.querySelector('.close-button').addEventListener('click', () => dialog.close());
+});
+
+document.querySelectorAll('dialog .close-button').forEach(button => {
+  const dialog = button.closest('dialog');
+  button.addEventListener('click', () => dialog.close(button.value || undefined));
 });
 
 const donationAddress = document.querySelector('#donation-address');
@@ -1300,7 +1346,7 @@ donationAddress.addEventListener('click', async () => {
 
 // Move the existing controls into mobile panels and restore their original positions on desktop.
 const mobilePanels = [
-  { element: document.querySelector('.settings-column'), destination: document.querySelector('#mobile-settings-dialog') },
+  { element: document.querySelector('.settings-column'), destination: mobileSettingsDialog },
   { element: document.querySelector('.site-footer'), destination: document.querySelector('#mobile-site-dialog') },
   { element: document.querySelector('.safe-envelope'), destination: document.querySelector('#mobile-envelope') },
 ];
@@ -1327,43 +1373,47 @@ mobileLayout.addEventListener('change', arrangeMobileLayout);
 arrangeMobileLayout();
 
 // Center short desktop information dialogs above the footer, letting taller dialogs use the full viewport.
-const desktopPage = document.querySelector('main');
 const desktopFooter = document.querySelector('.site-footer');
-const desktopInformationDialogs = desktopPage.querySelectorAll('#information, #depth-chart-dialog, #about-dialog, #disclaimer-dialog, #privacy-dialog, #contact-dialog, #donate-dialog, #optimize-dialog');
+const desktopInformationDialogs = page.querySelectorAll('[data-page-dialog]');
 function updateDesktopDialogArea() {
   if (mobileLayout.matches) return;
   const viewportHeight = document.documentElement.clientHeight;
   const unusedHeight = Math.max(0, Math.min(viewportHeight - 32, viewportHeight - desktopFooter.getBoundingClientRect().bottom));
-  desktopPage.style.setProperty('--desktop-dialog-bottom', unusedHeight + 'px');
+  page.style.setProperty('--desktop-dialog-bottom', unusedHeight + 'px');
   desktopInformationDialogs.forEach((dialog) => {
     if (dialog.open) dialog.style.setProperty('--desktop-dialog-height', dialog.getBoundingClientRect().height + 'px');
   });
 }
 const desktopAreaObserver = new ResizeObserver(updateDesktopDialogArea);
-[desktopPage, desktopFooter, desktopPage.querySelector('header'), desktopPage.querySelector('.presets'), desktopPage.querySelector('.workspace')]
+[page, desktopFooter, page.querySelector('header'), page.querySelector('.presets'), page.querySelector('.workspace')]
   .forEach((element) => desktopAreaObserver.observe(element));
 desktopInformationDialogs.forEach((dialog) => desktopAreaObserver.observe(dialog));
-window.addEventListener('resize', updateDesktopDialogArea);
-window.addEventListener('scroll', updateDesktopDialogArea, { passive: true });
+globalThis.addEventListener('resize', updateDesktopDialogArea);
+globalThis.addEventListener('scroll', updateDesktopDialogArea, { passive: true });
 mobileLayout.addEventListener('change', updateDesktopDialogArea);
 updateDesktopDialogArea();
 
 const mobileEnvelope = document.querySelector('#mobile-envelope');
 new ResizeObserver(() => {
-  document.querySelector('main').style.setProperty('--mobile-envelope-height', mobileEnvelope.offsetHeight + 'px');
+  page.style.setProperty('--mobile-envelope-height', mobileEnvelope.offsetHeight + 'px');
 }).observe(mobileEnvelope);
-
-document.querySelectorAll('[data-mobile-dialog]').forEach((button) => {
-  const dialog = document.getElementById(button.dataset.mobileDialog);
-  button.addEventListener('click', () => dialog.showModal());
-  dialog.querySelector('.close-button').addEventListener('click', () => dialog.close());
-});
 
 // The result charts use the same pressure and gas properties as the result cards.
 const depthChartDialog = document.querySelector('#depth-chart-dialog');
 const depthChartPlot = document.querySelector('#depth-chart-plot');
 const depthChartSlider = document.querySelector('#depth-chart-slider');
 const depthChartLegend = document.querySelector('#depth-chart-legend');
+const chartValue = document.querySelector('#depth-chart-value');
+const chartDepth = document.querySelector('#depth-chart-depth');
+const chartNote = document.querySelector('#depth-chart-note');
+const chartTitle = document.querySelector('#depth-chart-title');
+const chartTitles = {
+  oxygen: 'Oxygen partial pressure',
+  narcosis: 'Equivalent narcotic depth',
+  density: 'Gas density',
+  envelope: 'Overall envelope',
+  dalton: 'Dalton’s law',
+};
 const depthChartBounds = { left: 32, right: 339, top: 24, bottom: 216 };
 let activeDepthChart = null;
 
@@ -1445,6 +1495,56 @@ function chartBackground(model, y) {
     + band(danger, maximum, 'danger', '↑ CO₂ retention');
 }
 
+const chartGuide = `<line id="depth-chart-guide" class="depth-chart-crosshair" y1="${depthChartBounds.top}" y2="${depthChartBounds.bottom}"/>`;
+
+function curveMarker(index, color) {
+  return `<circle id="multi-curve-marker-${index}" r="4" fill="${color}" stroke="#fff" stroke-width="1.4"/>`;
+}
+
+function depthGridLine(position) {
+  const { top, bottom } = depthChartBounds;
+  return `<line class="depth-chart-grid" x1="${position}" x2="${position}" y1="${top}" y2="${bottom}"/>`;
+}
+
+function depthTick(position, depth) {
+  return `<text class="depth-chart-tick" x="${position}" y="${depthChartBounds.bottom + 17}" text-anchor="middle">${chartNumber(depth, 1)}</text>`;
+}
+
+function depthAxisLabel(unit) {
+  const { left, right } = depthChartBounds;
+  return `<text class="depth-chart-axis-label" x="${(left + right) / 2}" y="246" text-anchor="middle">Depth (${unit})</text>`;
+}
+
+function chartAxes(valueTicks, y, depthTicks, x, label, unit) {
+  const { left, right, top, bottom } = depthChartBounds;
+  return [
+    ...valueTicks.map(value => `<line class="depth-chart-grid" x1="${left}" x2="${right}" y1="${y(value)}" y2="${y(value)}"/>
+      <text class="depth-chart-tick" x="${left - 5}" y="${y(value) + 4}" text-anchor="end">${chartNumber(value, 1)}</text>`),
+    ...depthTicks.map(depth => depthGridLine(x(depth)) + depthTick(x(depth), depth)),
+    `<path class="depth-chart-axis" fill="none" d="M${left} ${top}V${bottom}H${right}"/>`,
+    `<text class="depth-chart-axis-label" x="${left}" y="13">${label}</text>`,
+    depthAxisLabel(unit),
+  ].join('');
+}
+
+function curvePoints(curve, x, y, maximum, segments) {
+  return Array.from({ length: segments + 1 }, (_, index) => {
+    const depth = maximum * index / segments;
+    return `${x(depth).toFixed(2)},${y(curve.valueAt(depth)).toFixed(2)}`;
+  }).join(' ');
+}
+
+function activateChart(chart, selectedDepth, label, note = '') {
+  document.querySelector('#depth-chart-value-label').textContent = label;
+  chartNote.textContent = note;
+  chartNote.hidden = !note;
+  activeDepthChart = chart;
+  depthChartSlider.max = String(chart.maximum);
+  depthChartSlider.value = String(Number.isFinite(selectedDepth) ? Math.min(selectedDepth, chart.maximum) : 0);
+  updateDepthChartSelection();
+  return true;
+}
+
 function drawDepthChart(model, state, selectedDepth) {
   const { left, right, top, bottom } = depthChartBounds;
   const depthUnit = state.imperial ? 'ft' : 'm';
@@ -1459,22 +1559,14 @@ function drawDepthChart(model, state, selectedDepth) {
     : Array.from({ length: 5 }, (_, index) => maximum * index / 4);
   const x = (depth) => left + depth / maxDepth * (right - left);
   const y = (value) => bottom - value / maximum * (bottom - top);
-  const points = Array.from({ length: 81 }, (_, index) => {
-    const depth = maxDepth * index / 80;
-    return x(depth).toFixed(2) + ',' + y(model.valueAt(depth)).toFixed(2);
-  }).join(' ');
-
+  const points = curvePoints(model, x, y, maxDepth, 80);
   depthChartPlot.setAttribute('aria-label', model.label + ' (' + model.unit + ') versus depth (' + depthUnit + ')');
   depthChartPlot.innerHTML = [
     '<title>' + model.label + ' versus depth</title>',
     chartBackground(model, y),
-    ...valueTicks.map((value) => '<line class="depth-chart-grid" x1="' + left + '" x2="' + right + '" y1="' + y(value) + '" y2="' + y(value) + '"/><text class="depth-chart-tick" x="' + (left - 5) + '" y="' + (y(value) + 4) + '" text-anchor="end">' + chartNumber(value, 1) + '</text>'),
-    ...depthTicks.map((depth) => '<line class="depth-chart-grid" x1="' + x(depth) + '" x2="' + x(depth) + '" y1="' + top + '" y2="' + bottom + '"/><text class="depth-chart-tick" x="' + x(depth) + '" y="' + (bottom + 17) + '" text-anchor="middle">' + chartNumber(depth, 1) + '</text>'),
-    '<path class="depth-chart-axis" fill="none" d="M' + left + ' ' + top + 'V' + bottom + 'H' + right + '"/>',
-    '<text class="depth-chart-axis-label" x="' + left + '" y="13">' + model.label + ' (' + model.unit + ')</text>',
-    '<text class="depth-chart-axis-label" x="' + ((left + right) / 2) + '" y="246" text-anchor="middle">Depth (' + depthUnit + ')</text>',
+    chartAxes(valueTicks, y, depthTicks, x, model.label + ' (' + model.unit + ')', depthUnit),
     '<polyline class="depth-chart-curve" points="' + points + '"/>',
-    '<line id="depth-chart-guide" class="depth-chart-crosshair" y1="' + top + '" y2="' + bottom + '"/>',
+    chartGuide,
     '<circle id="depth-chart-marker" r="5" fill="#277b9c" stroke="#fff" stroke-width="2"/>',
   ].join('');
   for (const zone of depthChartPlot.querySelectorAll('g')) {
@@ -1490,15 +1582,7 @@ function drawDepthChart(model, state, selectedDepth) {
   };
   depthChartLegend.textContent = references[model.kind];
   depthChartLegend.hidden = !references[model.kind];
-  document.querySelector('#depth-chart-value-label').textContent = model.label;
-  const note = document.querySelector('#depth-chart-note');
-  note.textContent = model.note || '';
-  note.hidden = !model.note;
-  activeDepthChart = { model, depthUnit, maximum: maxDepth, x, y };
-  depthChartSlider.max = String(maxDepth);
-  depthChartSlider.value = String(Number.isFinite(selectedDepth) ? Math.min(selectedDepth, maxDepth) : 0);
-  updateDepthChartSelection();
-  return true;
+  return activateChart({ model, depthUnit, maximum: maxDepth, x, y }, selectedDepth, model.label, model.note);
 }
 
 // Overlay the physical curves using fixed, separate scales. The displayed depth range
@@ -1552,34 +1636,26 @@ function drawEnvelopeChart(state) {
     `<defs><clipPath id="envelope-chart-clip"><rect x="${left}" y="${top}" width="${right - left}" height="${height}"/></clipPath></defs>`,
     `<rect x="${left}" y="${top}" width="${right - left}" height="${height}" fill="#f7fafb"/>`,
     workingShade, decoShade,
-    ...depthTicks.map((depth) => `<line class="depth-chart-grid" x1="${x(depth)}" x2="${x(depth)}" y1="${top}" y2="${bottom}"/>`),
+    ...depthTicks.map(depth => depthGridLine(x(depth))),
     `<path class="depth-chart-axis" fill="none" d="M${left} ${bottom}H${right}"/>`,
     ...curves.flatMap((curve) => curve.limits.filter((limit) => limit >= 0 && limit <= curve.maximum).map((limit) => `<line x1="${left}" x2="${right}" y1="${curve.y(limit)}" y2="${curve.y(limit)}" stroke="${curve.color}" stroke-width="1.5" stroke-dasharray="4 3"/>`)),
     hasWorkingRange ? boundary(minDepth, '#173b46') + boundary(workingMaximum, '#173b46') : '',
     hasDecoRange && (!hasWorkingRange || decoMaximum > workingMaximum) ? boundary(decoMaximum, '#216346') : '',
     !state.technical && recreationalLimit <= maxDepth ? `<line x1="${x(recreationalLimit)}" x2="${x(recreationalLimit)}" y1="${top}" y2="${bottom}" stroke="#7955a6" stroke-width="1.5" stroke-dasharray="4 3"/>` : '',
     `<g clip-path="url(#envelope-chart-clip)">${curves.map((curve, index) => {
-      const points = Array.from({ length: 161 }, (_, i) => {
-        const depth = maxDepth * i / 160;
-        return `${x(depth).toFixed(2)},${curve.y(curve.valueAt(depth)).toFixed(2)}`;
-      }).join(' ');
-      return `<polyline fill="none" stroke="${curve.color}" stroke-width="2.3" stroke-linejoin="round" points="${points}"/><circle id="multi-curve-marker-${index}" r="4" fill="${curve.color}" stroke="#fff" stroke-width="1.4"/>`;
+      const points = curvePoints(curve, x, curve.y, maxDepth, 160);
+      return `<polyline fill="none" stroke="${curve.color}" stroke-width="2.3" stroke-linejoin="round" points="${points}"/>${curveMarker(index, curve.color)}`;
     }).join('')}</g>`,
-    ...depthTicks.map((depth) => `<text class="depth-chart-tick" x="${x(depth)}" y="${bottom + 17}" text-anchor="middle">${chartNumber(depth, 1)}</text>`),
-    `<text class="depth-chart-axis-label" x="${(left + right) / 2}" y="246" text-anchor="middle">Depth (${depthUnit})</text>`,
-    `<line id="depth-chart-guide" class="depth-chart-crosshair" y1="${top}" y2="${bottom}"/>`,
+    ...depthTicks.map(depth => depthTick(x(depth), depth)),
+    depthAxisLabel(depthUnit),
+    chartGuide,
   ].join('');
 
   renderCurveLegend(curves);
-  document.querySelector('#depth-chart-value-label').textContent = 'Selected limits';
-  const note = document.querySelector('#depth-chart-note');
-  note.textContent = '';
-  note.hidden = true;
-  activeDepthChart = { kind: 'envelope', depthUnit, maximum: maxDepth, x, curves, minDepth, workingMaximum, decoMaximum };
-  depthChartSlider.max = String(maxDepth);
-  depthChartSlider.value = String(hasWorkingRange ? workingMaximum : hasDecoRange ? decoMaximum : 0);
-  updateEnvelopeChartSelection();
-  return true;
+  const selected = hasWorkingRange ? workingMaximum : hasDecoRange ? decoMaximum : 0;
+  return activateChart({
+    kind: 'envelope', depthUnit, maximum: maxDepth, x, curves, minDepth, workingMaximum, decoMaximum,
+  }, selected, 'Selected limits');
 }
 
 function renderCurveLegend(curves) {
@@ -1601,10 +1677,7 @@ function renderCurveLegend(curves) {
   depthChartLegend.hidden = false;
 }
 
-function updateCurveSelection(curves, depth, position, y, formatValue) {
-  const guide = document.querySelector('#depth-chart-guide');
-  guide.setAttribute('x1', position);
-  guide.setAttribute('x2', position);
+function updateCurveSelection({ curves, y }, depth, position) {
   let highest = depthChartBounds.bottom;
   curves.forEach((curve, index) => {
     const value = curve.valueAt(depth);
@@ -1615,30 +1688,33 @@ function updateCurveSelection(curves, depth, position, y, formatValue) {
     marker.setAttribute('cy', height);
     marker.style.display = visible ? '' : 'none';
     if (visible) highest = Math.min(highest, height);
-    curve.legendValue.textContent = formatValue(value, curve);
+    curve.legendValue.textContent = chartNumber(value, curve.kind === 'narcosis' ? 1 : 2) + ' ' + curve.unit;
     if (curve.kind) colorChartReadout(curve.legendValue, curve, value);
   });
   return highest;
 }
 
-function updateEnvelopeChartSelection() {
-  const { x, y, curves, depthUnit, minDepth, workingMaximum, decoMaximum } = activeDepthChart;
-  const depth = Number(depthChartSlider.value);
-  const position = x(depth);
-  const highest = updateCurveSelection(curves, depth, position, y, (value, curve) => chartNumber(value, curve.kind === 'narcosis' ? 1 : 2) + ' ' + curve.unit);
-  document.querySelector('#depth-chart-guide').setAttribute('y1', highest);
-  const depthText = chartNumber(depth, 1) + ' ' + depthUnit;
-  document.querySelector('#depth-chart-depth').textContent = depthText;
+function updateEnvelopeStatus({ minDepth, workingMaximum, decoMaximum }, depth) {
   const withinRange = (maximum) => Number.isFinite(minDepth) && Number.isFinite(maximum) && depth >= minDepth && depth <= maximum;
   const working = withinRange(workingMaximum);
   const deco = !working && withinRange(decoMaximum);
-  const output = document.querySelector('#depth-chart-value');
-  output.textContent = working ? 'Within envelope' : deco ? 'Deco only' : 'Outside envelope';
-  output.classList.remove('chart-warning', 'chart-danger');
-  output.classList.toggle('chart-within', working);
-  output.classList.toggle('chart-deco', deco);
-  output.classList.toggle('chart-outside', !working && !deco);
-  depthChartSlider.setAttribute('aria-valuetext', depthText);
+  chartValue.textContent = working ? 'Within envelope' : deco ? 'Deco only' : 'Outside envelope';
+  chartValue.classList.remove('chart-warning', 'chart-danger');
+  chartValue.classList.toggle('chart-within', working);
+  chartValue.classList.toggle('chart-deco', deco);
+  chartValue.classList.toggle('chart-outside', !working && !deco);
+}
+
+const chartGasStyles = [
+  { label: 'Oxygen', color: '#248759' },
+  { label: 'Nitrogen', color: '#277b9c' },
+  { label: 'Helium', color: '#a96d14' },
+  { label: 'Hydrogen', color: '#805bad' },
+];
+
+function chartGases(state) {
+  const count = state.hydrogenMode ? 4 : state.technical ? 3 : 2;
+  return chartGasStyles.slice(0, count).map((gas, index) => ({ ...gas, fraction: state.fractions[index] }));
 }
 
 // Dalton’s law: the partial pressures of the fixed mixture add up to ambient pressure.
@@ -1651,102 +1727,71 @@ function drawGasPressureChart(state) {
   const maxPressure = Math.ceil(pressureAt(maxDepth));
   const x = (depth) => left + depth / maxDepth * (right - left);
   const y = (pressure) => bottom - pressure / maxPressure * (bottom - top);
-  const gasNames = ['Oxygen', 'Nitrogen', 'Helium', 'Hydrogen'];
-  const colors = ['#248759', '#277b9c', '#a96d14', '#805bad'];
-  const curves = state.fractions.flatMap((fraction, index) => {
-    if (index === 2 && !state.technical || index === 3 && !state.hydrogenMode) return [];
-    return [{ label: gasNames[index], color: colors[index], valueAt: (depth) => fraction * pressureAt(depth) }];
-  });
+  const curves = chartGases(state).map(({ label, color, fraction }) => ({
+    label, color, unit: 'bar', valueAt: depth => fraction * pressureAt(depth),
+  }));
   depthChartPlot.setAttribute('aria-label', 'Gas partial pressures and ambient pressure in bar versus depth (' + depthUnit + ')');
   depthChartPlot.innerHTML = [
     '<title>Dalton’s law</title>',
-    ...chartDepthTicks(maxPressure).map((pressure) => `<line class="depth-chart-grid" x1="${left}" x2="${right}" y1="${y(pressure)}" y2="${y(pressure)}"/><text class="depth-chart-tick" x="${left - 5}" y="${y(pressure) + 4}" text-anchor="end">${chartNumber(pressure, 1)}</text>`),
-    ...chartDepthTicks(maxDepth).map((depth) => `<line class="depth-chart-grid" x1="${x(depth)}" x2="${x(depth)}" y1="${top}" y2="${bottom}"/><text class="depth-chart-tick" x="${x(depth)}" y="${bottom + 17}" text-anchor="middle">${chartNumber(depth, 1)}</text>`),
-    `<path class="depth-chart-axis" fill="none" d="M${left} ${top}V${bottom}H${right}"/>`,
-    `<text class="depth-chart-axis-label" x="${left}" y="13">Partial pressure (bar)</text>`,
-    `<text class="depth-chart-axis-label" x="${(left + right) / 2}" y="246" text-anchor="middle">Depth (${depthUnit})</text>`,
-    ...curves.map((curve, index) => `<line x1="${left}" y1="${y(curve.valueAt(0))}" x2="${right}" y2="${y(curve.valueAt(maxDepth))}" stroke="${curve.color}" stroke-width="2.5"/><circle id="multi-curve-marker-${index}" r="4" fill="${curve.color}" stroke="#fff" stroke-width="1.4"/>`),
+    chartAxes(chartDepthTicks(maxPressure), y, chartDepthTicks(maxDepth), x, 'Partial pressure (bar)', depthUnit),
+    ...curves.map((curve, index) => `<line x1="${left}" y1="${y(curve.valueAt(0))}" x2="${right}" y2="${y(curve.valueAt(maxDepth))}" stroke="${curve.color}" stroke-width="2.5"/>${curveMarker(index, curve.color)}`),
     `<line x1="${left}" y1="${y(pressureAt(0))}" x2="${right}" y2="${y(pressureAt(maxDepth))}" stroke="#52717c" stroke-width="1.5" stroke-dasharray="5 3"/>`,
-    `<line id="depth-chart-guide" class="depth-chart-crosshair" y1="${top}" y2="${bottom}"/>`,
+    chartGuide,
     '<circle id="dalton-ambient-marker" r="4" fill="#52717c" stroke="#fff" stroke-width="1.4"/>',
   ].join('');
   renderCurveLegend(curves);
-  document.querySelector('#depth-chart-value-label').textContent = 'Ambient pressure';
-  const note = document.querySelector('#depth-chart-note');
-  note.textContent = '';
-  note.hidden = true;
-  activeDepthChart = { kind: 'dalton', depthUnit, maximum: maxDepth, x, y, curves, pressureAt };
-  depthChartSlider.max = String(maxDepth);
-  depthChartSlider.value = String(Math.min(10 / unitFactor, maxDepth));
-  updateGasPressureSelection();
-  return true;
-}
-
-function updateGasPressureSelection() {
-  const { x, y, curves, depthUnit, pressureAt } = activeDepthChart;
-  const depth = Number(depthChartSlider.value);
-  const position = x(depth);
-  updateCurveSelection(curves, depth, position, y, (value) => chartNumber(value, 2) + ' bar');
-  const ambient = pressureAt(depth);
-  const marker = document.querySelector('#dalton-ambient-marker');
-  marker.setAttribute('cx', position);
-  marker.setAttribute('cy', y(ambient));
-  document.querySelector('#depth-chart-guide').setAttribute('y1', y(ambient));
-  const depthText = chartNumber(depth, 1) + ' ' + depthUnit;
-  document.querySelector('#depth-chart-depth').textContent = depthText;
-  const output = document.querySelector('#depth-chart-value');
-  output.textContent = chartNumber(ambient, 2) + ' bar';
-  output.classList.remove('chart-within', 'chart-outside', 'chart-deco', 'chart-warning', 'chart-danger');
-  depthChartSlider.setAttribute('aria-valuetext', depthText);
+  return activateChart({
+    kind: 'dalton', depthUnit, maximum: maxDepth, x, y, curves, pressureAt,
+  }, 10 / unitFactor, 'Ambient pressure');
 }
 
 function colorChartReadout(valueOutput, model, value) {
   const measured = Number(value.toPrecision(12));
   const danger = measured < (model.minimum ?? 0) || measured > Number(model.danger.toPrecision(12));
   const elevated = !danger && measured > model.caution;
-  valueOutput.classList.remove('chart-within', 'chart-outside');
-  valueOutput.classList.remove('chart-deco');
+  valueOutput.classList.remove('chart-within', 'chart-outside', 'chart-deco');
   valueOutput.classList.toggle('chart-warning', elevated);
   valueOutput.classList.toggle('chart-danger', danger);
 }
 
 function updateDepthChartSelection() {
   if (!activeDepthChart) return;
-  if (activeDepthChart.kind === 'dalton') {
-    updateGasPressureSelection();
-    return;
-  }
-  if (activeDepthChart.kind === 'envelope') {
-    updateEnvelopeChartSelection();
-    return;
-  }
-  const { model, depthUnit, x, y } = activeDepthChart;
+  const { kind, model, x, y, pressureAt, depthUnit } = activeDepthChart;
   const depth = Number(depthChartSlider.value);
-  const value = model.valueAt(depth);
   const position = x(depth);
-  const height = y(value);
   const guide = document.querySelector('#depth-chart-guide');
   guide.setAttribute('x1', position);
   guide.setAttribute('x2', position);
-  guide.setAttribute('y1', height);
-  const marker = document.querySelector('#depth-chart-marker');
+  chartDepth.textContent = chartNumber(depth, 1) + ' ' + depthUnit;
+  depthChartSlider.setAttribute('aria-valuetext', chartDepth.textContent);
+
+  if (kind === 'envelope') {
+    const highest = updateCurveSelection(activeDepthChart, depth, position);
+    guide.setAttribute('y1', highest);
+    updateEnvelopeStatus(activeDepthChart, depth);
+    return;
+  }
+
+  const dalton = kind === 'dalton';
+  const value = dalton ? pressureAt(depth) : model.valueAt(depth);
+  const marker = document.querySelector(dalton ? '#dalton-ambient-marker' : '#depth-chart-marker');
   marker.setAttribute('cx', position);
-  marker.setAttribute('cy', height);
-  const depthText = chartNumber(depth, 1) + ' ' + depthUnit;
-  document.querySelector('#depth-chart-depth').textContent = depthText;
-  const valueOutput = document.querySelector('#depth-chart-value');
-  valueOutput.textContent = chartNumber(value, model.unit === 'bar' || model.unit === 'g/L' ? 2 : 1) + ' ' + model.unit;
-  colorChartReadout(valueOutput, model, value);
-  depthChartSlider.setAttribute('aria-valuetext', depthText);
+  marker.setAttribute('cy', y(value));
+  guide.setAttribute('y1', y(value));
+  if (dalton) {
+    updateCurveSelection(activeDepthChart, depth, position);
+    chartValue.textContent = chartNumber(value) + ' bar';
+    chartValue.classList.remove('chart-within', 'chart-outside', 'chart-deco', 'chart-warning', 'chart-danger');
+  } else {
+    chartValue.textContent = chartNumber(value, model.kind === 'narcosis' ? 1 : 2) + ' ' + model.unit;
+    colorChartReadout(chartValue, model, value);
+  }
 }
 
 function showChartComposition(state) {
   const boxes = document.querySelector('#depth-chart-gas-values');
   boxes.replaceChildren();
-  const gasNames = ['Oxygen', 'Nitrogen', 'Helium', 'Hydrogen'];
-  state.fractions.forEach((fraction, index) => {
-    if (index === 2 && !state.technical || index === 3 && !state.hydrogenMode) return;
-    const name = gasNames[index];
+  chartGases(state).forEach(({ label: name, fraction }) => {
     const gas = name.toLowerCase();
     const percentage = format(fraction * 100);
     const box = document.createElement('div');
@@ -1769,7 +1814,7 @@ let displayedChartButton = null;
 function arrangeDepthChartDialog() {
   if (!displayedChartButton || !depthChartDialog.open) return;
   const kind = displayedChartButton.dataset.depthChart;
-  const graphTitle = { oxygen: 'Oxygen partial pressure', narcosis: 'Equivalent narcotic depth', density: 'Gas density', envelope: 'Overall envelope', dalton: 'Dalton’s law' }[kind];
+  const graphTitle = chartTitles[kind];
   const topic = kind === 'dalton' ? graphTitle : displayedChartButton.closest('.result')?.querySelector('.info-button')?.dataset.info;
   const combined = Boolean(topic);
   const chartColumn = depthChartDialog.querySelector('.depth-chart-column');
@@ -1777,7 +1822,7 @@ function arrangeDepthChartDialog() {
   else chartColumn.before(depthChartInformation);
   depthChartDialog.classList.toggle('combined-depth-chart', combined);
   depthChartDialog.classList.toggle('compact-calculation', combined);
-  document.querySelector('#depth-chart-title').textContent = combined && !mobileLayout.matches ? topic : graphTitle;
+  chartTitle.textContent = combined && !mobileLayout.matches ? topic : graphTitle;
   depthChartInformation.hidden = !combined;
   if (combined) {
     depthChartInformation.scrollTop = 0;
@@ -1790,12 +1835,11 @@ mobileLayout.addEventListener('change', arrangeDepthChartDialog);
 function openDepthChart(button) {
   if (depthChartDialog.open) return;
   const kind = button.dataset.depthChart;
-  const state = kind === 'dalton' ? calculationState : depthChartState;
+  const state = kind !== 'dalton' && calculationState?.outOfRange ? null : calculationState;
   displayedChartButton = button;
-  document.querySelector('#depth-chart-title').textContent = { oxygen: 'Oxygen partial pressure', narcosis: 'Equivalent narcotic depth', density: 'Gas density', envelope: 'Overall envelope', dalton: 'Dalton’s law' }[kind];
+  chartTitle.textContent = chartTitles[kind];
   depthChartDialog.classList.toggle('envelope-chart', kind === 'envelope');
   depthChartDialog.classList.toggle('dalton-chart', kind === 'dalton');
-  depthChartPlot.setAttribute('viewBox', '0 0 360 252');
   activeDepthChart = null;
   let drawn = false;
   if (state) {
@@ -1810,9 +1854,8 @@ function openDepthChart(button) {
   document.querySelector('#depth-chart-content').hidden = !drawn;
   document.querySelector('#depth-chart-empty').hidden = drawn;
   if (drawn && button.title) {
-    const note = document.querySelector('#depth-chart-note');
-    note.textContent = ('Calculated depth: ' + button.title + '. ' + note.textContent).trim();
-    note.hidden = false;
+    chartNote.textContent = ('Calculated depth: ' + button.title + '. ' + chartNote.textContent).trim();
+    chartNote.hidden = false;
   }
   depthChartDialog.showModal();
   depthChartDialog.scrollTop = 0;
@@ -1822,7 +1865,6 @@ function openDepthChart(button) {
 document.querySelectorAll('[data-depth-chart]').forEach((button) => {
   button.addEventListener('click', () => openDepthChart(button));
 });
-depthChartDialog.querySelector('.close-button').addEventListener('click', () => depthChartDialog.close());
 depthChartSlider.addEventListener('input', updateDepthChartSelection);
 function selectChartDepth(event) {
   if (!activeDepthChart) return;
