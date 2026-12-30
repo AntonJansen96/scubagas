@@ -257,7 +257,7 @@ a { color: #17668a; }
 }
 #depth-chart-dialog { width: min(560px, calc(100% - 32px)); padding: 18px; }
 @media (min-width: 1051px) {
-  :is(#information, #depth-chart-dialog, #about-dialog, #disclaimer-dialog, #privacy-dialog, #contact-dialog, #donate-dialog) { inset: 0 0 var(--desktop-dialog-bottom, 0px); max-height: calc(100% - var(--desktop-dialog-bottom, 0px) - 32px); }
+  :is(#information, #depth-chart-dialog, #about-dialog, #disclaimer-dialog, #privacy-dialog, #contact-dialog, #donate-dialog) { inset: max(16px, calc((100% - var(--desktop-dialog-bottom, 0px) - var(--desktop-dialog-height, 0px)) / 2)) 0 auto; margin-block: 0; max-height: calc(100% - 32px); }
   #depth-chart-dialog.combined-depth-chart[open] { width: min(1120px, calc(100% - 32px)); padding: 22px; display: flex; flex-direction: column; overflow: hidden; }
   #depth-chart-dialog.combined-depth-chart:is(.envelope-chart, .dalton-chart)[open] { width: min(980px, calc(100% - 32px)); }
   #depth-chart-dialog.combined-depth-chart.envelope-chart #depth-chart-plot { max-height: clamp(210px, calc(100dvh - 380px), 390px); }

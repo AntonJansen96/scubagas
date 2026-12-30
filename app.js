@@ -1247,18 +1247,23 @@ function arrangeMobileLayout() {
 mobileLayout.addEventListener('change', arrangeMobileLayout);
 arrangeMobileLayout();
 
-// Center desktop information dialogs within the visible page content, ending at the footer.
+// Center short desktop information dialogs above the footer, letting taller dialogs use the full viewport.
 const desktopPage = document.querySelector('main');
 const desktopFooter = document.querySelector('.site-footer');
+const desktopInformationDialogs = desktopPage.querySelectorAll('#information, #depth-chart-dialog, #about-dialog, #disclaimer-dialog, #privacy-dialog, #contact-dialog, #donate-dialog');
 function updateDesktopDialogArea() {
   if (mobileLayout.matches) return;
   const viewportHeight = document.documentElement.clientHeight;
   const unusedHeight = Math.max(0, Math.min(viewportHeight - 32, viewportHeight - desktopFooter.getBoundingClientRect().bottom));
   desktopPage.style.setProperty('--desktop-dialog-bottom', unusedHeight + 'px');
+  desktopInformationDialogs.forEach((dialog) => {
+    if (dialog.open) dialog.style.setProperty('--desktop-dialog-height', dialog.getBoundingClientRect().height + 'px');
+  });
 }
 const desktopAreaObserver = new ResizeObserver(updateDesktopDialogArea);
 [desktopPage, desktopFooter, desktopPage.querySelector('header'), desktopPage.querySelector('.presets'), desktopPage.querySelector('.workspace')]
   .forEach((element) => desktopAreaObserver.observe(element));
+desktopInformationDialogs.forEach((dialog) => desktopAreaObserver.observe(dialog));
 window.addEventListener('resize', updateDesktopDialogArea);
 window.addEventListener('scroll', updateDesktopDialogArea, { passive: true });
 mobileLayout.addEventListener('change', updateDesktopDialogArea);
@@ -1590,8 +1595,8 @@ function drawGasPressureChart(state) {
   renderCurveLegend(curves);
   document.querySelector('#depth-chart-value-label').textContent = 'Ambient pressure';
   const note = document.querySelector('#depth-chart-note');
-  note.textContent = 'Partial pressure = gas fraction × ambient pressure. The dashed line is ambient pressure, equal to the sum of all partial pressures.';
-  note.hidden = false;
+  note.textContent = '';
+  note.hidden = true;
   activeDepthChart = { kind: 'dalton', depthUnit, maximum: maxDepth, x, y, curves, pressureAt };
   depthChartSlider.max = String(maxDepth);
   depthChartSlider.value = String(Math.min(10 / unitFactor, maxDepth));
