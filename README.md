@@ -64,6 +64,8 @@ Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). No installation or build 
 
 Run `python3 dev-tools/server.py` instead of the static server above to enable the information editor at [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Open any information dialog and click the pencil next to its close button. Edit the raw Markdown, including equations and placeholders, then click Save to update that topic in `information.md` and immediately see the rendered result. The editor is injected by the loopback-only development server. Static hosting serves the regular calculator interface.
 
+The development server also supports an experimental real-gas density model. See [CoolProp development setup](dev-tools/coolprop/README.md) for installation and usage.
+
 Run the desktop and mobile regression checks with Deno and Chrome installed:
 
 ```sh
@@ -138,7 +140,7 @@ Copy the browser address to share the valid mixture, dive mode, units, water typ
 | `app.js` | Calculations, input handling, rendering and URL state |
 | `information.md` | Explanations, formulas and source references |
 | `vendor/katex/` | Locally bundled KaTeX for rendering equations |
-| `dev-tools/` | Local development server and information editor |
+| `dev-tools/` | Local development server, information editor and CoolProp integration |
 | `tests/regression.js` | Desktop and mobile regression checks |
 | `docs/screenshots/` | Calculator screenshots for this README |
 | `docs/social-preview.png` | GitHub social preview image |
