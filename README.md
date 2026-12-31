@@ -36,18 +36,20 @@
 
 ## Features
 
-- Recreational and technical diving modes.
-- Metric and imperial depths, with gas composition entered in increments of 0.1 percentage points or 0.001 in fraction mode.
-- Common air, nitrox, trimix and heliox presets, with a colour-coded tank visualization.
-- Altitude and water-type settings.
-- Oxygen partial-pressure, gas density and equivalent narcotic depth (END) estimates.
-- Combined operating envelope with limiting factors highlighted.
-- Interactive graphs for oxygen partial pressure, END, gas density and the combined operating envelope versus depth. The desktop tank and the mobile Gas mixture information button open a Dalton’s law visualization of individual gas partial pressures.
-- Target-depth gas mixture optimizer in technical mode.
-- Responsive desktop and mobile layouts, with sliders for adjusting gas mixtures on mobile.
-- Experimental hydrogen support in technical mode.
-- Optional CoolProp real-gas density calculations in technical mode.
-- Shareable calculator settings and built-in information dialogs with formulas and references.
+* Dedicated recreational and technical diving modes, with metric and imperial depth units.
+* Gas mixture input and display in percentages or fractions and automatic gas balancing.
+* Common air, nitrox, trimix and heliox presets, with a colour-coded tank visualization.
+* Configurable altitude and water type (EN13319, saltwater or freshwater), with automatic surface-pressure calculation.
+* Minimum and maximum oxygen operating depths, decompression MOD, gas density and equivalent narcotic depth (END) limits.
+* Combined operating envelope with limiting factors highlighted.
+* Interactive graphs for oxygen partial pressure, END, gas density and the combined operating envelope versus depth, plus a Dalton’s law visualization of individual gas partial pressures.
+* Adjustable technical diving parameters, including oxygen partial-pressure thresholds, gas density and END limits, reference gas densities, gas temperature and the option to include oxygen in END with equal weighting.
+* Experimental hydrogen support in technical mode, including adjustable H₂ relative narcotic potency and reference density.
+* Ideal-gas calculations with optional CoolProp real-gas density calculations in technical mode.
+* Target-depth gas mixture optimizer in technical mode, with an optional 21% oxygen cap.
+* Built-in educational information dialogs covering individual gases, breathing gas mixtures, environmental settings, operating limits, calculation models, worked formulas and source references.
+* Responsive desktop and mobile layouts, with interactive sliders for adjusting gas mixtures and exploring depth-dependent results.
+* Shareable links that preserve the selected gas mixture, settings, units and calculation parameters.
 
 ## Run locally
 
@@ -77,11 +79,11 @@ deno run -A --no-lock tests/regression.js
 
 ### Recreational
 
-Air, EAN32 and EAN36 presets are available. Oxygen is restricted to 18–40% and nitrogen is calculated automatically. Helium and hydrogen inputs are hidden. The operating envelope combines oxygen-based limits with a maximum recreational depth of 40 m or 130 ft. The separate minimum operating depth result is hidden.
+Air, EAN32 and EAN36 presets are available. Oxygen is restricted to 18–40% and nitrogen is calculated automatically. Helium and hydrogen inputs are hidden. The operating envelope combines oxygen-based limits with a maximum recreational depth of 40 m or 130 ft. The separate minimum operating depth result appears when the calculated minimum depth is greater than zero.
 
 ### Technical
 
-Technical mode adds EAN50, EAN100, trimix and heliox presets and enables helium input. Nitrogen makes up the remainder of the mixture. The default oxygen partial-pressure thresholds are 0.18 bar minimum, 1.4 bar working maximum and 1.6 bar decompression maximum. The decompression MOD is displayed for mixtures above 40% oxygen by default.
+Technical mode adds EAN50, EAN100, trimix and heliox presets and enables helium input. Nitrogen makes up the remainder of the mixture. The default oxygen partial-pressure thresholds are 0.18 bar minimum, 1.4 bar working maximum and 1.6 bar decompression maximum. Both adjustable maximum oxygen partial-pressure settings are capped at 1.6 bar. The decompression MOD is displayed for mixtures above 40% oxygen by default.
 
 The default maximum gas density is 5.2 g/L and maximum END is 30 m or 100 ft. The overall envelope combines the oxygen, density and narcosis constraints. Dark teal outlines identify the result cards that limit the range, including the minimum oxygen partial pressure for hypoxic mixtures and applicable decompression limits.
 
