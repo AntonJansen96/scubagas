@@ -2,7 +2,7 @@
 
 Notable changes to ScubaGas are documented here. The dated entries summarize the project history before formal versioned releases.
 
-## Unreleased
+## 2026-12-31
 
 ### Added
 
@@ -12,6 +12,15 @@ Notable changes to ScubaGas are documented here. The dated entries summarize the
 - GitHub issue forms for bug reports and suspected calculation errors.
 - Ko-fi funding configuration and a GitHub social preview image.
 - This changelog.
+
+### Changed
+
+- Expanded and reordered the README feature list to cover gas composition units, environmental settings, calculation models, educational information and sharing.
+- Displayed minimum operating depth in recreational mode when the calculated minimum depth is greater than zero, with side-by-side operating depth cards on desktop and stacked cards on mobile.
+
+### Fixed
+
+- Enforced a 1.6 bar ceiling on both working and decompression oxygen partial-pressure parameters, including settings restored from shared links.
 
 ## 2026-12-30
 
