@@ -61,6 +61,10 @@ h1 a { color: inherit; text-decoration: none; }
 #parameters-dialog::backdrop, .site-dialog::backdrop, #information::backdrop { background: #17323c45; }
 .site-dialog p { font-size: 15px; line-height: 1.65; overflow-wrap: anywhere; }
 .site-dialog p:last-child { margin-bottom: 0; }
+#optimize-model-dialog { width: fit-content; max-width: calc(100% - 32px); }
+#optimize-model-dialog .information-heading { align-items: center; }
+#optimize-model-message { margin: 0; }
+#optimize-model-dialog .close-button { flex-shrink: 0; }
 .donation-address { display: grid; gap: 8px; width: 100%; padding: 12px; border: 1px solid #c6d9dc; border-radius: 9px; color: inherit; background: #edf4f5; font: 500 14px/1.5 system-ui, sans-serif; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
 .donation-address:hover { background: #dce9ec; }
 .donation-copy-label { font-weight: 650; color: #17668a; }
@@ -172,6 +176,7 @@ main:not(.technical-mode) .results { grid-template-columns: 1fr; }
 .information-content .katex-display > .katex { text-align: left; }
 .information-content table { width: 100%; border-collapse: collapse; font-size: 14px; white-space: normal; text-align: left; }
 .information-content > small { display: block; margin: 4px 0; color: #4a6670; font-size: 12px; }
+.information-content pre { margin: 8px 0; padding: 8px 10px; border-radius: 6px; background: #edf4f5; font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre; overflow-x: auto; }
 .information-content th, .information-content td { padding: 3px 6px; border-bottom: 1px solid #d5e4e6; vertical-align: middle; }
 .information-content th:first-child, .information-content td:first-child { padding-left: 0; }
 :is(#information, #depth-chart-dialog).compact-calculation .information-content { line-height: 1.4; }

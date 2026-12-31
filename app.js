@@ -30,6 +30,7 @@ const safeEnvelopeOutput = document.querySelector('#safe-envelope');
 const envelopeLimit = document.querySelector('#envelope-limit');
 const envelopeGasCode = document.querySelector('#envelope-gas-code');
 let calculationState = null;
+let localDensityProvider = null;
 const parametersDialog = document.querySelector('#parameters-dialog');
 const parametersForm = document.querySelector('#parameters-form');
 const parameterNumbers = Array.from(parametersForm.querySelectorAll('input[inputmode="decimal"]'));
@@ -498,6 +499,16 @@ function calculateMixture(values, units, valid, settings) {
     narcosisDepth: valid && pressure !== null ? narcosisOperatingDepth(narcoticFraction, settings) : null,
     densityDepth: valid ? densityOperatingDepth(mixtureDensity, settings) : null,
   };
+  if (technical && localDensityProvider) {
+    state.realGas = true;
+    state.realGasResult = valid && pressure !== null && Number.isFinite(settings.densityLimit)
+      ? localDensityProvider(state) : null;
+    const result = state.realGasResult;
+    state.densityDepth = result
+      ? result.limit_pressure_pa === null ? null : roundDepth(Math.max(0, state.depthIncrement * (result.limit_pressure_pa / 100000 - pressure)))
+      : valid && pressure !== null && Number.isFinite(settings.densityLimit) ? NaN : null;
+    state.envelopeLimitsValid &&= Boolean(result);
+  }
   return { ...state, ...calculateEnvelopes(state) };
 }
 
@@ -683,6 +694,7 @@ function render() {
   message.classList.toggle('error', !valid || values[0] === 0);
   message.textContent = !valid ? mixtureError(values)
     : values[0] > 0 ? '' : 'No breathing depth exists without oxygen.';
+  document.dispatchEvent(new CustomEvent('scubagas:calculated', { detail: calculationState }));
 }
 
 // Gas balancing and input handling
@@ -1063,10 +1075,15 @@ document.querySelectorAll('input[name="dive-mode"]').forEach((input) => {
 });
 
 const optimizeDialog = document.querySelector('#optimize-dialog');
+const optimizeModelDialog = document.querySelector('#optimize-model-dialog');
 const optimizeDepth = document.querySelector('#optimize-depth');
 const optimizeResult = document.querySelector('#optimize-result');
 document.querySelectorAll('[data-optimize-mix]').forEach(button => button.addEventListener('click', () => {
   if (!technical) return;
+  if (localDensityProvider) {
+    optimizeModelDialog.showModal();
+    return;
+  }
   optimizeResult.textContent = '';
   optimizeDepth.value = '';
   document.querySelector('#optimize-unit').textContent = imperial ? 'ft' : 'm';
@@ -1078,6 +1095,11 @@ document.querySelector('#optimize-form').addEventListener('submit', event => {
   event.preventDefault();
   if (!technical) return;
   optimizeResult.textContent = '';
+  if (localDensityProvider) {
+    optimizeDialog.close();
+    optimizeModelDialog.showModal();
+    return;
+  }
   const depth = Number(optimizeDepth.value);
   if (!optimizeDepth.value || !Number.isFinite(depth) || depth < 0) return;
   const result = optimizeMix(depth, document.querySelector('#optimize-oxygen-cap').checked);
@@ -1183,6 +1205,10 @@ function informationValues(state) {
     narcosisDepth: depthResult(state.narcosisDepth),
     narcosisDepthFinite: Number.isFinite(state.narcosisDepth),
     gasTemperature: precise(parameters.gasTemperature),
+    realGas: Boolean(state.realGas),
+    realGasAvailable: Boolean(state.realGasResult),
+    realGasLimitPressure: state.realGasResult?.limit_pressure_pa == null ? '—' : (state.realGasResult.limit_pressure_pa / 100000).toFixed(3),
+    realGasCommands: state.realGasResult?.calculation_commands ?? '',
     absoluteGasTemperature: precise(273.15 + parameters.gasTemperature),
     referenceMixtureDensity: densityNumber(gasDensityPerBar(...fractions, { ...parameters, gasTemperature: 0 })),
     oxygenDensity: precise(parameters.oxygenDensity),
@@ -1215,6 +1241,15 @@ function renderInformationTemplate(body, values) {
 }
 
 function appendInformationBlock(block, content) {
+  const codeBlock = block.match(/^```(?:python)?\r?\n([\s\S]*?)\r?\n```$/);
+  if (codeBlock) {
+    const pre = document.createElement('pre');
+    const code = document.createElement('code');
+    code.textContent = codeBlock[1];
+    pre.append(code);
+    content.append(pre);
+    return;
+  }
   const note = block.match(/^<small>([\s\S]+)<\/small>$/);
   if (note) {
     const small = document.createElement('small');
@@ -1465,6 +1500,16 @@ function chartModel(kind, state) {
       note: state.hasHydrogen ? 'Estimated END using the selected hydrogen narcotic potency.' : '',
     };
   }
+  if (state.realGasResult) {
+    const result = state.realGasResult;
+    return {
+      kind, label: 'Density', unit: 'g/L', maximum: Math.max(8, result.surface_density_kg_m3 * 1.25),
+      valueAt: (depth) => interpolateDensity(result.rows, pressureAt(depth) * 100000),
+      peakPressure: result.chart_pressure_pa / 100000,
+      caution: 5.2, danger: 6.2,
+      note: 'CoolProp HEOS density curve. Values interpolated between calculated pressure samples.',
+    };
+  }
   const maximum = Math.max(8, state.mixtureDensity * state.pressure * 1.25);
   return {
     kind, label: 'Density', unit: 'g/L', maximum,
@@ -1472,6 +1517,21 @@ function chartModel(kind, state) {
     peakPressure: maximum / state.mixtureDensity,
     caution: 5.2, danger: 6.2,
   };
+}
+
+function interpolateDensity(rows, pressure) {
+  if (pressure < rows[0].pressure_pa || pressure > rows.at(-1).pressure_pa) return NaN;
+  let low = 0;
+  let high = rows.length - 1;
+  while (high - low > 1) {
+    const middle = Math.floor((low + high) / 2);
+    if (rows[middle].pressure_pa <= pressure) low = middle;
+    else high = middle;
+  }
+  const left = rows[low];
+  const right = rows[high];
+  const fraction = (pressure - left.pressure_pa) / (right.pressure_pa - left.pressure_pa);
+  return left.density_kg_m3 + fraction * (right.density_kg_m3 - left.density_kg_m3);
 }
 
 function chartBackground(model, y) {
@@ -1626,11 +1686,14 @@ function drawEnvelopeChart(state) {
   const firstUpperLimit = finiteLimits.length ? Math.min(...finiteLimits) : 0;
   const lastUpperLimit = finiteLimits.length ? Math.max(...finiteLimits) : 0;
   const focusDepth = Math.max(10 / unitFactor, minDepth ?? 0, firstUpperLimit, decoMaximum ?? 0);
-  const maxDepth = Math.max(focusDepth * 1.25, Math.min(focusDepth * 2, lastUpperLimit * 1.1));
+  const requestedDepth = Math.max(focusDepth * 1.25, Math.min(focusDepth * 2, lastUpperLimit * 1.1));
+  const maxDepth = state.realGasResult
+    ? Math.min(requestedDepth, (state.realGasResult.rows.at(-1).pressure_pa / 100000 - state.pressure) * state.depthIncrement)
+    : requestedDepth;
   const x = (depth) => left + depth / maxDepth * (right - left);
   const height = bottom - top;
-  const hasWorkingRange = Number.isFinite(workingMaximum) && Number.isFinite(minDepth);
-  const hasDecoRange = Number.isFinite(decoMaximum) && Number.isFinite(minDepth);
+  const hasWorkingRange = Number.isFinite(workingMaximum) && Number.isFinite(minDepth) && workingMaximum <= maxDepth;
+  const hasDecoRange = Number.isFinite(decoMaximum) && Number.isFinite(minDepth) && decoMaximum <= maxDepth;
   const depthTicks = chartDepthTicks(maxDepth);
   for (const curve of curves) {
     curve.y = (value) => bottom - Math.min(3, value / curve.maximum) * height;
@@ -1675,7 +1738,7 @@ function drawEnvelopeChart(state) {
   const selected = hasWorkingRange ? workingMaximum : hasDecoRange ? decoMaximum : 0;
   return activateChart({
     kind: 'envelope', depthUnit, maximum: maxDepth, x, curves, minDepth, workingMaximum, decoMaximum,
-  }, selected, 'Selected limits');
+  }, selected, 'Selected limits', state.realGasResult ? 'Experimental CoolProp density curve.' : '');
 }
 
 function renderCurveLegend(curves) {
@@ -1868,7 +1931,8 @@ function openDepthChart(button) {
       minimum: state.depths?.minimum, maximum: state.depths?.maximum,
       'narcosis-maximum': state.narcosisDepth, 'density-maximum': state.densityDepth,
     }[button.dataset.chartResult];
-    drawn = kind === 'dalton' ? drawGasPressureChart(state)
+    drawn = state.realGas && !state.realGasResult && ['density', 'envelope'].includes(kind) ? false
+      : kind === 'dalton' ? drawGasPressureChart(state)
       : kind === 'envelope' ? drawEnvelopeChart(state) : drawDepthChart(chartModel(kind, state), state, selected);
   }
   document.querySelector('#depth-chart-content').hidden = !drawn;

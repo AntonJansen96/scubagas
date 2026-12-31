@@ -1,0 +1,19 @@
+.coolprop-selector[hidden], #coolprop-preview[hidden] { display: none; }
+.coolprop-selector { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; }
+.coolprop-model-heading { display: flex; align-items: center; gap: 5px; }
+.coolprop-selector .units { min-width: 0; align-items: stretch; }
+.coolprop-selector .units label { display: flex; align-items: stretch; text-align: center; }
+.coolprop-selector .units span { display: flex; flex-direction: column; justify-content: center; padding: 5px 8px; white-space: nowrap; }
+#coolprop-preview {
+  grid-column: 1 / -1;
+  padding: 7px 12px;
+  border: 1px solid #efd6a5;
+  border-radius: 10px;
+  background: #fff5df;
+  color: #77551a;
+  font-size: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#mobile-envelope #coolprop-preview { margin: 0 14px 5px; }
+#coolprop-preview a { color: inherit; text-decoration: underline; }

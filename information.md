@@ -304,12 +304,56 @@ Hydrogen can also cause perceptual disturbances and hallucinations. Its relative
 - [Clark — Inert gas narcosis and underwater activities (2015)](https://pmc.ncbi.nlm.nih.gov/articles/PMC4337274/)
 - [Simon Mitchell — The first deep rebreather dive using hydrogen: a gateway to deep exploration? (video)](https://www.youtube.com/watch?v=skL5EQa8DFY)
 
+## Gas model
+
+### Ideal gas
+
+An ideal gas consists of particles with negligible volume and no intermolecular forces except during collisions. Its pressure, volume, amount of substance and absolute temperature are related by the ideal gas law:
+$$pV=nRT.$$For a gas mixture with molar mass $M$, this gives a mass density of:
+$$\rho=pM/(RT).$$This simple approximation is commonly used in diving gas calculations because it gives useful values with minimal input data.
+
+### Real gas
+
+Real gas molecules occupy space and experience attractive and repulsive forces. These effects become more significant as pressure increases or temperature decreases. The compressibility factor $Z$ describes the departure from ideal gas behaviour:
+$$Z=\frac{pV}{nRT},\qquad \rho=\frac{pM}{ZRT}.$$An ideal gas has $Z=1$. At a given pressure, temperature and composition, $Z>1$ corresponds to a lower density than the ideal gas prediction, while $Z<1$ corresponds to a higher density.
+
+ScubaGas uses the CoolProp HEOS (Helmholtz Equation of State) backend to evaluate real gas density. The model describes the dimensionless Helmholtz free energy as the sum of an ideal-gas contribution and a residual contribution representing intermolecular interactions. Its derivatives determine thermodynamic properties, including pressure and density. For mixtures, HEOS combines component equations of state with composition-dependent reducing functions and binary interaction parameters, including excess Helmholtz energy terms where available. This accounts for interactions between different gas species and their combined effect on the mixture.
+
+### Practical relevance
+
+Even at very high pressures (very deep dives) the resulting density correction is small: a parameter sweep shows that the density difference stays below 2.5% across the hydrogen-free gas mixture and temperature parameter space (0–30 °C and real gas densities up to 8 g/L). The real gas model is therefore primarily an educational and exploratory feature. It provides a more detailed thermodynamic description, but the improvement in practical diving calculations is marginal. The calculated density alone cannot establish the physiological suitability of a breathing gas or the safety of a dive.
+
+### References & further reading
+
+- [Wikipedia — Ideal gas](https://en.wikipedia.org/wiki/Ideal_gas)
+- [Wikipedia — Real gas](https://en.wikipedia.org/wiki/Real_gas)
+- [CoolProp — Helmholtz energy equations of state](https://coolprop.org/fluid_properties/PurePseudoPure.html)
+- [CoolProp — Mixture models](https://coolprop.org/fluid_properties/Mixtures.html)
+- [BSAC — Gas density tables](https://www.bsac.com/advice-and-support/technical-diving/gas-density-tables/bsac-recommended-diving-gas-mixtures-for-open-circuit-diving/)
+
 ## Gas density
 
-Gas density is mass per unit volume. As depth and pressure increase, denser breathing gas increases the work of breathing and can promote CO₂ retention (hypercapnia), impairing performance underwater. Helium reduces mixture density. The calculator estimates density assuming constant temperature and proportional scaling with absolute pressure, using reference densities for dry gases at 0°C and 1 bar from BS 8547 and an ideal-gas approximation for hydrogen. Gas density is scaled inversely with absolute temperature using the ideal-gas law. The gas temperature, reference densities and maximum density limit are adjustable in technical mode. The default temperature of 0°C follows the reference convention. The selected temperature is assumed constant at all depths.
+Gas density is mass per unit volume. As depth and pressure increase, denser breathing gas increases the work of breathing and can promote CO₂ retention (hypercapnia), impairing performance underwater. Helium reduces mixture density. The ideal gas model estimates density assuming constant temperature and proportional scaling with absolute pressure, using reference densities for dry gases at 0°C and 1 bar from BS 8547 and an ideal-gas approximation for hydrogen. Gas density is scaled inversely with absolute temperature using the ideal-gas law. The gas temperature, reference densities and maximum density limit are adjustable in technical mode. The default temperature of 0°C follows the reference convention. The selected temperature is assumed constant at all depths.
 
 ### Calculation
 
+<!-- if realGas -->
+Real gas mode evaluates density with CoolProp HEOS at the selected temperature and mixture composition.
+
+<!-- if realGasAvailable -->
+Actual CoolProp calls for the current mixture:
+
+```python
+{{realGasCommands}}
+```
+
+Absolute pressure at the selected density: {{realGasLimitPressure}} bar.
+
+Calculated density limit: {{densityDepth}}.
+<!-- else -->
+CoolProp calculation unavailable or in progress.
+<!-- endif -->
+<!-- else -->
 <!-- if valid -->
 <!-- if densityValid -->
 <!-- if densityDepthFinite -->
@@ -344,6 +388,8 @@ Enter a valid maximum gas density to see the calculation.
 <!-- endif -->
 <!-- else -->
 Enter a valid gas mixture and altitude to see the calculation.
+<!-- endif -->
+
 <!-- endif -->
 
 ### References & further reading

@@ -1,4 +1,4 @@
-"""Loopback-only static server with an information Markdown editing endpoint."""
+"""Loopback-only static server with information editing and CoolProp endpoints."""
 
 import json
 import os
@@ -27,7 +27,9 @@ class DevelopmentHandler(SimpleHTTPRequestHandler):
             html = (ROOT / 'index.html').read_text(encoding='utf-8')
             assets = (f'<meta name="scubagas-dev-token" content="{TOKEN}">'
                       '<link rel="stylesheet" href="/dev-tools/editor.css">'
-                      '<script src="/dev-tools/editor.js" defer></script>')
+                      '<script src="/dev-tools/editor.js" defer></script>'
+                      '<link rel="stylesheet" href="/dev-tools/coolprop/model.css">'
+                      '<script src="/dev-tools/coolprop/model.js" defer></script>')
             data = html.replace('</head>', assets + '\n</head>', 1).encode('utf-8')
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
@@ -39,12 +41,15 @@ class DevelopmentHandler(SimpleHTTPRequestHandler):
             super().do_GET()
 
     def do_POST(self):
-        if (self.path != '/__dev/information' or
+        if (self.path not in ('/__dev/information', '/__dev/coolprop', '/__dev/coolprop-density') or
                 self.headers.get('Host') != urlsplit(ORIGIN).netloc or
                 self.headers.get('Origin') != ORIGIN or
                 self.headers.get('X-Scubagas-Dev-Token') != TOKEN or
                 self.headers.get('Content-Type') != 'application/json'):
             self.send_error(403)
+            return
+        if self.path in ('/__dev/coolprop', '/__dev/coolprop-density'):
+            self.coolprop_properties()
             return
         try:
             size = int(self.headers.get('Content-Length', '0'))
@@ -82,6 +87,29 @@ class DevelopmentHandler(SimpleHTTPRequestHandler):
             self.send_json(400, {'error': str(error)})
         except OSError:
             self.send_json(500, {'error': 'Could not save information.md.'})
+
+    def coolprop_properties(self):
+        try:
+            size = int(self.headers.get('Content-Length', '0'))
+            if not 0 < size <= 16_384:
+                raise ValueError('Invalid request size.')
+            payload = json.loads(self.rfile.read(size))
+            if not isinstance(payload, dict):
+                raise ValueError('Invalid property request.')
+            if self.path == '/__dev/coolprop-density':
+                from coolprop.calculator import calculate_density_model
+                self.send_json(200, calculate_density_model(**payload))
+                return
+            if not isinstance(payload.get('pressures_pa'), list):
+                raise ValueError('Invalid property request.')
+            if not 1 <= len(payload['pressures_pa']) <= 100:
+                raise ValueError('Provide between 1 and 100 pressure samples.')
+            from coolprop.calculator import calculate_properties
+            self.send_json(200, calculate_properties(**payload))
+        except ImportError:
+            self.send_json(503, {'error': 'CoolProp is unavailable. Start the server using the CoolProp virtual environment.'})
+        except (ValueError, KeyError, TypeError, RuntimeError) as error:
+            self.send_json(400, {'error': str(error)})
 
     def send_json(self, status, payload):
         data = json.dumps(payload).encode('utf-8')
