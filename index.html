@@ -247,7 +247,7 @@
             <span class="mobile-settings-summary" aria-label="Altitude" hidden></span>
           </div>
           <div class="results" aria-live="polite">
-            <div class="result" data-technical hidden>
+            <div class="result" hidden>
               <h3><span class="desktop-result-label">Min operating depth (O₂)</span><span class="mobile-only">Min depth (O₂)</span>
                 <button type="button" class="info-button" data-info="Minimum operating depth" aria-label="Information about Minimum operating depth" aria-haspopup="dialog" aria-controls="depth-chart-dialog">i</button>
               </h3>
@@ -457,12 +457,12 @@
           </div>
           <label for="parameter-max-ppo2">Max ppO₂ (working)</label>
           <div class="number-field">
-            <input id="parameter-max-ppo2" name="maxPpo2" type="text" inputmode="decimal" data-min="0.0001" value="1.4" required>
+            <input id="parameter-max-ppo2" name="maxPpo2" type="text" inputmode="decimal" data-min="0.0001" data-max="1.6" value="1.4" required>
             <span>bar</span>
           </div>
           <label for="parameter-deco-ppo2">Max ppO₂ (deco)</label>
           <div class="number-field">
-            <input id="parameter-deco-ppo2" name="decoPpo2" type="text" inputmode="decimal" data-min="0.0001" value="1.6" required>
+            <input id="parameter-deco-ppo2" name="decoPpo2" type="text" inputmode="decimal" data-min="0.0001" data-max="1.6" value="1.6" required>
             <span>bar</span>
           </div>
           <label for="parameter-deco-threshold">Show deco MOD above</label>

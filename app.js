@@ -599,6 +599,7 @@ function renderLimits(state) {
   maximumPpo2Label.querySelector('.ppo2-limit').textContent = '≤ ' + format(parameters.maxPpo2) + ' bar';
   decoPpo2Label.querySelector('.ppo2-limit').textContent = '≤ ' + format(parameters.decoPpo2) + ' bar';
   decoDepth.hidden = !showDeco;
+  minimum.closest('.result').hidden = !state.technical && !(depths?.minimum > 0);
   showDepth(minimum, depths?.minimum ?? null);
   showDepth(maximum, depths?.maximum ?? null);
   showDepth(decoMaximum, depths?.decoMaximum ?? null, true);
