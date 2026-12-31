@@ -18,12 +18,6 @@ Python callers can import `calculate_properties` directly. Other callers can use
 
 CoolProp is distributed separately under its [MIT license](https://github.com/CoolProp/CoolProp/blob/master/LICENSE). Its [mixture documentation](https://coolprop.org/fluid_properties/Mixtures.html) describes the underlying model.
 
-## Local website integration
+## Browser integration
 
-Start the existing development server using the same virtual environment:
-
-```sh
-/tmp/scubagas-coolprop-venv/bin/python -B dev-tools/server.py
-```
-
-Open <http://127.0.0.1:8000/>. Select Technical mode, open Parameters, choose **Real gas**, and apply. The local experimental model uses CoolProp HEOS for the density-limit calculation and density-related charts. The note above the envelope identifies the library version, backend and temperature. Density reference overrides apply to the ideal model. The optimizer is available in Ideal gas mode. Selecting Ideal gas and applying restores the original calculation. The selector and API are available exclusively through the loopback development server. Refreshing the page resets the experimental selector to Ideal gas. Independent physical validation is still required before use in diving decisions.
+The public and local static websites use the bundled CoolProp JavaScript and WebAssembly release in `vendor/coolprop/`. The Python module above is an independent reference implementation for local comparisons. Select Technical mode, open Parameters, choose **Real gas**, and apply. The gas model is included in shareable calculator settings. Density reference overrides and mix optimization apply to Ideal gas mode. Independent physical validation is still required before use in diving decisions.

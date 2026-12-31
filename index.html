@@ -7,9 +7,11 @@
   <meta name="description" content="Explore scuba diving gas mixtures, oxygen operating depths, gas density and equivalent narcotic depth with ScubaGas.">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
   <link rel="stylesheet" href="style.css?v=171">
+  <link rel="stylesheet" href="coolprop/model.css">
   <script src="vendor/katex/katex.min.js" defer></script>
   <script src="vendor/katex/auto-render.min.js" defer></script>
-  <script src="app.js?v=158" defer></script>
+  <script src="app.js?v=159" defer></script>
+  <script src="coolprop/model.js" defer></script>
 </head>
 <body>
   <svg aria-hidden="true" width="0" height="0" style="position: absolute">
@@ -437,6 +439,13 @@
           <div class="number-field">
             <input id="parameter-gas-temperature" name="gasTemperature" type="text" inputmode="decimal" data-min="0" data-max="30" value="0" required>
             <span>°C</span>
+          </div>
+          <div class="coolprop-selector">
+            <span class="coolprop-model-heading"><span id="coolprop-model-label">Gas model</span><button type="button" class="info-button" data-info="Gas model" aria-label="Information about Gas model" aria-haspopup="dialog" aria-controls="information">i</button></span>
+            <fieldset class="units" aria-labelledby="coolprop-model-label">
+              <label><input type="radio" name="gasModel" value="ideal" checked><span>Ideal gas</span></label>
+              <label><input type="radio" name="gasModel" value="coolprop"><span>Real gas</span></label>
+            </fieldset>
           </div>
         </fieldset>
         <fieldset class="parameter-group" data-technical hidden>

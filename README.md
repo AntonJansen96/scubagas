@@ -46,6 +46,7 @@
 - Target-depth gas mixture optimizer in technical mode.
 - Responsive desktop and mobile layouts, with sliders for adjusting gas mixtures on mobile.
 - Experimental hydrogen support in technical mode.
+- Optional CoolProp real-gas density calculations in technical mode.
 - Shareable calculator settings and built-in information dialogs with formulas and references.
 
 ## Run locally
@@ -58,13 +59,13 @@ From the repository root:
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). No installation or build step is required. The files can be served by any static web host. The public website is hosted on Cloudflare, with production deployed from the `main` branch.
+Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). No installation or build step is required. The files can be served by any static web host. Serve `.wasm` files with the `application/wasm` MIME type for the real-gas model. The public website is hosted on Cloudflare, with production deployed from the `main` branch.
 
 ## Local development tools
 
 Run `python3 dev-tools/server.py` instead of the static server above to enable the information editor at [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Open any information dialog and click the pencil next to its close button. Edit the raw Markdown, including equations and placeholders, then click Save to update that topic in `information.md` and immediately see the rendered result. The editor is injected by the loopback-only development server. Static hosting serves the regular calculator interface.
 
-The development server also supports an experimental real-gas density model. See [CoolProp development setup](dev-tools/coolprop/README.md) for installation and usage.
+The optional real-gas model is available directly on the static website, including when using the local development server. In technical mode, open Parameters, select **Real gas** under Gas model and apply the settings. **Ideal gas** is the default model and is required for the gas mixture optimizer. The bundled CoolProp WebAssembly module loads on demand and calculates in a background browser worker.
 
 Run the desktop and mobile regression checks with Deno and Chrome installed:
 
@@ -106,9 +107,9 @@ Ambient pressure is calculated from surface pressure and depth using the selecte
 
 Surface pressure is 1 bar at zero altitude. Elsewhere, the calculator uses the standard tropospheric atmosphere model, converted to bar and capped at 1 bar. Altitude is restricted to 0–11,000 m, or the equivalent in feet.
 
-Oxygen partial pressure follows Dalton's law. The calculator assumes ideal-gas behavior. Minimum operating depths round up and maximum operating depths round down to the nearest 0.1 m or ft.
+Oxygen partial pressure follows Dalton's law. The default gas density model assumes ideal-gas behavior. Minimum operating depths round up and maximum operating depths round down to the nearest 0.1 m or ft.
 
-The gas density estimate uses the fraction-weighted component reference densities at 0°C and 1 bar, scaled by absolute pressure and inversely by absolute temperature. Technical mode supports a gas temperature from 0 to 30°C, defaulting to 0°C.
+The ideal-gas density estimate uses the fraction-weighted component reference densities at 0°C and 1 bar, scaled by absolute pressure and inversely by absolute temperature. Technical mode supports a gas temperature from 0 to 30°C, defaulting to 0°C.
 
 | Gas | Reference density (g/L) |
 | --- | ---: |
@@ -119,6 +120,8 @@ The gas density estimate uses the fraction-weighted component reference densitie
 
 The first three defaults follow BS 8547. Hydrogen uses an ideal-gas approximation.
 
+The optional CoolProp model uses the Helmholtz Equation of State (HEOS) backend to calculate real-gas density for mixtures of oxygen, nitrogen, helium and hydrogen at the selected temperature and absolute pressure. It also calculates the density-limited depth and supplies density values for the interactive gas density and operating envelope graphs. The compressibility factor $Z$ describes the deviation from ideal-gas behavior. A parameter sweep covering 2,333 gas compositions, temperatures from 0 to 30°C and real gas densities up to 8 g/L found maximum density differences of 2.46% for hydrogen-free mixtures and 5.99% across all sampled mixtures.
+
 Equivalent narcotic depth (END) expresses the estimated narcotic effect of a gas mixture as an equivalent depth on air. END is referenced to air at sea level using EN13319. Nitrogen has a relative narcotic potency of 1, helium 0, and oxygen 0 by default or 1 when included in the model. Hydrogen uses its configurable experimental potency when present.
 
 Selecting an operating limit card opens an interactive depth graph. Drag the marker or use the slider to explore the mixture at different depths. The individual gas property graphs use fixed physiological reference ranges independently of the selected calculator limits.
@@ -127,7 +130,7 @@ The overall envelope graph shows oxygen partial pressure on the left axis (0–2
 
 ## Parameters and sharing
 
-On mobile, recreational Settings includes altitude and water type directly. Technical Settings includes altitude, maximum gas density, maximum END and a Parameters dialog. Hydrogen inclusion is in technical Settings on desktop and mobile. On desktop, water type is available in Parameters in both modes. Technical Parameters additionally exposes gas temperature, reference gas densities, oxygen thresholds, decompression MOD display threshold, hydrogen narcotic potency and oxygen inclusion in END. Apply saves the selected parameters. Defaults restores the original values in the current dialog.
+On mobile, recreational Settings includes altitude and water type directly. Technical Settings includes altitude, maximum gas density, maximum END and a Parameters dialog. Hydrogen inclusion is in technical Settings on desktop and mobile. On desktop, water type is available in Parameters in both modes. Technical Parameters additionally exposes the gas model, gas temperature, reference gas densities, oxygen thresholds, decompression MOD display threshold, hydrogen narcotic potency and oxygen inclusion in END. Apply saves the selected parameters. Defaults restores the original values in the current dialog.
 
 Copy the browser address to share the valid mixture, dive mode, units, water type, altitude, gas limits and applied parameters. Settings are encoded in the URL fragment, processed locally and restored on opening the link. Default values are omitted. Decimal input uses periods, with commas automatically converted to periods.
 
@@ -140,7 +143,9 @@ Copy the browser address to share the valid mixture, dive mode, units, water typ
 | `app.js` | Calculations, input handling, rendering and URL state |
 | `information.md` | Explanations, formulas and source references |
 | `vendor/katex/` | Locally bundled KaTeX for rendering equations |
-| `dev-tools/` | Local development server, information editor and CoolProp integration |
+| `coolprop/` | Real-gas model interface and calculation worker |
+| `vendor/coolprop/` | Locally bundled CoolProp 8.2.0 JavaScript and WebAssembly (MIT license) |
+| `dev-tools/` | Local development server, information editor and Python CoolProp reference calculator |
 | `tests/regression.js` | Desktop and mobile regression checks |
 | `docs/screenshots/` | Calculator screenshots for this README |
 | `docs/social-preview.png` | GitHub social preview image |
@@ -161,7 +166,7 @@ Always independently verify gas mixtures and calculated limits, and consider dec
 
 ## Privacy
 
-All calculations take place in your browser. ScubaGas does not use cookies, analytics or tracking scripts, and keeps calculator settings in the address bar so you can share a link. The settings are stored in the URL fragment and are processed locally.
+All calculator models, including CoolProp, perform their calculations in your browser. ScubaGas does not use cookies, analytics or tracking scripts, and keeps calculator settings in the address bar so you can share a link. The settings are stored in the URL fragment and are processed locally.
 
 The website's hosting provider may record technical request information, such as IP addresses and browser details, to deliver and maintain the site.
 

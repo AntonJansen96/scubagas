@@ -30,7 +30,7 @@ const safeEnvelopeOutput = document.querySelector('#safe-envelope');
 const envelopeLimit = document.querySelector('#envelope-limit');
 const envelopeGasCode = document.querySelector('#envelope-gas-code');
 let calculationState = null;
-let localDensityProvider = null;
+let realGasDensityProvider = null;
 const parametersDialog = document.querySelector('#parameters-dialog');
 const parametersForm = document.querySelector('#parameters-form');
 const parameterNumbers = Array.from(parametersForm.querySelectorAll('input[inputmode="decimal"]'));
@@ -67,6 +67,7 @@ document.querySelectorAll('input[inputmode="decimal"]').forEach((input) => {
 function readParameters() {
   return {
     ...Object.fromEntries(parameterNumbers.map((input) => [input.name, numberValue(input)])),
+    gasModel: parametersForm.elements.gasModel.value,
     oxygenNarcotic: oxygenNarcoticInput.checked,
     includeHydrogen: hydrogenToggle.checked,
   };
@@ -96,6 +97,7 @@ document.querySelector('#open-parameters').addEventListener('click', () => {
     const value = technicalParameters[input.name];
     input.value = value === defaultParameters[input.name] ? input.defaultValue : value;
   });
+  parametersForm.elements.gasModel.value = technicalParameters.gasModel;
   oxygenNarcoticInput.checked = technicalParameters.oxygenNarcotic;
   clearParameterErrors();
   parametersDialog.showModal();
@@ -220,6 +222,7 @@ function restoreSharedState() {
   technicalParameters = Object.fromEntries(parameterNumbers.map((input) => [
     input.name, number(input.name, Number(input.dataset.min ?? -Infinity), Number(input.dataset.max ?? Infinity)),
   ]));
+  technicalParameters.gasModel = choice('gasModel', ['ideal', 'coolprop']);
   technicalParameters.oxygenNarcotic = params.get('oxygenNarcotic') === 'true';
   technicalParameters.includeHydrogen = includeHydrogen;
   if (technicalParameters.minPpo2 > technicalParameters.maxPpo2 || technicalParameters.maxPpo2 > technicalParameters.decoPpo2) {
@@ -499,10 +502,10 @@ function calculateMixture(values, units, valid, settings) {
     narcosisDepth: valid && pressure !== null ? narcosisOperatingDepth(narcoticFraction, settings) : null,
     densityDepth: valid ? densityOperatingDepth(mixtureDensity, settings) : null,
   };
-  if (technical && localDensityProvider) {
+  if (technical && parameters.gasModel === 'coolprop') {
     state.realGas = true;
     state.realGasResult = valid && pressure !== null && Number.isFinite(settings.densityLimit)
-      ? localDensityProvider(state) : null;
+      ? realGasDensityProvider?.(state) ?? null : null;
     const result = state.realGasResult;
     state.densityDepth = result
       ? result.limit_pressure_pa === null ? null : roundDepth(Math.max(0, state.depthIncrement * (result.limit_pressure_pa / 100000 - pressure)))
@@ -1080,7 +1083,7 @@ const optimizeDepth = document.querySelector('#optimize-depth');
 const optimizeResult = document.querySelector('#optimize-result');
 document.querySelectorAll('[data-optimize-mix]').forEach(button => button.addEventListener('click', () => {
   if (!technical) return;
-  if (localDensityProvider) {
+  if (technicalParameters.gasModel === 'coolprop') {
     optimizeModelDialog.showModal();
     return;
   }
@@ -1095,7 +1098,7 @@ document.querySelector('#optimize-form').addEventListener('submit', event => {
   event.preventDefault();
   if (!technical) return;
   optimizeResult.textContent = '';
-  if (localDensityProvider) {
+  if (technicalParameters.gasModel === 'coolprop') {
     optimizeDialog.close();
     optimizeModelDialog.showModal();
     return;
@@ -1738,7 +1741,7 @@ function drawEnvelopeChart(state) {
   const selected = hasWorkingRange ? workingMaximum : hasDecoRange ? decoMaximum : 0;
   return activateChart({
     kind: 'envelope', depthUnit, maximum: maxDepth, x, curves, minDepth, workingMaximum, decoMaximum,
-  }, selected, 'Selected limits', state.realGasResult ? 'Experimental CoolProp density curve.' : '');
+  }, selected, 'Selected limits', state.realGasResult ? 'CoolProp density curve.' : '');
 }
 
 function renderCurveLegend(curves) {

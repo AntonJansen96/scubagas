@@ -27,9 +27,7 @@ class DevelopmentHandler(SimpleHTTPRequestHandler):
             html = (ROOT / 'index.html').read_text(encoding='utf-8')
             assets = (f'<meta name="scubagas-dev-token" content="{TOKEN}">'
                       '<link rel="stylesheet" href="/dev-tools/editor.css">'
-                      '<script src="/dev-tools/editor.js" defer></script>'
-                      '<link rel="stylesheet" href="/dev-tools/coolprop/model.css">'
-                      '<script src="/dev-tools/coolprop/model.js" defer></script>')
+                      '<script src="/dev-tools/editor.js" defer></script>')
             data = html.replace('</head>', assets + '\n</head>', 1).encode('utf-8')
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')

@@ -6,6 +6,8 @@ Notable changes to ScubaGas are documented here. The dated entries summarize the
 
 ### Added
 
+- Optional CoolProp 8.2.0 HEOS real-gas density model in technical mode, running locally in the browser via WebAssembly.
+- Real-gas density limits, interactive density and operating envelope charts, and information explaining the ideal- and real-gas models, including parameter sweep results.
 - PolyForm Strict 1.0.0 license for ScubaGas.
 - GitHub issue forms for bug reports and suspected calculation errors.
 - Ko-fi funding configuration and a GitHub social preview image.

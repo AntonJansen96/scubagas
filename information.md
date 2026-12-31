@@ -341,7 +341,7 @@ Gas density is mass per unit volume. As depth and pressure increase, denser brea
 Real gas mode evaluates density with CoolProp HEOS at the selected temperature and mixture composition.
 
 <!-- if realGasAvailable -->
-Actual CoolProp calls for the current mixture:
+Equivalent Python CoolProp calls for the current mixture:
 
 ```python
 {{realGasCommands}}
