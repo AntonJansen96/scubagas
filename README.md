@@ -4,7 +4,6 @@
 
 <p align="center">
   <a href="https://scubagas.com/"><strong>Open ScubaGas</strong></a> ·
-  <a href="https://scubagas.com/guides/">Guides</a> ·
   <a href="https://scubagas.com/about/">About</a> ·
   <a href="#features">Features</a> ·
   <a href="#run-locally">Run locally</a> ·
@@ -49,7 +48,7 @@
 * Experimental hydrogen support in technical mode, including adjustable H₂ relative narcotic potency and reference density.
 * Ideal-gas calculations with optional CoolProp real-gas density calculations in technical mode.
 * Target-depth gas mixture optimizer in technical mode, with an optional 21% oxygen cap.
-* Built-in educational information dialogs and searchable [guides](https://scubagas.com/guides/) covering individual gases, breathing gas mixtures, environmental settings, operating limits, calculation models, formulas and source references. The interactive dialogs also include worked calculations.
+* Built-in educational information dialogs and searchable guides covering individual gases, breathing gas mixtures, environmental settings, operating limits, calculation models, formulas and source references. The interactive dialogs also include worked calculations.
 * Responsive desktop and mobile layouts, with interactive sliders for adjusting gas mixtures and exploring depth-dependent results.
 * Shareable links that preserve the selected gas mixture, settings, units and calculation parameters.
 

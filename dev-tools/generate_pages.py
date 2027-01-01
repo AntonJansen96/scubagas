@@ -115,7 +115,6 @@ def page(title, path, body, description='', math=False):
     <nav class="reading-nav" aria-label="Site navigation">
       <a class="brand" href="/">ScubaGas</a>
       <a href="/">Calculator</a>
-      <a href="/guides/">Guides</a>
       <a href="/about/">About</a>
     </nav>
     <article class="reading-panel">
@@ -150,7 +149,7 @@ def generate_pages():
     home = (ROOT / 'index.html').read_text(encoding='utf-8')
     topics = re.split(r'^## (.+)$', markdown, flags=re.M)
     pages = {}
-    links = []
+    topics_list = []
     for topic, body in zip(topics[1::2], topics[2::2]):
         path = f'/guides/{slug(topic)}/'
         if path in pages:
@@ -159,8 +158,8 @@ def generate_pages():
         first_paragraph = next(block for block in re.split(r'\n\s*\n', body) if not block.startswith('### '))
         description = shorten(first_paragraph.replace('**', ''), width=160, placeholder='…')
         pages[path] = page(topic, path, render_markdown(body), description, '$' in body)
-        links.append(f'<li><a href="{path}">{escape(topic)}</a></li>')
-    pages['/guides/'] = page('Guides', '/guides/', '<ul>\n' + '\n'.join(links) + '\n</ul>')
+        topics_list.append(f'<li>{escape(topic)}</li>')
+    pages['/guides/'] = page('Guides', '/guides/', '<ul>\n' + '\n'.join(topics_list) + '\n</ul>')
     pages['/about/'] = page('Site information', '/about/', about_content(home), 'Interactive gas mixture calculator for scuba diving')
 
     for path, content in pages.items():
