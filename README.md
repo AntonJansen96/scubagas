@@ -156,9 +156,8 @@ Copy the browser address to share the valid mixture, dive mode, units, water typ
 | `vendor/coolprop/` | Locally bundled CoolProp 8.2.0 JavaScript and WebAssembly (MIT license) |
 | `dev-tools/` | Local development server, information editor and Python CoolProp reference calculator |
 | `tests/regression.js` | Desktop and mobile regression checks |
-| `docs/screenshots/` | Calculator screenshots for this README |
+| `docs/screenshots/` | Calculator screenshots for this README and website sharing preview |
 | `docs/social-preview.png` | GitHub social preview image |
-| `docs/website-preview.png` | Website link-sharing preview image |
 
 To edit the information dialogs, change `information.md` directly or use the local information editor. Each topic starts with a `## Topic name` heading matching its information button. Blank lines separate paragraphs. Use `### References & further reading` for the references subheading, followed by a list of links using `- [Source title](https://example.com)`. The four operating limit topics contain editable worked equations. Placeholders such as `{{modMaxPpo2}}`, `{{oxygenFraction}}` and `{{mod}}` insert live calculator values. Keep the placeholder names intact. Optional sections use `<!-- if showDeco -->` and `<!-- endif -->`, with an optional `<!-- else -->` for alternative text. The available placeholders and conditions are defined in the `informationValues()` function in `app.js`. Write inline LaTeX between single dollar signs and display equations between double dollar signs. Enclose table notes in `<small>...</small>` to display them in a smaller font. Save the file and reopen the information dialog to see changes.
 
