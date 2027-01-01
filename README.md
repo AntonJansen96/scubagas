@@ -67,7 +67,7 @@ Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). No installation or build 
 
 Run `python3 dev-tools/server.py` instead of the static server above to enable the information editor at [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Open any information dialog and click the pencil next to its close button. Edit the raw Markdown, including equations and placeholders, then click Save to update that topic in `information.md` and immediately see the rendered result. The editor is injected by the loopback-only development server. Static hosting serves the regular calculator interface.
 
-The optional real-gas model is available directly on the static website, including when using the local development server. In technical mode, open Parameters, select **Real gas** under Gas model and apply the settings. **Ideal gas** is the default model and is required for the gas mixture optimizer. The bundled CoolProp WebAssembly module loads on demand and calculates in a background browser worker.
+The optional real-gas model is available directly on the static website, including when using the local development server. In technical mode, open Parameters, select **Real gas** under Gas model and apply the settings. **Ideal gas** is the default model and is required for the gas mixture optimizer. The bundled CoolProp WebAssembly module initializes in a background browser worker after the page loads, including its initial HEOS state setup. Real-gas calculations reuse that worker.
 
 Run the desktop and mobile regression checks with Deno and Chrome installed:
 

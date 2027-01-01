@@ -10,6 +10,7 @@
 
   let requestKey = null;
   let worker;
+  let workerRequestId = null;
   let requestId = 0;
   let timer;
   let cachedResult = null;
@@ -21,6 +22,45 @@
     requestKey = null;
     cachedResult = null;
     errorMessage = '';
+  }
+
+  function getWorker() {
+    if (worker) return worker;
+    const currentWorker = new Worker(new URL('coolprop/worker.js?v=2', document.baseURI), { type: 'module' });
+    currentWorker.onmessage = ({ data }) => {
+      if (worker !== currentWorker || data.id !== requestId) return;
+      cachedResult = data.result ?? null;
+      errorMessage = data.error ?? '';
+      render();
+    };
+    currentWorker.onerror = () => {
+      if (worker !== currentWorker) return;
+      currentWorker.terminate();
+      worker = null;
+      if (workerRequestId !== requestId) return;
+      errorMessage = 'Could not load CoolProp. Reapply the gas model to retry.';
+      render();
+    };
+    workerRequestId = null;
+    worker = currentWorker;
+    return worker;
+  }
+
+  function preloadCoolProp() {
+    if (worker) return;
+    try {
+      getWorker().postMessage({ type: 'preload' });
+    } catch {
+      // Background initialization is optional; the real gas request can retry.
+    }
+  }
+
+  function schedulePreload() {
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(preloadCoolProp, { timeout: 1000 });
+    } else {
+      setTimeout(preloadCoolProp, 0);
+    }
   }
 
   function requestDensityModel(state) {
@@ -38,22 +78,9 @@
     const id = requestId;
     timer = setTimeout(() => {
       try {
-        if (!worker) {
-          worker = new Worker(new URL('coolprop/worker.js', document.baseURI), { type: 'module' });
-          worker.onmessage = ({ data }) => {
-            if (data.id !== requestId) return;
-            cachedResult = data.result ?? null;
-            errorMessage = data.error ?? '';
-            render();
-          };
-          worker.onerror = () => {
-            worker.terminate();
-            worker = null;
-            errorMessage = 'Could not load CoolProp. Reapply the gas model to retry.';
-            render();
-          };
-        }
-        worker.postMessage({ id, request });
+        const currentWorker = getWorker();
+        workerRequestId = id;
+        currentWorker.postMessage({ id, request });
       } catch (error) {
         errorMessage = error.message;
         render();
@@ -96,4 +123,6 @@
   realGasDensityProvider = requestDensityModel;
   document.addEventListener('scubagas:calculated', event => updateNote(event.detail));
   render();
+  if (document.readyState === 'complete') schedulePreload();
+  else window.addEventListener('load', schedulePreload, { once: true });
 })();

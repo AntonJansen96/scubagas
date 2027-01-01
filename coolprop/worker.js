@@ -47,15 +47,28 @@ function calculate(cp, request) {
   }
 }
 
-self.onmessage = async ({ data: { id, request } }) => {
+function initializeLibrary() {
+  library ??= Module().then(cp => {
+    // The first HEOS state creation initializes CoolProp's internal fluid data.
+    const state = cp.factory('HEOS', 'Oxygen&Nitrogen');
+    state.delete();
+    return cp;
+  }).catch(error => {
+    library = null;
+    throw error;
+  });
+  return library;
+}
+
+self.onmessage = async ({ data: { id, request, type } }) => {
   try {
-    library ??= Module().catch(error => {
-      library = null;
-      throw error;
-    });
-    const cp = await library;
+    const cp = await initializeLibrary();
+    if (type === 'preload') {
+      self.postMessage({ type: 'ready' });
+      return;
+    }
     self.postMessage({ id, result: calculate(cp, request) });
   } catch (error) {
-    self.postMessage({ id, error: error.message || String(error) });
+    if (type !== 'preload') self.postMessage({ id, error: error.message || String(error) });
   }
 };

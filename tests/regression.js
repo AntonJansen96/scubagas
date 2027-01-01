@@ -36,7 +36,7 @@ async function run(reference) {
         assets.set(path, await Deno.readFile(path));
       }
     }
-    const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', md: 'text/plain' };
+    const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', md: 'text/plain', wasm: 'application/wasm' };
     await route.fulfill({ body: Buffer.from(assets.get(path)), contentType: types[path.split('.').pop()] || 'application/octet-stream' });
   });
 
@@ -49,6 +49,7 @@ async function run(reference) {
   }
   await checkInvalidInputs(page);
   await checkResponsiveLayout(page);
+  if (!reference) await checkCoolPropPreload(page);
   assert.deepEqual(errors, []);
   await page.close();
   return snapshots;
@@ -218,6 +219,42 @@ async function checkInvalidInputs(page) {
   await page.click('#parameters-form .parameter-reset');
   await page.click('#parameters-form .parameter-apply');
   assert(!await page.isVisible('#parameters-dialog'));
+}
+
+async function checkCoolPropPreload(page) {
+  await page.addInitScript(() => {
+    const NativeWorker = window.Worker;
+    window.coolPropPreload = { workers: 0, ready: false, documentState: null };
+    window.Worker = class extends NativeWorker {
+      constructor(url, options) {
+        super(url, options);
+        window.coolPropPreload.workers++;
+        this.addEventListener('message', ({ data }) => {
+          if (data.type === 'ready') window.coolPropPreload.ready = true;
+        });
+      }
+      postMessage(data, ...args) {
+        if (data.type === 'preload') window.coolPropPreload.documentState = document.readyState;
+        return super.postMessage(data, ...args);
+      }
+    };
+  });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('http://localhost/?coolprop-preload');
+  await page.waitForFunction(() => window.coolPropPreload.ready, undefined, { timeout: 20000 });
+  assert.equal(await page.evaluate(() => window.coolPropPreload.documentState), 'complete');
+  assert(await page.isHidden('#coolprop-preview'));
+  assert.equal(await page.textContent('#safe-envelope'), '0.0 – 40.0 m');
+
+  await page.click('label:has([name="dive-mode"][value="technical"])');
+  await page.click('#open-parameters');
+  await page.click('label:has([name="gasModel"][value="coolprop"])');
+  await page.click('#parameters-form .parameter-apply');
+  await page.waitForSelector('#coolprop-preview a');
+  assert.match(await page.textContent('#density-maximum'), /^\d+\.\d m$/);
+  await page.click('[data-oxygen="32"]');
+  await page.waitForSelector('#coolprop-preview a');
+  assert.equal(await page.evaluate(() => window.coolPropPreload.workers), 1);
 }
 
 try {
