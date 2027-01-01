@@ -71,9 +71,9 @@ h1 a { color: inherit; text-decoration: none; }
 .site-footer { margin-top: 18px; padding-top: 12px; border-top: 1px solid #d5e4e6; color: #4a6670; font-size: 13px; line-height: 1.7; text-align: center; }
 .site-footer nav { display: inline; }
 .footer-separator { margin-inline: 4px; }
-.site-footer button { padding: 0; border: 0; background: transparent; color: #17668a; font: inherit; text-decoration: underline; cursor: pointer; }
-.site-footer button:hover { color: #17323c; }
-.site-footer button:focus-visible { outline: 2px solid #277b9c; outline-offset: 3px; border-radius: 3px; }
+.site-footer :is(button, a) { padding: 0; border: 0; background: transparent; color: #17668a; font: inherit; text-decoration: underline; cursor: pointer; }
+.site-footer :is(button, a):hover { color: #17323c; }
+.site-footer :is(button, a):focus-visible { outline: 2px solid #277b9c; outline-offset: 3px; border-radius: 3px; }
 #parameters-dialog { padding: 20px; }
 #parameters-form legend { padding: 0; }
 .parameter-group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(110px, 42%); align-items: center; gap: 5px 12px; margin: 12px 0 0; padding: 0; border: 0; }
@@ -516,10 +516,10 @@ a { color: #17668a; }
   .mobile-panel .site-footer .footer-separator { display: none; }
   .mobile-panel .education-notice { padding: 12px; background: #edf4f5; border-radius: 10px; line-height: 1.5; }
   .mobile-panel .site-footer nav { display: grid; border: 1px solid #d5e4e6; border-radius: 12px; overflow: hidden; }
-  .mobile-panel .site-footer nav button { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 9px 12px; color: #17668a; text-align: left; text-decoration: none; font-weight: 600; }
-  .mobile-panel .site-footer nav button + .footer-separator + button { border-top: 1px solid #d5e4e6; }
-  .mobile-panel .site-footer nav button::after { content: '›'; color: #52717c; font-size: 20px; line-height: 1; }
-  .mobile-panel .site-footer nav button:focus-visible { outline-offset: -3px; }
+  .mobile-panel .site-footer nav :is(button, a) { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 9px 12px; color: #17668a; text-align: left; text-decoration: none; font-weight: 600; }
+  .mobile-panel .site-footer nav :is(button, a) + .footer-separator + :is(button, a) { border-top: 1px solid #d5e4e6; }
+  .mobile-panel .site-footer nav :is(button, a)::after { content: '›'; color: #52717c; font-size: 20px; line-height: 1; }
+  .mobile-panel .site-footer nav :is(button, a):focus-visible { outline-offset: -3px; }
   .mobile-panel .site-copyright { order: 1; text-align: center; font-size: 12px; }
   #information, .site-dialog { padding: 18px; }
   .info-button { position: relative; width: 21px; height: 21px; }

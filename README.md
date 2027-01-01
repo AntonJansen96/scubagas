@@ -144,6 +144,8 @@ Copy the browser address to share the valid mixture, dive mode, units, water typ
 | `style.css` | Responsive layout and visual styling |
 | `app.js` | Calculations, input handling, rendering and URL state |
 | `information.md` | Explanations, formulas and source references |
+| `guides/`, `about/` | Generated static information pages and topic index |
+| `information-pages.css` | Styling for the static information pages |
 | `vendor/katex/` | Locally bundled KaTeX for rendering equations |
 | `coolprop/` | Real-gas model interface and calculation worker |
 | `vendor/coolprop/` | Locally bundled CoolProp 8.2.0 JavaScript and WebAssembly (MIT license) |
@@ -153,6 +155,8 @@ Copy the browser address to share the valid mixture, dive mode, units, water typ
 | `docs/social-preview.png` | GitHub social preview image |
 
 To edit the information dialogs, change `information.md` directly or use the local information editor. Each topic starts with a `## Topic name` heading matching its information button. Blank lines separate paragraphs. Use `### References & further reading` for the references subheading, followed by a list of links using `- [Source title](https://example.com)`. The four operating limit topics contain editable worked equations. Placeholders such as `{{modMaxPpo2}}`, `{{oxygenFraction}}` and `{{mod}}` insert live calculator values. Keep the placeholder names intact. Optional sections use `<!-- if showDeco -->` and `<!-- endif -->`, with an optional `<!-- else -->` for alternative text. The available placeholders and conditions are defined in the `informationValues()` function in `app.js`. Write inline LaTeX between single dollar signs and display equations between double dollar signs. Enclose table notes in `<small>...</small>` to display them in a smaller font. Save the file and reopen the information dialog to see changes.
+
+After updating `information.md` or the site-information dialogs in `index.html`, regenerate the static pages and sitemap with `python3 dev-tools/generate_pages.py`. The guides use the existing explanations, references and general equations. Worked calculations that depend on the current calculator settings remain in the interactive dialogs. Commit the regenerated pages alongside the source edits.
 
 ## About
 

@@ -1,0 +1,13 @@
+.reading-page { display: block; min-height: 0; max-width: 760px; padding: 24px 16px 32px; }
+.reading-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 20px; }
+.reading-nav .brand { margin-right: auto; font-size: 32px; font-weight: 700; letter-spacing: -0.07em; color: inherit; text-decoration: none; }
+.reading-page a { color: #17668a; }
+.reading-panel { padding: clamp(18px, 4vw, 32px); background: #fff; border: 1px solid #d5e4e6; border-radius: 20px; box-shadow: 0 12px 40px #17323c0a; }
+.reading-panel h1 { font-size: clamp(26px, 5vw, 36px); letter-spacing: -0.035em; line-height: 1.15; margin-bottom: 20px; }
+.reading-panel h2 { font-size: 18px; line-height: 1.35; margin: 24px 0 8px; }
+.reading-panel .information-content { white-space: normal; }
+.reading-panel .information-content p { white-space: pre-wrap; }
+.reading-panel .information-content section + section { border-top: 1px solid #d5e4e6; margin-top: 24px; padding-top: 4px; }
+.reading-panel .donation-address { cursor: auto; }
+.reading-panel .donation-address:hover { background: #edf4f5; }
+.reading-footer { color: #4a6670; font-size: 13px; line-height: 1.6; margin-top: 16px; }
