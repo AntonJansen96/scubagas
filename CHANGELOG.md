@@ -2,6 +2,19 @@
 
 Notable changes to ScubaGas are documented here. The dated entries summarize the project history before formal versioned releases.
 
+## 2027-01-01
+
+### Added
+
+- Searchable guide pages for all 20 existing information topics and a combined About, Disclaimer, Privacy, Contact and Donate page.
+- Canonical URLs, search and social preview metadata, web application structured data, a sitemap, robots.txt and a scuba cylinder favicon.
+- Custom 404 page and a permanent redirect from `www.scubagas.com` to `scubagas.com`.
+
+### Changed
+
+- CoolProp and its initial HEOS state now initialize in a background browser worker after the calculator loads, reducing the delay when selecting the real-gas model.
+- Simplified mobile operating-limit cards by removing redundant information buttons from cards that open interactive graphs.
+
 ## 2026-12-31
 
 ### Added

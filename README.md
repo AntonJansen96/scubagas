@@ -4,6 +4,8 @@
 
 <p align="center">
   <a href="https://scubagas.com/"><strong>Open ScubaGas</strong></a> ·
+  <a href="https://scubagas.com/guides/">Guides</a> ·
+  <a href="https://scubagas.com/about/">About</a> ·
   <a href="#features">Features</a> ·
   <a href="#run-locally">Run locally</a> ·
   <a href="#calculation-models">Calculation models</a> ·
@@ -47,7 +49,7 @@
 * Experimental hydrogen support in technical mode, including adjustable H₂ relative narcotic potency and reference density.
 * Ideal-gas calculations with optional CoolProp real-gas density calculations in technical mode.
 * Target-depth gas mixture optimizer in technical mode, with an optional 21% oxygen cap.
-* Built-in educational information dialogs covering individual gases, breathing gas mixtures, environmental settings, operating limits, calculation models, worked formulas and source references.
+* Built-in educational information dialogs and searchable [guides](https://scubagas.com/guides/) covering individual gases, breathing gas mixtures, environmental settings, operating limits, calculation models, formulas and source references. The interactive dialogs also include worked calculations.
 * Responsive desktop and mobile layouts, with interactive sliders for adjusting gas mixtures and exploring depth-dependent results.
 * Shareable links that preserve the selected gas mixture, settings, units and calculation parameters.
 
@@ -62,6 +64,8 @@ python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
 Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). No installation or build step is required. The files can be served by any static web host. Serve `.wasm` files with the `application/wasm` MIME type for the real-gas model. The public website is hosted on Cloudflare, with production deployed from the `main` branch.
+
+The `dev` branch is deployed to [dev.scubagas.pages.dev](https://dev.scubagas.pages.dev/) for preview and excluded from search indexing. Cloudflare permanently redirects `www.scubagas.com` to the canonical domain `scubagas.com`.
 
 ## Local development tools
 
@@ -146,6 +150,8 @@ Copy the browser address to share the valid mixture, dive mode, units, water typ
 | `information.md` | Explanations, formulas and source references |
 | `guides/`, `about/` | Generated static information pages and topic index |
 | `information-pages.css` | Styling for the static information pages |
+| `robots.txt`, `sitemap.xml` | Search crawler instructions and canonical page URLs |
+| `404.html`, `favicon.ico` | Custom not-found page and browser tab icon |
 | `vendor/katex/` | Locally bundled KaTeX for rendering equations |
 | `coolprop/` | Real-gas model interface and calculation worker |
 | `vendor/coolprop/` | Locally bundled CoolProp 8.2.0 JavaScript and WebAssembly (MIT license) |
