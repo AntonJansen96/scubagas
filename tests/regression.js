@@ -326,11 +326,59 @@ async function checkCoolPropPreload(page) {
   assert(await page.isHidden('#coolprop-preview'));
   assert.equal(await page.textContent('#safe-envelope'), '0.0 – 30.0 m');
 
+  async function optimizeAt(depth, mobile = false) {
+    if (mobile) await page.click('.mobile-settings-button');
+    await page.click('[data-optimize-mix]:visible');
+    await page.fill('#optimize-depth', String(depth));
+    await page.click('#optimize-form .parameter-apply');
+    await page.waitForFunction(() => !document.querySelector('#optimize-dialog').open
+      || !document.querySelector('#optimize-form .parameter-apply').disabled, undefined, { timeout: 30000 });
+  }
+
+  // This density limit separates the ideal and HEOS whole-percent optima at 80 m.
+  await page.fill('#max-gas-density', '5.15');
+  await optimizeAt(80);
+  assert.equal(await page.inputValue('#oxygen'), '15');
+  assert.equal(await page.inputValue('#helium'), '66');
+
   await page.click('#open-parameters');
   await page.click('label:has([name="gasModel"][value="coolprop"])');
   await page.click('#parameters-form .parameter-apply');
   await page.waitForSelector('#coolprop-preview a');
   assert.match(await page.textContent('#density-maximum'), /^\d+\.\d m$/);
+  await optimizeAt(80);
+  assert(await page.isHidden('#optimize-dialog'));
+  assert.equal(await page.inputValue('#oxygen'), '15');
+  assert.equal(await page.inputValue('#helium'), '65');
+  assert.equal(await page.inputValue('#hydrogen'), '0');
+  await page.waitForSelector('#coolprop-preview a');
+  assert.match(await page.textContent('#coolprop-preview'), /CoolProp 8\.2\.0 HEOS/);
+  assert(await page.evaluate(() => calculationState.densityDepth >= 80
+    && calculationState.narcosisDepth >= 80 && calculationState.depths.maximum >= 83
+    && calculationState.realGasResult.backend === 'HEOS'));
+  await page.fill('#helium', '64');
+  await page.waitForSelector('#coolprop-preview a');
+  assert(await page.evaluate(() => calculationState.densityDepth < 80));
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await optimizeAt(80, true);
+  assert(await page.isHidden('#optimize-dialog'));
+  assert.equal(await page.inputValue('#helium'), '65');
+  await page.waitForSelector('#coolprop-preview a');
+  await page.setViewportSize({ width: 1280, height: 800 });
+
+  await page.fill('#max-gas-density', '5.2');
+  await optimizeAt(300);
+  assert(await page.isHidden('#optimize-dialog'));
+  assert(Number(await page.inputValue('#hydrogen')) > 0);
+  assert(await page.evaluate(() => calculationState.densityDepth >= 300
+    && calculationState.narcosisDepth >= 300 && calculationState.depths.maximum >= 303));
+  const previous = await page.inputValue('#helium');
+  await optimizeAt(350);
+  assert.match(await page.textContent('#optimize-result'), /No mixture/);
+  assert.equal(await page.inputValue('#helium'), previous);
+  await page.click('#optimize-dialog .close-button');
+  await page.uncheck('#hydrogen-toggle');
   await page.click('[data-oxygen="32"]');
   await page.waitForSelector('#coolprop-preview a');
   assert.equal(await page.evaluate(() => window.coolPropPreload.workers), 1);

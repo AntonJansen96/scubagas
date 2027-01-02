@@ -31,6 +31,7 @@ const envelopeLimit = document.querySelector('#envelope-limit');
 const envelopeGasCode = document.querySelector('#envelope-gas-code');
 let calculationState = null;
 let realGasDensityProvider = null;
+let realGasOptimizationProvider = null;
 const parametersDialog = document.querySelector('#parameters-dialog');
 const parametersForm = document.querySelector('#parameters-form');
 const parameterNumbers = Array.from(parametersForm.querySelectorAll('input[inputmode="decimal"]'));
@@ -378,37 +379,59 @@ function optimizeMix(depth, capOxygen) {
   const maximumOxygen = Math.min(capOxygen ? 21 : 100, Math.floor(100 * parameters.maxPpo2 / reservePressure));
   const minimumOxygen = Math.max(3, Math.ceil(100 * parameters.minPpo2 / pressure));
 
-  let oxygenFeasible = false;
-
-  function candidate(oxygen, helium, hydrogen) {
-    const nitrogen = 100 - oxygen - hydrogen - helium;
-    const fractions = [oxygen, nitrogen, helium, hydrogen].map(value => value / 100);
-    const density = gasDensityPerBar(...fractions, parameters);
-    const narcotic = (nitrogen + (parameters.oxygenNarcotic ? oxygen : 0) + hydrogen * parameters.hydrogenPotency) / 100;
-    const densityDepth = densityOperatingDepth(density, settings);
-    const narcosisDepth = narcosisOperatingDepth(narcotic, settings);
-    if (densityDepth === null || narcosisDepth === null) return null;
-    return densityDepth >= depth && narcosisDepth >= depth ? fractions : null;
+  const oxygenOptions = [];
+  for (let oxygen = maximumOxygen; oxygen >= minimumOxygen; oxygen--) {
+    const depths = operatingDepths(oxygen / 100, settings);
+    if (depths.minimum > depth || !Number.isFinite(depths.maximum) || depths.maximum < depth + margin) continue;
+    oxygenOptions.push(oxygen);
   }
+  const oxygenFeasible = oxygenOptions.length > 0;
 
-  // Loop order sets priority: highest oxygen, then least hydrogen, then least helium.
-  function search(withHydrogen) {
-    for (let oxygen = Math.min(maximumOxygen, withHydrogen ? 4 : 100); oxygen >= minimumOxygen; oxygen--) {
-      const depths = operatingDepths(oxygen / 100, settings);
-      if (depths.minimum > depth || !Number.isFinite(depths.maximum) || depths.maximum < depth + margin) continue;
-      oxygenFeasible = true;
-      const maxHydrogen = withHydrogen ? 100 - oxygen : 0;
-      for (let hydrogen = withHydrogen ? 1 : 0; hydrogen <= maxHydrogen; hydrogen++) {
-        for (let helium = 0; helium <= 100 - oxygen - hydrogen; helium++) {
-          const mix = candidate(oxygen, helium, hydrogen);
-          if (mix) return mix;
+  // Conventional mixtures first. Within each family, maximize oxygen, then minimize hydrogen and helium.
+  function* candidates() {
+    for (const withHydrogen of [false, true]) {
+      for (const oxygen of oxygenOptions) {
+        if (withHydrogen && oxygen > 4) continue;
+        const maxHydrogen = withHydrogen ? 100 - oxygen : 0;
+        for (let hydrogen = withHydrogen ? 1 : 0; hydrogen <= maxHydrogen; hydrogen++) {
+          for (let helium = 0; helium <= 100 - oxygen - hydrogen; helium++) {
+            const nitrogen = 100 - oxygen - hydrogen - helium;
+            const narcotic = (nitrogen + (parameters.oxygenNarcotic ? oxygen : 0) + hydrogen * parameters.hydrogenPotency) / 100;
+            const narcosisDepth = narcosisOperatingDepth(narcotic, settings);
+            if (narcosisDepth !== null && narcosisDepth >= depth) {
+              yield [oxygen, nitrogen, helium, hydrogen].map(value => value / 100);
+            }
+          }
         }
       }
     }
-    return null;
   }
-  const fractions = search(false) ?? search(true);
-  return { fractions, oxygenFeasible };
+
+  function idealDensityFits(fractions) {
+    const densityDepth = densityOperatingDepth(gasDensityPerBar(...fractions, parameters), settings);
+    return densityDepth !== null && densityDepth >= depth;
+  }
+
+  if (parameters.gasModel === 'ideal') {
+    for (const fractions of candidates()) {
+      if (idealDensityFits(fractions)) return { fractions, oxygenFeasible };
+    }
+    return { fractions: null, oxygenFeasible };
+  }
+
+  const eligible = [...candidates()];
+  if (!eligible.length || settings.densityLimit === 0) return { fractions: null, oxygenFeasible };
+  if (!realGasOptimizationProvider) throw new Error('CoolProp is unavailable.');
+  // Density-limited depths are displayed rounded down to tenths, so test at the next tenth when necessary.
+  const targetPressure = (surface + Math.ceil(depth * 10) / 10 / depthIncrement) * 100000;
+  return realGasOptimizationProvider({
+    temperature_k: parameters.gasTemperature + 273.15,
+    surface_pressure_pa: surface * 100000,
+    density_limit_kg_m3: settings.densityLimit,
+    target_pressure_pa: targetPressure,
+    candidates: eligible,
+    ideal_index: eligible.findIndex(idealDensityFits),
+  }).then(result => ({ ...result, oxygenFeasible }));
 }
 
 function depthText(depth) {
@@ -1018,51 +1041,83 @@ presets.forEach((preset) => {
 });
 
 const optimizeDialog = document.querySelector('#optimize-dialog');
-const optimizeModelDialog = document.querySelector('#optimize-model-dialog');
+const optimizeForm = document.querySelector('#optimize-form');
 const optimizeDepth = document.querySelector('#optimize-depth');
 const optimizeResult = document.querySelector('#optimize-result');
+const optimizeOxygenCap = document.querySelector('#optimize-oxygen-cap');
+const optimizeApply = optimizeForm.querySelector('button[type="submit"]');
+let optimizationRun = 0;
+
+function setOptimizationPending(pending) {
+  optimizeDepth.disabled = pending;
+  optimizeOxygenCap.disabled = pending;
+  optimizeApply.disabled = pending;
+}
+
+optimizeDialog.addEventListener('close', () => {
+  optimizationRun++;
+  setOptimizationPending(false);
+});
+
 document.querySelectorAll('[data-optimize-mix]').forEach(button => button.addEventListener('click', () => {
-  if (appliedParameters.gasModel === 'coolprop') {
-    optimizeModelDialog.showModal();
-    return;
-  }
   optimizeResult.textContent = '';
   optimizeDepth.value = '';
   document.querySelector('#optimize-unit').textContent = imperial ? 'ft' : 'm';
-  document.querySelector('#optimize-method').textContent = 'At least ' + (imperial ? '10 ft' : '3 m') + ' of oxygen MOD reserve. Maximize oxygen (minimum 3%), minimize helium, and consider hydrogen only if no conventional mixture satisfies the selected limits.';
+  document.querySelector('#optimize-method').textContent = 'At least ' + (imperial ? '10 ft' : '3 m') + ' of oxygen MOD reserve. Maximize oxygen (minimum 3%), minimize helium, and consider hydrogen only if no conventional mixture satisfies the selected limits.'
+    + (appliedParameters.gasModel === 'coolprop' ? ' Density calculated with CoolProp HEOS.' : '');
   optimizeDialog.showModal();
 }));
 optimizeDepth.addEventListener('input', () => { optimizeResult.textContent = ''; });
-document.querySelector('#optimize-form').addEventListener('submit', event => {
+optimizeForm.addEventListener('submit', async event => {
   event.preventDefault();
+  if (optimizeApply.disabled) return;
   optimizeResult.textContent = '';
-  if (appliedParameters.gasModel === 'coolprop') {
-    optimizeDialog.close();
-    optimizeModelDialog.showModal();
-    return;
-  }
   const depth = Number(optimizeDepth.value);
   if (!optimizeDepth.value || !Number.isFinite(depth) || depth < 0) return;
-  const result = optimizeMix(depth, document.querySelector('#optimize-oxygen-cap').checked);
-  if (!result) {
-    optimizeResult.textContent = 'Check altitude, maximum END and density settings first.';
-    return;
+  const run = ++optimizationRun;
+  const settings = currentSettings();
+  const settingsKey = JSON.stringify(settings);
+  const realGas = settings.parameters.gasModel === 'coolprop';
+  setOptimizationPending(true);
+  if (realGas) optimizeResult.textContent = 'Optimizing with CoolProp…';
+  try {
+    const result = await optimizeMix(depth, optimizeOxygenCap.checked);
+    if (run !== optimizationRun || !optimizeDialog.open) return;
+    if (settingsKey !== JSON.stringify(currentSettings())) {
+      optimizeResult.textContent = 'Settings changed. Please calculate again.';
+      return;
+    }
+    if (!result) {
+      optimizeResult.textContent = 'Check altitude, maximum END and density settings first.';
+      return;
+    }
+    const { fractions, oxygenFeasible } = result;
+    if (!fractions) {
+      optimizeResult.textContent = oxygenFeasible
+        ? 'No mixture satisfies the selected limits for max gas density and max END.'
+        : 'No mixture satisfies the selected oxygen limits and MOD reserve.';
+      return;
+    }
+    if (realGas) {
+      const limitPressure = result.density_model?.limit_pressure_pa;
+      const densityDepth = roundDepth(Math.max(0, settings.depthIncrement * (limitPressure / 100000 - settings.pressure)));
+      if (!Number.isFinite(limitPressure) || !Number.isFinite(densityDepth) || densityDepth < depth) throw new Error('Density limit verification failed.');
+      result.acceptDensityModel();
+    }
+    appliedParameters.includeHydrogen = fractions[3] > 0;
+    updateHydrogenControls();
+    gasInputs.forEach((input, index) => {
+      input.value = format(roundGas(fractions[index] * scale));
+    });
+    render();
+    optimizeResult.textContent = '';
+    optimizeDialog.close();
+    if (mobileSettingsDialog.open) mobileSettingsDialog.close();
+  } catch (error) {
+    if (run === optimizationRun && optimizeDialog.open) optimizeResult.textContent = 'Optimization failed: ' + error.message;
+  } finally {
+    if (run === optimizationRun) setOptimizationPending(false);
   }
-  const { fractions, oxygenFeasible } = result;
-  if (!fractions) {
-    optimizeResult.textContent = oxygenFeasible
-      ? 'No mixture satisfies the selected limits for max gas density and max END.'
-      : 'No mixture satisfies the selected oxygen limits and MOD reserve.';
-    return;
-  }
-  appliedParameters.includeHydrogen = fractions[3] > 0;
-  updateHydrogenControls();
-  gasInputs.forEach((input, index) => {
-    input.value = format(roundGas(fractions[index] * scale));
-  });
-  render();
-  optimizeDialog.close();
-  if (mobileSettingsDialog.open) mobileSettingsDialog.close();
 });
 
 if (location.hash) restoreSharedState();

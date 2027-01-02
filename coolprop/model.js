@@ -15,6 +15,8 @@
   let timer;
   let cachedResult = null;
   let errorMessage = '';
+  let optimizationId = 0;
+  const pendingOptimizations = new Map();
 
   function clearRequest() {
     clearTimeout(timer);
@@ -26,9 +28,18 @@
 
   function getWorker() {
     if (worker) return worker;
-    const currentWorker = new Worker(new URL('coolprop/worker.js?v=2', document.baseURI), { type: 'module' });
+    const currentWorker = new Worker(new URL('coolprop/worker.js?v=3', document.baseURI), { type: 'module' });
     currentWorker.onmessage = ({ data }) => {
-      if (worker !== currentWorker || data.id !== requestId) return;
+      if (worker !== currentWorker) return;
+      if (data.type === 'optimize') {
+        const pending = pendingOptimizations.get(data.id);
+        if (!pending) return;
+        pendingOptimizations.delete(data.id);
+        if (data.error) pending.reject(new Error(data.error));
+        else pending.resolve(data.result);
+        return;
+      }
+      if (data.id !== requestId) return;
       cachedResult = data.result ?? null;
       errorMessage = data.error ?? '';
       render();
@@ -37,6 +48,8 @@
       if (worker !== currentWorker) return;
       currentWorker.terminate();
       worker = null;
+      for (const pending of pendingOptimizations.values()) pending.reject(new Error('Could not load CoolProp.'));
+      pendingOptimizations.clear();
       if (workerRequestId !== requestId) return;
       errorMessage = 'Could not load CoolProp. Reapply the gas model to retry.';
       render();
@@ -89,6 +102,34 @@
     return null;
   }
 
+  function requestOptimization(request) {
+    return new Promise((resolve, reject) => {
+      const id = ++optimizationId;
+      try {
+        const currentWorker = getWorker();
+        pendingOptimizations.set(id, { resolve, reject });
+        currentWorker.postMessage({ type: 'optimize', id, request });
+      } catch (error) {
+        pendingOptimizations.delete(id);
+        reject(error);
+      }
+    }).then(result => ({
+      ...result,
+      acceptDensityModel() {
+        if (!result.density_model) return;
+        const [oxygen, nitrogen, helium, hydrogen] = result.fractions;
+        clearRequest();
+        requestKey = JSON.stringify({
+          temperature_k: request.temperature_k,
+          mole_fractions: { oxygen, nitrogen, helium, hydrogen },
+          surface_pressure_pa: request.surface_pressure_pa,
+          density_limit_kg_m3: request.density_limit_kg_m3,
+        });
+        cachedResult = result.density_model;
+      },
+    }));
+  }
+
   function updateNote(state) {
     preview.hidden = appliedParameters.gasModel !== 'coolprop';
     if (preview.hidden || !state || !Number.isFinite(state.densityLimit)) {
@@ -121,6 +162,7 @@
     }
   });
   realGasDensityProvider = requestDensityModel;
+  realGasOptimizationProvider = requestOptimization;
   document.addEventListener('scubagas:calculated', event => updateNote(event.detail));
   render();
   if (document.readyState === 'complete') schedulePreload();

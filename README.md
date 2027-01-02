@@ -70,7 +70,7 @@ The `dev` branch is deployed to [dev.scubagas.pages.dev](https://dev.scubagas.pa
 
 Run `python3 dev-tools/server.py` instead of the static server above to enable the information editor at [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Open any information dialog and click the pencil next to its close button. Edit the raw Markdown, including equations and placeholders, then click Save to update that topic in `information.md` and immediately see the rendered result. The editor is injected by the loopback-only development server. Static hosting serves the regular calculator interface.
 
-The optional real-gas model is available directly on the static website, including when using the local development server. Open Parameters, select **Real gas** under Gas model and apply the settings. **Ideal gas** is the default model and is required for the gas mixture optimizer. The bundled CoolProp WebAssembly module initializes in a background browser worker after the page loads, including its initial HEOS state setup. Real-gas calculations reuse that worker.
+The optional real-gas model is available directly on the static website, including when using the local development server. Open Parameters, select **Real gas** under Gas model and apply the settings. **Ideal gas** is the default model. The bundled CoolProp WebAssembly module initializes in a background browser worker after the page loads, including its initial HEOS state setup. Real-gas calculations and mix optimization reuse that worker.
 
 Run the desktop and mobile regression checks with Deno and Chrome installed:
 
@@ -84,7 +84,7 @@ Air, nitrox, trimix and heliox presets are available, with adjustable oxygen and
 
 The default maximum gas density is 5.2 g/L and maximum END is 30 m or 100 ft. The overall envelope combines the oxygen, density and narcosis constraints. Dark teal outlines identify the result cards that limit the range, including the minimum oxygen partial pressure for hypoxic mixtures and applicable decompression limits.
 
-The **Optimize mix** tool explores whole-percentage gas compositions for a target depth using the selected calculation limits. It can be opened from the desktop calculator or from Settings on mobile using **Optimize mix for depth**. The optimizer considers conventional mixtures first and requires an oxygen MOD reserve of 3 m or 10 ft. An optional oxygen cap of 21% is enabled by default. Applying a matching mixture updates the calculator directly.
+The **Optimize mix** tool explores whole-percentage gas compositions for a target depth using the selected calculation limits and gas model. It can be opened from the desktop calculator or from Settings on mobile using **Optimize mix for depth**. The optimizer considers conventional mixtures first and requires an oxygen MOD reserve of 3 m or 10 ft. An optional oxygen cap of 21% is enabled by default. With Real gas selected, the ideal-gas estimate is checked and refined using CoolProp HEOS, with candidate density and the resulting density-limited depth verified against the selected limit. Applying a matching mixture updates the calculator directly.
 
 ### Experimental hydrogen
 
