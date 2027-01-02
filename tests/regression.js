@@ -25,7 +25,7 @@ async function run(reference) {
   const assets = new Map();
   await page.route('**/*', async route => {
     const url = new URL(route.request().url());
-    const path = url.pathname.slice(1) || 'index.html';
+    const path = url.pathname.endsWith('/') ? url.pathname.slice(1) + 'index.html' : url.pathname.slice(1);
     if (url.origin !== 'http://localhost' || path === 'favicon.ico') return route.abort();
     if (!assets.has(path)) {
       if (reference) {
@@ -47,6 +47,7 @@ async function run(reference) {
     };
     await checkDashboard(page, width, snapshot);
   }
+  await checkNavigation(page);
   await checkInvalidInputs(page);
   await checkResponsiveLayout(page);
   if (!reference) await checkCoolPropPreload(page);
@@ -77,7 +78,7 @@ async function checkDashboard(page, width, snapshot) {
   const mobile = width <= 1050;
   await page.goto('http://localhost/?width=' + width);
   assert.equal(await page.textContent('#maximum'), '56.6 m');
-  assert.equal(await page.textContent('#safe-envelope'), '0.0 – 40.0 m');
+  assert.equal(await page.textContent('#safe-envelope'), '0.0 – 30.0 m');
   await snapshot('air');
   if (mobile) {
     await page.click('.mobile-site-info');
@@ -85,8 +86,6 @@ async function checkDashboard(page, width, snapshot) {
     await page.click('#about-dialog .close-button');
     await page.click('#mobile-site-dialog .close-button');
   }
-  await page.click('label:has([value="technical"])');
-  assert.equal(await page.textContent('#safe-envelope'), '0.0 – 30.0 m');
   await page.click('[data-oxygen="50"]');
   assert.equal(await page.textContent('#deco-maximum'), '22.0 mdeco');
   await snapshot('deco');
@@ -165,7 +164,7 @@ async function checkControls(page, mobile, snapshot) {
   assert.equal(await page.inputValue('#oxygen'), '0.03');
   await snapshot('imperial');
   await page.click('h1 a');
-  await page.waitForURL('**/#mode=technical&units=imperial');
+  await page.waitForURL('**/#units=imperial');
   assert.equal(await page.inputValue('#oxygen'), '21');
   await page.click('label:has([value="metric"])');
   if (mobile) await page.click('.mobile-settings-button');
@@ -178,7 +177,7 @@ async function checkControls(page, mobile, snapshot) {
   await page.press('#optimize-depth', 'Enter');
   assert.equal(await page.inputValue('#oxygen'), '12');
   assert.equal(await page.inputValue('#helium'), '74');
-  await page.click('label:has([value="recreational"])');
+  await page.click('h1 a');
   assert.equal(await page.inputValue('#oxygen'), '21');
   assert.equal(await page.inputValue('#nitrogen'), '79');
 }
@@ -194,8 +193,89 @@ async function checkResponsiveLayout(page) {
   }
 }
 
+async function checkNavigation(page) {
+  async function checkMobileToolbar(width) {
+    if (width > 1050) return;
+    const sizes = await page.locator('.toolbar .units').evaluateAll(groups => groups.map(group => ({
+      width: group.getBoundingClientRect().width,
+      buttons: [...group.querySelectorAll('a, label span')].map(button => ({
+        text: button.textContent,
+        width: button.getBoundingClientRect().width,
+        height: button.getBoundingClientRect().height,
+        fontSize: getComputedStyle(button).fontSize,
+        scrollWidth: button.scrollWidth,
+        fits: button.scrollWidth <= button.clientWidth,
+      })),
+    })));
+    assert.equal(sizes[0].width, sizes[1].width);
+    for (const button of sizes.flatMap(group => group.buttons)) {
+      assert.equal(button.width, sizes[0].buttons[0].width);
+      assert.equal(button.height, sizes[0].buttons[0].height);
+      assert.equal(button.fontSize, width <= 360 ? '11px' : '13px');
+      assert(button.fits, `Toolbar button text fits at ${width}px: ${JSON.stringify(button)}`);
+    }
+  }
+  for (const width of [320, 390, 1051, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('http://localhost/');
+    assert.equal(await page.locator('.page-navigation [aria-current="page"]').textContent(), 'Gas calculator');
+    assert.equal(await page.locator('#helium').isEnabled(), true);
+    assert.equal(await page.evaluate(() => location.hash), '');
+    await checkMobileToolbar(width);
+    assert.equal(await page.isVisible('.blend-mix-button'), width > 1050);
+    assert.equal(await page.isVisible('.mobile-blend-mix-button'), width <= 1050);
+    if (width <= 1050) {
+      const card = await page.locator('.results .result').nth(2).boundingBox();
+      const blend = await page.locator('.mobile-blend-mix-button').boundingBox();
+      assert.equal(blend.x, card.x);
+      assert(Math.abs(blend.width - card.width) < 1);
+      assert(blend.y >= card.y + card.height);
+    }
+    if (width > 1050) {
+      const layout = await page.evaluate(() => {
+        const blend = document.querySelector('.blend-mix-button');
+        const optimize = document.querySelector('.desktop-only-optimize');
+        const rect = selector => document.querySelector(selector).getBoundingClientRect().toJSON();
+        const before = rect('.tank');
+        const button = rect('.blend-mix-button');
+        const optimizer = rect('.desktop-only-optimize');
+        const units = rect('.control-heading .units');
+        const color = getComputedStyle(blend).backgroundColor;
+        const resultColor = getComputedStyle(document.querySelector('.result')).backgroundColor;
+        const sameFont = getComputedStyle(blend).font === getComputedStyle(optimize).font;
+        blend.style.display = 'none';
+        const after = rect('.tank');
+        blend.style.removeProperty('display');
+        return { before, after, button, optimizer, units, color, resultColor, sameFont };
+      });
+      assert.deepEqual(layout.before, layout.after);
+      assert.equal(layout.button.width, 110);
+      assert.equal(layout.button.height, 34);
+      assert.equal(layout.button.width, layout.optimizer.width);
+      assert.equal(layout.button.height, layout.optimizer.height);
+      assert.equal(layout.color, layout.resultColor);
+      assert(layout.sameFont);
+      assert.equal(layout.button.top, layout.optimizer.top);
+      assert.equal(layout.button.bottom, layout.optimizer.bottom);
+      assert.equal(layout.button.top + layout.button.height / 2, layout.units.top + layout.units.height / 2);
+      assert(layout.button.bottom <= layout.before.top);
+    }
+    await page.click(width > 1050 ? '.blend-mix-button' : '.mobile-blend-mix-button');
+    await page.waitForURL('**/blending/');
+    assert.equal(await page.locator('.page-navigation [aria-current="page"]').textContent(), 'Gas blender');
+    await checkMobileToolbar(width);
+    await page.click('.page-navigation a[href="/"]');
+    await page.waitForURL('http://localhost/');
+    assert.equal(await page.textContent('#safe-envelope'), '0.0 – 30.0 m');
+  }
+  await page.goto('http://localhost/#mode=technical&oxygen=18&helium=45');
+  assert.equal(await page.inputValue('#helium'), '45');
+  assert.equal(await page.inputValue('#oxygen'), '18');
+  assert.equal(await page.evaluate(() => location.hash), '#oxygen=18&helium=45');
+}
+
 async function checkInvalidInputs(page) {
-  await page.goto('http://localhost/?edge#mode=technical');
+  await page.goto('http://localhost/?edge');
   await page.fill('#oxygen', '70');
   await page.fill('#helium', '31');
   assert.equal(await page.inputValue('#nitrogen'), '');
@@ -244,9 +324,8 @@ async function checkCoolPropPreload(page) {
   await page.waitForFunction(() => window.coolPropPreload.ready, undefined, { timeout: 20000 });
   assert.equal(await page.evaluate(() => window.coolPropPreload.documentState), 'complete');
   assert(await page.isHidden('#coolprop-preview'));
-  assert.equal(await page.textContent('#safe-envelope'), '0.0 – 40.0 m');
+  assert.equal(await page.textContent('#safe-envelope'), '0.0 – 30.0 m');
 
-  await page.click('label:has([name="dive-mode"][value="technical"])');
   await page.click('#open-parameters');
   await page.click('label:has([name="gasModel"][value="coolprop"])');
   await page.click('#parameters-form .parameter-apply');

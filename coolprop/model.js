@@ -90,7 +90,7 @@
   }
 
   function updateNote(state) {
-    preview.hidden = !technical || technicalParameters.gasModel !== 'coolprop';
+    preview.hidden = appliedParameters.gasModel !== 'coolprop';
     if (preview.hidden || !state || !Number.isFinite(state.densityLimit)) {
       clearRequest();
       preview.textContent = 'CoolProp model · Enter valid gas and density settings.';
@@ -114,7 +114,7 @@
   }
 
   parametersForm.addEventListener('submit', () => {
-    if (parametersDialog.open || !technical) return;
+    if (parametersDialog.open) return;
     if (errorMessage) {
       clearRequest();
       render();

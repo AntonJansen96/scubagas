@@ -333,7 +333,7 @@ Even at very high pressures (very deep dives) the resulting density correction i
 
 ## Gas density
 
-Gas density is mass per unit volume. As depth and pressure increase, denser breathing gas increases the work of breathing and can promote CO₂ retention (hypercapnia), impairing performance underwater. Helium reduces mixture density. The ideal gas model estimates density assuming constant temperature and proportional scaling with absolute pressure, using reference densities for dry gases at 0°C and 1 bar from BS 8547 and an ideal-gas approximation for hydrogen. Gas density is scaled inversely with absolute temperature using the ideal-gas law. The gas temperature, reference densities and maximum density limit are adjustable in technical mode. The default temperature of 0°C follows the reference convention. The selected temperature is assumed constant at all depths.
+Gas density is mass per unit volume. As depth and pressure increase, denser breathing gas increases the work of breathing and can promote CO₂ retention (hypercapnia), impairing performance underwater. Helium reduces mixture density. The ideal gas model estimates density assuming constant temperature and proportional scaling with absolute pressure, using reference densities for dry gases at 0°C and 1 bar from BS 8547 and an ideal-gas approximation for hydrogen. Gas density is scaled inversely with absolute temperature using the ideal-gas law. The gas temperature, reference densities and maximum density limit are adjustable. The default temperature of 0°C follows the reference convention. The selected temperature is assumed constant at all depths.
 
 ### Calculation
 
@@ -399,9 +399,9 @@ Enter a valid gas mixture and altitude to see the calculation.
 
 ## Overall envelope
 
-The overall envelope combines the applicable oxygen partial-pressure, gas density and narcosis limits in technical mode. Recreational mode uses the oxygen limit and recreational depth limit.
+The overall envelope combines the applicable oxygen partial-pressure, gas density and narcosis limits.
 
-The combined graph overlays oxygen partial pressure, equivalent narcotic depth and gas density on a common depth axis. The left axis shows ppO₂ (0–2 bar), and in technical mode the right axis shows gas density (0–8 g/L). The END curve uses a separate fixed scale from 0 to 70 m (approximately 230 ft). Coloured dashed lines mark the corresponding selected limits. The shaded vertical range is the intersection of the applicable constraints, including any additional decompression range.
+The combined graph overlays oxygen partial pressure, equivalent narcotic depth and gas density on a common depth axis. The left axis shows ppO₂ (0–2 bar), and the right axis shows gas density (0–8 g/L). The END curve uses a separate fixed scale from 0 to 70 m (approximately 230 ft). Coloured dashed lines mark the corresponding selected limits. The shaded vertical range is the intersection of the applicable constraints, including any additional decompression range.
 
 In hydrogen mode, the envelope also includes an experimental hydrogen narcosis estimate using the relative potency selected in Parameters.
 

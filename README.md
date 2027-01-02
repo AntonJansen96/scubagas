@@ -1,6 +1,6 @@
 <h1 align="center">ScubaGas</h1>
 
-<p align="center"><strong>Interactive gas mixture calculator for recreational and technical scuba diving</strong></p>
+<p align="center"><strong>Interactive gas mixture and blending calculator</strong></p>
 
 <p align="center">
   <a href="https://scubagas.com/"><strong>Open ScubaGas</strong></a> ·
@@ -37,7 +37,7 @@
 
 ## Features
 
-* Dedicated recreational and technical diving modes, with metric and imperial depth units.
+* Gas calculator with metric and imperial depth units, plus navigation to the gas blender page.
 * Gas mixture input and display in percentages or fractions and automatic gas balancing.
 * Common air, nitrox, trimix and heliox presets, with a colour-coded tank visualization.
 * Configurable altitude and water type (EN13319, saltwater or freshwater), with automatic surface-pressure calculation.
@@ -45,9 +45,9 @@
 * Combined operating envelope with limiting factors highlighted.
 * Interactive graphs for oxygen partial pressure, END, gas density and the combined operating envelope versus depth, plus a Dalton’s law visualization of individual gas partial pressures.
 * Adjustable technical diving parameters, including oxygen partial-pressure thresholds, gas density and END limits, reference gas densities, gas temperature and the option to include oxygen in END with equal weighting.
-* Experimental hydrogen support in technical mode, including adjustable H₂ relative narcotic potency and reference density.
-* Ideal-gas calculations with optional CoolProp real-gas density calculations in technical mode.
-* Target-depth gas mixture optimizer in technical mode, with an optional 21% oxygen cap.
+* Experimental hydrogen support, including adjustable H₂ relative narcotic potency and reference density.
+* Ideal-gas calculations with optional CoolProp real-gas density calculations.
+* Target-depth gas mixture optimizer, with an optional 21% oxygen cap.
 * Built-in educational information dialogs and searchable guides covering individual gases, breathing gas mixtures, environmental settings, operating limits, calculation models, formulas and source references. The interactive dialogs also include worked calculations.
 * Responsive desktop and mobile layouts, with interactive sliders for adjusting gas mixtures and exploring depth-dependent results.
 * Shareable links that preserve the selected gas mixture, settings, units and calculation parameters.
@@ -70,7 +70,7 @@ The `dev` branch is deployed to [dev.scubagas.pages.dev](https://dev.scubagas.pa
 
 Run `python3 dev-tools/server.py` instead of the static server above to enable the information editor at [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Open any information dialog and click the pencil next to its close button. Edit the raw Markdown, including equations and placeholders, then click Save to update that topic in `information.md` and immediately see the rendered result. The editor is injected by the loopback-only development server. Static hosting serves the regular calculator interface.
 
-The optional real-gas model is available directly on the static website, including when using the local development server. In technical mode, open Parameters, select **Real gas** under Gas model and apply the settings. **Ideal gas** is the default model and is required for the gas mixture optimizer. The bundled CoolProp WebAssembly module initializes in a background browser worker after the page loads, including its initial HEOS state setup. Real-gas calculations reuse that worker.
+The optional real-gas model is available directly on the static website, including when using the local development server. Open Parameters, select **Real gas** under Gas model and apply the settings. **Ideal gas** is the default model and is required for the gas mixture optimizer. The bundled CoolProp WebAssembly module initializes in a background browser worker after the page loads, including its initial HEOS state setup. Real-gas calculations reuse that worker.
 
 Run the desktop and mobile regression checks with Deno and Chrome installed:
 
@@ -78,15 +78,9 @@ Run the desktop and mobile regression checks with Deno and Chrome installed:
 deno run -A --no-lock tests/regression.js
 ```
 
-## Dive modes
+## Gas calculator
 
-### Recreational
-
-Air, EAN32 and EAN36 presets are available. Oxygen is restricted to 18–40% and nitrogen is calculated automatically. Helium and hydrogen inputs are hidden. The operating envelope combines oxygen-based limits with a maximum recreational depth of 40 m or 130 ft. The separate minimum operating depth result appears when the calculated minimum depth is greater than zero.
-
-### Technical
-
-Technical mode adds EAN50, EAN100, trimix and heliox presets and enables helium input. Nitrogen makes up the remainder of the mixture. The default oxygen partial-pressure thresholds are 0.18 bar minimum, 1.4 bar working maximum and 1.6 bar decompression maximum. Both adjustable maximum oxygen partial-pressure settings are capped at 1.6 bar. The decompression MOD is displayed for mixtures above 40% oxygen by default.
+Air, nitrox, trimix and heliox presets are available, with adjustable oxygen and helium input. Nitrogen makes up the remainder of the mixture. The default oxygen partial-pressure thresholds are 0.18 bar minimum, 1.4 bar working maximum and 1.6 bar decompression maximum. Both adjustable maximum oxygen partial-pressure settings are capped at 1.6 bar. The decompression MOD is displayed for mixtures above 40% oxygen by default.
 
 The default maximum gas density is 5.2 g/L and maximum END is 30 m or 100 ft. The overall envelope combines the oxygen, density and narcosis constraints. Dark teal outlines identify the result cards that limit the range, including the minimum oxygen partial pressure for hypoxic mixtures and applicable decompression limits.
 
@@ -94,7 +88,7 @@ The **Optimize mix** tool explores whole-percentage gas compositions for a targe
 
 ### Experimental hydrogen
 
-Enable **Include hydrogen** in technical Settings. This loads a mixture of 3% oxygen, 59% helium and 38% hydrogen, with nitrogen initially zero. Oxygen is restricted to 0–4%, the common gas presets are disabled, and the inputs automatically balance all four gas fractions to 100%.
+Enable **Include hydrogen** in Settings. This loads a mixture of 3% oxygen, 59% helium and 38% hydrogen, with nitrogen initially zero. Oxygen is restricted to 0–4%, the common gas presets are disabled, and the inputs automatically balance all four gas fractions to 100%.
 
 Hydrogen density and relative narcotic potency are adjustable. The default reference density is 0.0888 g/L at 0°C and 1 bar. The experimental END model uses a default hydrogen potency of 0.20 relative to nitrogen, with references available in the information dialog. The oxygen, density and estimated END limits contribute to the operating envelope.
 
@@ -131,13 +125,13 @@ Equivalent narcotic depth (END) expresses the estimated narcotic effect of a gas
 
 Selecting an operating limit card opens an interactive depth graph. Drag the marker or use the slider to explore the mixture at different depths. The individual gas property graphs use fixed physiological reference ranges independently of the selected calculator limits.
 
-The overall envelope graph shows oxygen partial pressure on the left axis (0–2 bar). In technical mode, gas density is shown on the right axis (0–8 g/L), and END uses a separate scale of 0–70 m (approximately 230 ft). The coloured dashed lines mark selected limits, and the shaded depth range shows the calculated envelope, including applicable decompression ranges.
+The overall envelope graph shows oxygen partial pressure on the left axis (0–2 bar). Gas density is shown on the right axis (0–8 g/L), and END uses a separate scale of 0–70 m (approximately 230 ft). The coloured dashed lines mark selected limits, and the shaded depth range shows the calculated envelope, including applicable decompression ranges.
 
 ## Parameters and sharing
 
-On mobile, recreational Settings includes altitude and water type directly. Technical Settings includes altitude, maximum gas density, maximum END and a Parameters dialog. Hydrogen inclusion is in technical Settings on desktop and mobile. On desktop, water type is available in Parameters in both modes. Technical Parameters additionally exposes the gas model, gas temperature, reference gas densities, oxygen thresholds, decompression MOD display threshold, hydrogen narcotic potency and oxygen inclusion in END. Apply saves the selected parameters. Defaults restores the original values in the current dialog.
+On mobile, Settings includes altitude, maximum gas density, maximum END, hydrogen inclusion and a Parameters dialog. Parameters on desktop and mobile includes water type, the gas model, gas temperature, reference gas densities, oxygen thresholds, decompression MOD display threshold, hydrogen narcotic potency and oxygen inclusion in END. Apply saves the selected parameters. Defaults restores the original values in the current dialog.
 
-Copy the browser address to share the valid mixture, dive mode, units, water type, altitude, gas limits and applied parameters. Settings are encoded in the URL fragment, processed locally and restored on opening the link. Default values are omitted. Decimal input uses periods, with commas automatically converted to periods.
+Copy the browser address to share the valid mixture, units, water type, altitude, gas limits and applied parameters. Settings are encoded in the URL fragment, processed locally and restored on opening the link. Default values are omitted. Decimal input uses periods, with commas automatically converted to periods.
 
 ## Project structure
 
@@ -165,15 +159,15 @@ After updating `information.md` or the site-information dialogs in `index.html`,
 
 ## About
 
-I got a little bored over Christmas 2026 and decided to build ScubaGas. I'd had the idea for a tool like this for quite some time, but without a web development background, I never got around to building it. With a little help from AI, I was finally able to bring the idea to life! I spent a lot of time tweaking the design, making decisions about what to include, writing the information pages, and testing and refining the tool. Hope you enjoy it!
+I got a little bored over Christmas 2026 and decided to build ScubaGas for analysis and blending. I'd had the idea for a tool like this for quite some time, but without a web development background, I never got around to building it. With a little help from AI, I was finally able to bring the idea to life! I spent a lot of time tweaking the design, making decisions about what to include, writing the information pages, and testing and refining the tool. Hope you enjoy it!
 
 I'm [Anton Jansen](https://www.linkedin.com/in/antonjansen96), the creator of ScubaGas. The source code is available on [GitHub](https://github.com/AntonJansen96/scubagas).
 
 ## Disclaimer
 
-ScubaGas calculates breathing gas properties and operating limits using documented physical and physiological models, with default limits based on commonly used guidance from scuba diving agencies. Results depend on the selected parameters and model assumptions.
+ScubaGas calculates breathing gas properties, operating limits and blending plans using documented physical and physiological models, with default limits based on commonly used guidance from scuba diving agencies. Results depend on the selected parameters and model assumptions.
 
-Always independently verify gas mixtures and calculated limits, and consider decompression requirements, oxygen exposure, gas reserves, training and equipment. Hydrogen narcosis estimates are experimental.
+Always independently verify gas mixtures, blending plans and calculated limits, and consider decompression requirements, oxygen exposure, gas reserves, training and equipment. Hydrogen narcosis estimates are experimental.
 
 ## Privacy
 

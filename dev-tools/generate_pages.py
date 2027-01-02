@@ -160,7 +160,7 @@ def generate_pages():
         pages[path] = page(topic, path, render_markdown(body), description, '$' in body)
         topics_list.append(f'<li>{escape(topic)}</li>')
     pages['/guides/'] = page('Guides', '/guides/', '<ul>\n' + '\n'.join(topics_list) + '\n</ul>')
-    pages['/about/'] = page('Site information', '/about/', about_content(home), 'Interactive gas mixture calculator for scuba diving')
+    pages['/about/'] = page('Site information', '/about/', about_content(home), 'Interactive gas mixture and blending calculator')
 
     for path, content in pages.items():
         destination = ROOT / path.strip('/') / 'index.html'

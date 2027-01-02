@@ -1,0 +1,22 @@
+.blending-page {
+  display: flex;
+  flex-direction: column;
+}
+
+.blending-page .site-footer {
+  margin-top: auto;
+}
+
+@media (max-width: 1050px) {
+  .blending-page {
+    height: auto;
+    min-height: 100dvh;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  .blending-page header p {
+    grid-column: 1 / -1;
+    text-align: left;
+    transform: none;
+  }
+}
